@@ -1,0 +1,31 @@
+{
+  "checkpoint": "../autoresearch/engram-joint-260724/round05-real-full-epoch/checkpoint.pth",
+  "format": "rwkv7_engram_interventions_v1",
+  "interpretation": {
+    "content_gap": "causal effect of matching learned rows after preserving table distribution",
+    "use_gap": "causal effect of the entire Engram pathway"
+  },
+  "results": {
+    "test": {
+      "content_gap": 0.07159584015607834,
+      "off_nll": 3.238895734772086,
+      "off_ppl": 25.505541308489672,
+      "on_nll": 3.1721297279000282,
+      "on_ppl": 23.858241850732682,
+      "row_shuffle_nll": 3.2437255680561066,
+      "row_shuffle_ppl": 25.62902678791933,
+      "use_gap": 0.06676600687205791
+    },
+    "validation": {
+      "content_gap": 0.06420770287513733,
+      "off_nll": 3.26017364859581,
+      "off_ppl": 26.054061000834093,
+      "on_nll": 3.2007167637348175,
+      "on_ppl": 24.550120528380635,
+      "row_shuffle_nll": 3.264924466609955,
+      "row_shuffle_ppl": 26.178133592968784,
+      "use_gap": 0.05945688486099243
+    }
+  },
+  "seed": 20260724
+}

@@ -1,0 +1,60 @@
+{
+  "whole_question": {
+    "kv": {
+      "n": 18,
+      "median_chain_ratio": 0.9996378421783447,
+      "positive_effect_fraction": 0.8888888888888888,
+      "median_abs_transported_slope": 0.030521975830197334,
+      "median_natural_to_random": 0.23652824759483337,
+      "median_transported_cosine": 0.00014723718049935997,
+      "median_raw_abs_slope": 0.06183173879981041
+    },
+    "att_x": {
+      "n": 18,
+      "median_chain_ratio": 0.9849040508270264,
+      "positive_effect_fraction": 0.2777777777777778,
+      "median_abs_transported_slope": 0.0030397039372473955,
+      "median_natural_to_random": 0.16068542003631592,
+      "median_transported_cosine": -1.1197648746019695e-05,
+      "median_raw_abs_slope": 0.009998779743909836
+    },
+    "ffn_x": {
+      "n": 18,
+      "median_chain_ratio": 1.0036765336990356,
+      "positive_effect_fraction": 0.8333333333333334,
+      "median_abs_transported_slope": 0.002586794551461935,
+      "median_natural_to_random": 1.3257699012756348,
+      "median_transported_cosine": 3.766417648876086e-05,
+      "median_raw_abs_slope": 0.007087550591677427
+    }
+  },
+  "question_final_token": {
+    "kv": {
+      "n": 18,
+      "median_chain_ratio": 0.9971024394035339,
+      "positive_effect_fraction": 0.3333333333333333,
+      "median_abs_transported_slope": 0.003149279858916998,
+      "median_natural_to_random": 0.01870293915271759,
+      "median_transported_cosine": -2.5383620595675893e-05,
+      "median_raw_abs_slope": 0.005675928667187691
+    },
+    "att_x": {
+      "n": 18,
+      "median_chain_ratio": 1.0020450353622437,
+      "positive_effect_fraction": 0.3888888888888889,
+      "median_abs_transported_slope": 0.0037238080985844135,
+      "median_natural_to_random": 0.10428305715322495,
+      "median_transported_cosine": -9.86901704891352e-06,
+      "median_raw_abs_slope": 0.0038001358043402433
+    },
+    "ffn_x": {
+      "n": 18,
+      "median_chain_ratio": 0.9984747171401978,
+      "positive_effect_fraction": 0.9444444444444444,
+      "median_abs_transported_slope": 0.001615607994608581,
+      "median_natural_to_random": 0.5985662937164307,
+      "median_transported_cosine": 2.5008968805195764e-05,
+      "median_raw_abs_slope": 0.0024365554563701153
+    }
+  }
+}

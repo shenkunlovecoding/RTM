@@ -1,0 +1,31 @@
+{
+  "checkpoint": "../autoresearch/engram-joint-260724/round05-dense-full-epoch/checkpoint.pth",
+  "format": "rwkv7_engram_interventions_v1",
+  "interpretation": {
+    "content_gap": "causal effect of matching learned rows after preserving table distribution",
+    "use_gap": "causal effect of the entire Engram pathway"
+  },
+  "results": {
+    "test": {
+      "content_gap": 0.0,
+      "off_nll": 3.168774876743555,
+      "off_ppl": 23.77833511302007,
+      "on_nll": 3.168774876743555,
+      "on_ppl": 23.77833511302007,
+      "row_shuffle_nll": 3.168774876743555,
+      "row_shuffle_ppl": 23.77833511302007,
+      "use_gap": 0.0
+    },
+    "validation": {
+      "content_gap": 0.0,
+      "off_nll": 3.1980125233531,
+      "off_ppl": 24.48382078669483,
+      "on_nll": 3.1980125233531,
+      "on_ppl": 24.48382078669483,
+      "row_shuffle_nll": 3.1980125233531,
+      "row_shuffle_ppl": 24.48382078669483,
+      "use_gap": 0.0
+    }
+  },
+  "seed": 20260724
+}

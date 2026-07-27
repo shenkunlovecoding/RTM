@@ -1,0 +1,90 @@
+{
+  "reachable_energy": {
+    "kv": {
+      "8": 0.9522880911827087,
+      "16": 0.9650989770889282,
+      "32": 0.978858232498169,
+      "64": 0.9924836158752441
+    },
+    "att_x": {
+      "8": 0.9430392980575562,
+      "16": 0.9573048949241638,
+      "32": 0.9752094149589539,
+      "64": 0.995473325252533
+    },
+    "ffn_x": {
+      "8": 0.7493324279785156,
+      "16": 0.8124861121177673,
+      "32": 0.8892248868942261,
+      "64": 0.9740560054779053
+    }
+  },
+  "concept_projection": {
+    "kv": {
+      "8": {
+        "median_fraction": 1.1836445601431933e-08,
+        "median_random_fraction": 1.5662180885556154e-05,
+        "median_enrichment": 0.0008380726212635636
+      },
+      "16": {
+        "median_fraction": 2.2202501170909272e-08,
+        "median_random_fraction": 2.8791118893423118e-05,
+        "median_enrichment": 0.0007903141085989773
+      },
+      "32": {
+        "median_fraction": 4.9296140502974595e-08,
+        "median_random_fraction": 5.616909766104072e-05,
+        "median_enrichment": 0.0009458542917855084
+      },
+      "64": {
+        "median_fraction": 1.1069374039607283e-07,
+        "median_random_fraction": 0.00011116582027170807,
+        "median_enrichment": 0.0011595876421779394
+      }
+    },
+    "att_x": {
+      "8": {
+        "median_fraction": 1.561522003612481e-05,
+        "median_random_fraction": 0.0006032190285623074,
+        "median_enrichment": 0.023227054625749588
+      },
+      "16": {
+        "median_fraction": 2.9848621124983765e-05,
+        "median_random_fraction": 0.001144443522207439,
+        "median_enrichment": 0.018028633669018745
+      },
+      "32": {
+        "median_fraction": 4.664434163714759e-05,
+        "median_random_fraction": 0.0030002237763255835,
+        "median_enrichment": 0.017526865005493164
+      },
+      "64": {
+        "median_fraction": 0.00011725866352207959,
+        "median_random_fraction": 0.006889479700475931,
+        "median_enrichment": 0.016788769513368607
+      }
+    },
+    "ffn_x": {
+      "8": {
+        "median_fraction": 3.217617268091999e-05,
+        "median_random_fraction": 0.0009866250911727548,
+        "median_enrichment": 0.03456871584057808
+      },
+      "16": {
+        "median_fraction": 0.00010082645894726738,
+        "median_random_fraction": 0.0019263147842139006,
+        "median_enrichment": 0.04207836464047432
+      },
+      "32": {
+        "median_fraction": 0.00025956626632250845,
+        "median_random_fraction": 0.0036270106211304665,
+        "median_enrichment": 0.07051460444927216
+      },
+      "64": {
+        "median_fraction": 0.0007182566914707422,
+        "median_random_fraction": 0.006549620069563389,
+        "median_enrichment": 0.10122319310903549
+      }
+    }
+  }
+}
