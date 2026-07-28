@@ -1,0 +1,374 @@
+{
+  "config": "research/rtm1_lite/configs/rtm1_xl_corpus_1epoch_muonsphere_fp32_master.json",
+  "checkpoint": "out/rtm1_xl_corpus_1epoch_muonsphere_fp32_master/step_00005000.pt",
+  "eval_batches": 10,
+  "multipliers": [
+    0.25,
+    0.5,
+    0.75,
+    0.8,
+    0.85,
+    0.9,
+    0.95,
+    1.0,
+    1.05,
+    1.1,
+    1.15,
+    1.2,
+    1.25,
+    1.5,
+    2.0,
+    3.0,
+    4.0,
+    6.0,
+    8.0,
+    12.0,
+    16.0,
+    24.0,
+    27.712812921102035
+  ],
+  "stages": [
+    {
+      "label": "formal_initialization",
+      "base_absolute_scale": 0.03608439182435161,
+      "losses": {
+        "0.25": 11.090333366394043,
+        "0.5": 11.09039363861084,
+        "0.75": 11.090536499023438,
+        "0.8": 11.090574836730957,
+        "0.85": 11.090616226196289,
+        "0.9": 11.09066104888916,
+        "0.95": 11.090709018707276,
+        "1.0": 11.090760803222656,
+        "1.05": 11.090816116333007,
+        "1.1": 11.090874004364014,
+        "1.15": 11.090935230255127,
+        "1.2": 11.091000270843505,
+        "1.25": 11.091067695617676,
+        "1.5": 11.091457748413086,
+        "2.0": 11.09248332977295,
+        "3.0": 11.095540428161621,
+        "4.0": 11.099953746795654,
+        "6.0": 11.113171005249024,
+        "8.0": 11.13367280960083,
+        "12.0": 11.23748722076416,
+        "16.0": 11.871193122863769,
+        "24.0": 16.59684638977051,
+        "27.712812921102035": 19.14936218261719
+      },
+      "best_multiplier": 0.25,
+      "best_absolute_scale": 0.009021097956087902,
+      "diagnostics": {
+        "0.25": {
+          "sample_logit_std": 0.009043711237609386,
+          "sample_self_probability": 1.8152251868741587e-05,
+          "sample_target_probability": 1.5271380107151344e-05,
+          "sample_max_probability": 1.8152251868741587e-05
+        },
+        "0.5": {
+          "sample_logit_std": 0.018087422475218773,
+          "sample_self_probability": 2.1593265046249144e-05,
+          "sample_target_probability": 1.52845932461787e-05,
+          "sample_max_probability": 2.1593265046249144e-05
+        },
+        "0.75": {
+          "sample_logit_std": 0.027131132781505585,
+          "sample_self_probability": 2.568523086665664e-05,
+          "sample_target_probability": 1.52984430314973e-05,
+          "sample_max_probability": 2.568523086665664e-05
+        },
+        "0.8": {
+          "sample_logit_std": 0.028939874842762947,
+          "sample_self_probability": 2.6592169888317585e-05,
+          "sample_target_probability": 1.5301287930924445e-05,
+          "sample_max_probability": 2.6592169888317585e-05
+        },
+        "0.85": {
+          "sample_logit_std": 0.03074861876666546,
+          "sample_self_probability": 2.7531075829756446e-05,
+          "sample_target_probability": 1.5304161934182048e-05,
+          "sample_max_probability": 2.7531075829756446e-05
+        },
+        "0.9": {
+          "sample_logit_std": 0.03255736082792282,
+          "sample_self_probability": 2.8503072826424614e-05,
+          "sample_target_probability": 1.53070614032913e-05,
+          "sample_max_probability": 2.8503072826424614e-05
+        },
+        "0.95": {
+          "sample_logit_std": 0.034366101026535034,
+          "sample_self_probability": 2.9509323212550953e-05,
+          "sample_target_probability": 1.53099863382522e-05,
+          "sample_max_probability": 2.9509323212550953e-05
+        },
+        "1.0": {
+          "sample_logit_std": 0.036174844950437546,
+          "sample_self_probability": 3.0551032978110015e-05,
+          "sample_target_probability": 1.5312936739064753e-05,
+          "sample_max_probability": 3.0551032978110015e-05
+        },
+        "1.05": {
+          "sample_logit_std": 0.03798358514904976,
+          "sample_self_probability": 3.162944994983263e-05,
+          "sample_target_probability": 1.5315914424718358e-05,
+          "sample_max_probability": 3.162944994983263e-05
+        },
+        "1.1": {
+          "sample_logit_std": 0.03979233279824257,
+          "sample_self_probability": 3.274586924817413e-05,
+          "sample_target_probability": 1.5318917576223612e-05,
+          "sample_max_probability": 3.274586924817413e-05
+        },
+        "1.15": {
+          "sample_logit_std": 0.041601069271564484,
+          "sample_self_probability": 3.39016187353991e-05,
+          "sample_target_probability": 1.532194801256992e-05,
+          "sample_max_probability": 3.39016187353991e-05
+        },
+        "1.2": {
+          "sample_logit_std": 0.043409813195466995,
+          "sample_self_probability": 3.509808811941184e-05,
+          "sample_target_probability": 1.532500573375728e-05,
+          "sample_max_probability": 3.509808811941184e-05
+        },
+        "1.25": {
+          "sample_logit_std": 0.04521855711936951,
+          "sample_self_probability": 3.633670712588355e-05,
+          "sample_target_probability": 1.532808892079629e-05,
+          "sample_max_probability": 3.633670712588355e-05
+        },
+        "1.5": {
+          "sample_logit_std": 0.05426226556301117,
+          "sample_self_probability": 4.32157758041285e-05,
+          "sample_target_probability": 1.5343910490628332e-05,
+          "sample_max_probability": 4.32157758041285e-05
+        },
+        "2.0": {
+          "sample_logit_std": 0.07234968990087509,
+          "sample_self_probability": 6.1117643781472e-05,
+          "sample_target_probability": 1.5377598174382e-05,
+          "sample_max_probability": 6.1117643781472e-05
+        },
+        "3.0": {
+          "sample_logit_std": 0.10852453112602234,
+          "sample_self_probability": 0.0001221614656969905,
+          "sample_target_probability": 1.5453440937562846e-05,
+          "sample_max_probability": 0.0001221614656969905
+        },
+        "4.0": {
+          "sample_logit_std": 0.14469937980175018,
+          "sample_self_probability": 0.0002439575328025967,
+          "sample_target_probability": 1.554092887090519e-05,
+          "sample_max_probability": 0.0002439575328025967
+        },
+        "6.0": {
+          "sample_logit_std": 0.21704906225204468,
+          "sample_self_probability": 0.0009700014488771558,
+          "sample_target_probability": 1.5749896192573942e-05,
+          "sample_max_probability": 0.0009700014488771558
+        },
+        "8.0": {
+          "sample_logit_std": 0.28939875960350037,
+          "sample_self_probability": 0.0038353565614670515,
+          "sample_target_probability": 1.598608105268795e-05,
+          "sample_max_probability": 0.0038353565614670515
+        },
+        "12.0": {
+          "sample_logit_std": 0.43409812450408936,
+          "sample_self_probability": 0.056356608867645264,
+          "sample_target_probability": 1.585837708262261e-05,
+          "sample_max_probability": 0.056356608867645264
+        },
+        "16.0": {
+          "sample_logit_std": 0.5787975192070007,
+          "sample_self_probability": 0.4657301604747772,
+          "sample_target_probability": 9.300760211772285e-06,
+          "sample_max_probability": 0.4657301604747772
+        },
+        "24.0": {
+          "sample_logit_std": 0.8681962490081787,
+          "sample_self_probability": 0.9937228560447693,
+          "sample_target_probability": 1.1053620596612745e-07,
+          "sample_max_probability": 0.9937228560447693
+        },
+        "27.712812921102035": {
+          "sample_logit_std": 1.0025067329406738,
+          "sample_self_probability": 0.9994288682937622,
+          "sample_target_probability": 1.0278583317813172e-08,
+          "sample_max_probability": 0.9994288682937622
+        }
+      }
+    },
+    {
+      "label": "step_5000",
+      "base_absolute_scale": 0.03608439182435161,
+      "losses": {
+        "0.25": 9.017584705352784,
+        "0.5": 7.269211101531982,
+        "0.75": 6.073205900192261,
+        "0.8": 5.933613872528076,
+        "0.85": 5.829664707183838,
+        "0.9": 5.758440732955933,
+        "0.95": 5.718130588531494,
+        "1.0": 5.70556755065918,
+        "1.05": 5.71757173538208,
+        "1.1": 5.750992012023926,
+        "1.15": 5.803068208694458,
+        "1.2": 5.870673370361328,
+        "1.25": 5.952339172363281,
+        "1.5": 6.507031106948853,
+        "2.0": 7.982875204086303,
+        "3.0": 11.382235908508301,
+        "4.0": 14.943842029571533,
+        "6.0": 22.19429988861084,
+        "8.0": 29.4960786819458,
+        "12.0": 44.14885330200195,
+        "16.0": 58.81921806335449,
+        "24.0": 88.18667221069336,
+        "27.712812921102035": 101.80917816162109
+      },
+      "best_multiplier": 1.0,
+      "best_absolute_scale": 0.03608439182435161,
+      "diagnostics": {
+        "0.25": {
+          "sample_logit_std": 0.566852867603302,
+          "sample_self_probability": 5.625752964988351e-05,
+          "sample_target_probability": 0.0002163387107430026,
+          "sample_max_probability": 0.00034152576699852943
+        },
+        "0.5": {
+          "sample_logit_std": 1.133705735206604,
+          "sample_self_probability": 0.00019596914353314787,
+          "sample_target_probability": 0.004177323542535305,
+          "sample_max_probability": 0.006780213676393032
+        },
+        "0.75": {
+          "sample_logit_std": 1.7005585432052612,
+          "sample_self_probability": 0.0004831606347579509,
+          "sample_target_probability": 0.03924752026796341,
+          "sample_max_probability": 0.06615248322486877
+        },
+        "0.8": {
+          "sample_logit_std": 1.8139290809631348,
+          "sample_self_probability": 0.0005399485235102475,
+          "sample_target_probability": 0.05071183666586876,
+          "sample_max_probability": 0.08860503137111664
+        },
+        "0.85": {
+          "sample_logit_std": 1.9272997379302979,
+          "sample_self_probability": 0.0005894166533835232,
+          "sample_target_probability": 0.0619523748755455,
+          "sample_max_probability": 0.11312402039766312
+        },
+        "0.9": {
+          "sample_logit_std": 2.040670156478882,
+          "sample_self_probability": 0.0006289216107688844,
+          "sample_target_probability": 0.07256194204092026,
+          "sample_max_probability": 0.13909003138542175
+        },
+        "0.95": {
+          "sample_logit_std": 2.154040813446045,
+          "sample_self_probability": 0.0006563626229763031,
+          "sample_target_probability": 0.08241770416498184,
+          "sample_max_probability": 0.16605797410011292
+        },
+        "1.0": {
+          "sample_logit_std": 2.267411470413208,
+          "sample_self_probability": 0.0006706502754241228,
+          "sample_target_probability": 0.09149631857872009,
+          "sample_max_probability": 0.19360105693340302
+        },
+        "1.05": {
+          "sample_logit_std": 2.380781888961792,
+          "sample_self_probability": 0.0006720036617480218,
+          "sample_target_probability": 0.09978967905044556,
+          "sample_max_probability": 0.2212620973587036
+        },
+        "1.1": {
+          "sample_logit_std": 2.494152784347534,
+          "sample_self_probability": 0.0006618377519771457,
+          "sample_target_probability": 0.10729818046092987,
+          "sample_max_probability": 0.24859027564525604
+        },
+        "1.15": {
+          "sample_logit_std": 2.607523202896118,
+          "sample_self_probability": 0.0006423322483897209,
+          "sample_target_probability": 0.11404407024383545,
+          "sample_max_probability": 0.2751922905445099
+        },
+        "1.2": {
+          "sample_logit_std": 2.7208938598632812,
+          "sample_self_probability": 0.0006159256445243955,
+          "sample_target_probability": 0.12007665634155273,
+          "sample_max_probability": 0.3007626533508301
+        },
+        "1.25": {
+          "sample_logit_std": 2.8342642784118652,
+          "sample_self_probability": 0.0005849234876222908,
+          "sample_target_probability": 0.12546582520008087,
+          "sample_max_probability": 0.3250916004180908
+        },
+        "1.5": {
+          "sample_logit_std": 3.4011170864105225,
+          "sample_self_probability": 0.00041539716767147183,
+          "sample_target_probability": 0.1454189419746399,
+          "sample_max_probability": 0.42666521668434143
+        },
+        "2.0": {
+          "sample_logit_std": 4.534822940826416,
+          "sample_self_probability": 0.00018917577108368278,
+          "sample_target_probability": 0.16794413328170776,
+          "sample_max_probability": 0.5608930587768555
+        },
+        "3.0": {
+          "sample_logit_std": 6.802234172821045,
+          "sample_self_probability": 4.542480019154027e-05,
+          "sample_target_probability": 0.1857014298439026,
+          "sample_max_probability": 0.7099927663803101
+        },
+        "4.0": {
+          "sample_logit_std": 9.069645881652832,
+          "sample_self_probability": 1.1829831237264443e-05,
+          "sample_target_probability": 0.19195275008678436,
+          "sample_max_probability": 0.7884635925292969
+        },
+        "6.0": {
+          "sample_logit_std": 13.60446834564209,
+          "sample_self_probability": 7.584924333059462e-07,
+          "sample_target_probability": 0.1974180042743683,
+          "sample_max_probability": 0.8626719117164612
+        },
+        "8.0": {
+          "sample_logit_std": 18.139291763305664,
+          "sample_self_probability": 4.4924092890141765e-08,
+          "sample_target_probability": 0.19930769503116608,
+          "sample_max_probability": 0.8955968618392944
+        },
+        "12.0": {
+          "sample_logit_std": 27.20893669128418,
+          "sample_self_probability": 1.4138600012980618e-10,
+          "sample_target_probability": 0.19948378205299377,
+          "sample_max_probability": 0.9259381294250488
+        },
+        "16.0": {
+          "sample_logit_std": 36.27858352661133,
+          "sample_self_probability": 4.2334113103080495e-13,
+          "sample_target_probability": 0.198440283536911,
+          "sample_max_probability": 0.9411699175834656
+        },
+        "24.0": {
+          "sample_logit_std": 54.41787338256836,
+          "sample_self_probability": 3.638460217023205e-18,
+          "sample_target_probability": 0.19645419716835022,
+          "sample_max_probability": 0.9573554396629333
+        },
+        "27.712812921102035": {
+          "sample_logit_std": 62.83634567260742,
+          "sample_self_probability": 1.606066963588743e-20,
+          "sample_target_probability": 0.195827454328537,
+          "sample_max_probability": 0.9618276357650757
+        }
+      }
+    }
+  ]
+}

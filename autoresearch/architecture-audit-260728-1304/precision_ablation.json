@@ -1,0 +1,39 @@
+{
+  "metric": "validation byte-level CE under matched direct-BF16 versus FP32-master MuonSphere",
+  "variants": [
+    {
+      "name": "direct_bf16",
+      "checkpoints": {
+        "0": 5.534090240796407,
+        "100": 4.898473660151164,
+        "300": 4.265070080757141,
+        "600": 3.834207534790039
+      },
+      "adam_class": "AdamW",
+      "adam_state_dtypes": [
+        "torch.bfloat16"
+      ],
+      "matrix_state_dtypes": [
+        "torch.bfloat16"
+      ],
+      "seconds": 68.43115946699982
+    },
+    {
+      "name": "fp32_master",
+      "checkpoints": {
+        "0": 5.534090240796407,
+        "100": 4.813865741093953,
+        "300": 3.8192571798960366,
+        "600": 3.125300109386444
+      },
+      "adam_class": "FP32MasterAdamW",
+      "adam_state_dtypes": [
+        "torch.float32"
+      ],
+      "matrix_state_dtypes": [
+        "torch.float32"
+      ],
+      "seconds": 72.15287023199926
+    }
+  ]
+}

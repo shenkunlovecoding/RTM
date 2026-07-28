@@ -1,0 +1,399 @@
+{
+  "checkpoint_step": 97500,
+  "loop_final_token_losses": {
+    "1": 5.697798728942871,
+    "2": 5.733279228210449,
+    "3": 5.73160982131958,
+    "4": 5.735295295715332,
+    "6": 5.731157302856445,
+    "8": 5.730419158935547
+  },
+  "context_final_token_losses": {
+    "normal": 5.735295295715332,
+    "zero_prefix": 6.190027713775635,
+    "other_row_prefix": 5.897453784942627,
+    "shuffled_prefix": 6.027812957763672
+  },
+  "branch_probe": {
+    "aggregate_ratio": {
+      "timemix": {
+        "mean": 0.08163634434253146,
+        "min": 0.03433237224817276,
+        "max": 0.5190767645835876,
+        "calls": 16
+      },
+      "channelmix": {
+        "mean": 1.0108090802383398,
+        "min": 0.5647829848269206,
+        "max": 1.9882351103950073,
+        "calls": 16
+      },
+      "attention_total_residual": {
+        "mean": 0.4621730435296397,
+        "min": 0.45257855945257514,
+        "max": 0.4878825529688726,
+        "calls": 4
+      }
+    },
+    "calls": [
+      {
+        "name": "prelude.blocks.0.att",
+        "kind": "timemix",
+        "input_rms": 1.0,
+        "branch_rms": 0.03433237224817276,
+        "ratio": 0.03433237224817276
+      },
+      {
+        "name": "prelude.blocks.0.ffn",
+        "kind": "channelmix",
+        "input_rms": 0.9999999403953552,
+        "branch_rms": 0.9449965953826904,
+        "ratio": 0.9449966517088801
+      },
+      {
+        "name": "prelude.blocks.1.att",
+        "kind": "timemix",
+        "input_rms": 0.9999999403953552,
+        "branch_rms": 0.14698296785354614,
+        "ratio": 0.14698297661441426
+      },
+      {
+        "name": "prelude.blocks.1.ffn",
+        "kind": "channelmix",
+        "input_rms": 0.9999999403953552,
+        "branch_rms": 1.5404936075210571,
+        "ratio": 1.540493699341637
+      },
+      {
+        "name": "loop_body.body.0.blocks.0.att",
+        "kind": "timemix",
+        "input_rms": 1.0,
+        "branch_rms": 0.045881882309913635,
+        "ratio": 0.045881882309913635
+      },
+      {
+        "name": "loop_body.body.0.blocks.0.ffn",
+        "kind": "channelmix",
+        "input_rms": 0.9999999403953552,
+        "branch_rms": 0.8190188407897949,
+        "ratio": 0.8190188896071249
+      },
+      {
+        "name": "loop_body.body.0.blocks.1.att",
+        "kind": "timemix",
+        "input_rms": 0.9999997019767761,
+        "branch_rms": 0.03571142256259918,
+        "ratio": 0.035711433205435635
+      },
+      {
+        "name": "loop_body.body.0.blocks.1.ffn",
+        "kind": "channelmix",
+        "input_rms": 0.9999996423721313,
+        "branch_rms": 0.6019317507743835,
+        "ratio": 0.6019319660420296
+      },
+      {
+        "name": "loop_body.body.0.blocks.2.att",
+        "kind": "timemix",
+        "input_rms": 0.9999998807907104,
+        "branch_rms": 0.04909326881170273,
+        "ratio": 0.049093274664077126
+      },
+      {
+        "name": "loop_body.body.0.blocks.2.ffn",
+        "kind": "channelmix",
+        "input_rms": 0.9999998807907104,
+        "branch_rms": 1.3224735260009766,
+        "ratio": 1.322473683652125
+      },
+      {
+        "name": "loop_body.body.1",
+        "kind": "attention_total_residual",
+        "input_rms": 1.5312767028808594,
+        "branch_rms": 0.7470831871032715,
+        "ratio": 0.4878825529688726
+      },
+      {
+        "name": "loop_body.body.0.blocks.0.att",
+        "kind": "timemix",
+        "input_rms": 1.0,
+        "branch_rms": 0.045517925173044205,
+        "ratio": 0.045517925173044205
+      },
+      {
+        "name": "loop_body.body.0.blocks.0.ffn",
+        "kind": "channelmix",
+        "input_rms": 0.9999999403953552,
+        "branch_rms": 0.7886567115783691,
+        "ratio": 0.7886567585859751
+      },
+      {
+        "name": "loop_body.body.0.blocks.1.att",
+        "kind": "timemix",
+        "input_rms": 0.9999997615814209,
+        "branch_rms": 0.03570449724793434,
+        "ratio": 0.03570450576055187
+      },
+      {
+        "name": "loop_body.body.0.blocks.1.ffn",
+        "kind": "channelmix",
+        "input_rms": 0.9999997615814209,
+        "branch_rms": 0.676467776298523,
+        "ratio": 0.6764679375810474
+      },
+      {
+        "name": "loop_body.body.0.blocks.2.att",
+        "kind": "timemix",
+        "input_rms": 0.9999999403953552,
+        "branch_rms": 0.048857249319553375,
+        "ratio": 0.04885725223167254
+      },
+      {
+        "name": "loop_body.body.0.blocks.2.ffn",
+        "kind": "channelmix",
+        "input_rms": 0.9999999403953552,
+        "branch_rms": 1.3399913311004639,
+        "ratio": 1.3399914109701758
+      },
+      {
+        "name": "loop_body.body.1",
+        "kind": "attention_total_residual",
+        "input_rms": 1.6614216566085815,
+        "branch_rms": 0.75661700963974,
+        "ratio": 0.4554033629152297
+      },
+      {
+        "name": "loop_body.body.0.blocks.0.att",
+        "kind": "timemix",
+        "input_rms": 1.0,
+        "branch_rms": 0.04551326856017113,
+        "ratio": 0.04551326856017113
+      },
+      {
+        "name": "loop_body.body.0.blocks.0.ffn",
+        "kind": "channelmix",
+        "input_rms": 0.9999999403953552,
+        "branch_rms": 0.7831737995147705,
+        "ratio": 0.7831738461955694
+      },
+      {
+        "name": "loop_body.body.0.blocks.1.att",
+        "kind": "timemix",
+        "input_rms": 0.9999997615814209,
+        "branch_rms": 0.035571713000535965,
+        "ratio": 0.035571721481495254
+      },
+      {
+        "name": "loop_body.body.0.blocks.1.ffn",
+        "kind": "channelmix",
+        "input_rms": 0.9999997615814209,
+        "branch_rms": 0.6736888289451599,
+        "ratio": 0.6736889895651316
+      },
+      {
+        "name": "loop_body.body.0.blocks.2.att",
+        "kind": "timemix",
+        "input_rms": 0.9999999403953552,
+        "branch_rms": 0.0483647920191288,
+        "ratio": 0.04836479490189522
+      },
+      {
+        "name": "loop_body.body.0.blocks.2.ffn",
+        "kind": "channelmix",
+        "input_rms": 0.9999999403953552,
+        "branch_rms": 1.3384259939193726,
+        "ratio": 1.3384260736957831
+      },
+      {
+        "name": "loop_body.body.1",
+        "kind": "attention_total_residual",
+        "input_rms": 1.6763278245925903,
+        "branch_rms": 0.7586700320243835,
+        "ratio": 0.45257855945257514
+      },
+      {
+        "name": "loop_body.body.0.blocks.0.att",
+        "kind": "timemix",
+        "input_rms": 1.0,
+        "branch_rms": 0.04523584619164467,
+        "ratio": 0.04523584619164467
+      },
+      {
+        "name": "loop_body.body.0.blocks.0.ffn",
+        "kind": "channelmix",
+        "input_rms": 0.9999999403953552,
+        "branch_rms": 0.7819709777832031,
+        "ratio": 0.7819710243923083
+      },
+      {
+        "name": "loop_body.body.0.blocks.1.att",
+        "kind": "timemix",
+        "input_rms": 0.9999998807907104,
+        "branch_rms": 0.035548944026231766,
+        "ratio": 0.035548948263996634
+      },
+      {
+        "name": "loop_body.body.0.blocks.1.ffn",
+        "kind": "channelmix",
+        "input_rms": 0.9999998211860657,
+        "branch_rms": 0.6723703742027283,
+        "ratio": 0.6723704944319417
+      },
+      {
+        "name": "loop_body.body.0.blocks.2.att",
+        "kind": "timemix",
+        "input_rms": 0.9999999403953552,
+        "branch_rms": 0.048224467784166336,
+        "ratio": 0.04822447065856878
+      },
+      {
+        "name": "loop_body.body.0.blocks.2.ffn",
+        "kind": "channelmix",
+        "input_rms": 0.9999999403953552,
+        "branch_rms": 1.3362656831741333,
+        "ratio": 1.3362657628217793
+      },
+      {
+        "name": "loop_body.body.1",
+        "kind": "attention_total_residual",
+        "input_rms": 1.6770566701889038,
+        "branch_rms": 0.759417712688446,
+        "ratio": 0.45282769878188145
+      },
+      {
+        "name": "coda.blocks.0.att",
+        "kind": "timemix",
+        "input_rms": 1.0,
+        "branch_rms": 0.5190767645835876,
+        "ratio": 0.5190767645835876
+      },
+      {
+        "name": "coda.blocks.0.ffn",
+        "kind": "channelmix",
+        "input_rms": 0.9999998807907104,
+        "branch_rms": 0.5647829174995422,
+        "ratio": 0.5647829848269206
+      },
+      {
+        "name": "coda.blocks.1.att",
+        "kind": "timemix",
+        "input_rms": 0.9999996423721313,
+        "branch_rms": 0.08656404167413712,
+        "ratio": 0.08656407263186192
+      },
+      {
+        "name": "coda.blocks.1.ffn",
+        "kind": "channelmix",
+        "input_rms": 0.9999995231628418,
+        "branch_rms": 1.9882341623306274,
+        "ratio": 1.9882351103950073
+      }
+    ]
+  },
+  "loop_probe": {
+    "1": {
+      "loss": 6.531662940979004,
+      "state_rms": 1.7069532871246338,
+      "delta_rms": 1.7068589925765991,
+      "delta_to_state": 0.9999447585656,
+      "cosine_to_previous": 0.013269171118736267
+    },
+    "2": {
+      "loss": 6.478816032409668,
+      "state_rms": 1.842108130455017,
+      "delta_rms": 0.6272401809692383,
+      "delta_to_state": 0.34050128252476924,
+      "cosine_to_previous": 0.9403599500656128
+    },
+    "3": {
+      "loss": 6.482224941253662,
+      "state_rms": 1.8598182201385498,
+      "delta_rms": 0.2802805006504059,
+      "delta_to_state": 0.15070316959768573,
+      "cosine_to_previous": 0.9885892868041992
+    },
+    "4": {
+      "loss": 6.496425628662109,
+      "state_rms": 1.8615336418151855,
+      "delta_rms": 0.1318899393081665,
+      "delta_to_state": 0.07085015083560904,
+      "cosine_to_previous": 0.9974910616874695
+    },
+    "5": {
+      "loss": 6.494606018066406,
+      "state_rms": 1.863487958908081,
+      "delta_rms": 0.06251808255910873,
+      "delta_to_state": 0.03354895976668477,
+      "cosine_to_previous": 0.9994381666183472
+    },
+    "6": {
+      "loss": 6.495226860046387,
+      "state_rms": 1.863779067993164,
+      "delta_rms": 0.030324280261993408,
+      "delta_to_state": 0.01627031915035148,
+      "cosine_to_previous": 0.9998683333396912
+    },
+    "7": {
+      "loss": 6.495106220245361,
+      "state_rms": 1.8637855052947998,
+      "delta_rms": 0.01496617216616869,
+      "delta_to_state": 0.008029986349637079,
+      "cosine_to_previous": 0.9999680519104004
+    },
+    "8": {
+      "loss": 6.496781826019287,
+      "state_rms": 1.8640999794006348,
+      "delta_rms": 0.007385568227618933,
+      "delta_to_state": 0.003962002204406235,
+      "cosine_to_previous": 0.9999920129776001
+    }
+  },
+  "parcae_probe": {
+    "decay_mean": 0.48618313670158386,
+    "decay_min": 0.4242454171180725,
+    "decay_max": 0.4915696978569031,
+    "dt_bias_rms": 0.2119140625,
+    "A_log_rms": 0.11215906590223312,
+    "B_delta_identity_rms": 0.050887640565633774,
+    "output_projection_delta_identity_rms": 0.05608920753002167
+  },
+  "gradient_probe": {
+    "loss": 2.723365545272827,
+    "embedding": {
+      "parameter_rms": 0.12609659135341644,
+      "gradient_rms": 0.0002516290987841785,
+      "gradient_norm": 1.7851358652114868,
+      "numel": 50331648
+    },
+    "prelude": {
+      "parameter_rms": 0.06341277062892914,
+      "gradient_rms": 0.0033932954538613558,
+      "gradient_norm": 13.174159049987793,
+      "numel": 15103488
+    },
+    "loop_body": {
+      "parameter_rms": 0.06145155429840088,
+      "gradient_rms": 0.00562403816729784,
+      "gradient_norm": 27.687009811401367,
+      "numel": 24358656
+    },
+    "parcae_controls": {
+      "parameter_rms": 0.06963372975587845,
+      "gradient_rms": 0.0017769833793863654,
+      "gradient_norm": 1.9317737817764282,
+      "numel": 1181952
+    },
+    "coda": {
+      "parameter_rms": 0.07783254981040955,
+      "gradient_rms": 0.005047152284532785,
+      "gradient_norm": 14.889093399047852,
+      "numel": 8713728
+    },
+    "output_or_interface": {
+      "parameter_rms": 1.0,
+      "gradient_rms": 0.006532449275255203,
+      "gradient_norm": 0.18103253841400146,
+      "numel": 768
+    }
+  }
+}

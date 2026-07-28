@@ -1,0 +1,1 @@
+{"step": 2500, "model_dtype": "torch.bfloat16", "adam_master_parameters": 132, "adam_state_dtypes": ["torch.float32"], "matrix_master_parameters": 100, "matrix_master_dtypes": ["torch.float32"], "matrix_momentum_dtypes": ["torch.float32"], "first_master_exact": true, "last_master_exact": true}

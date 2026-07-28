@@ -1,0 +1,3451 @@
+{
+  "adam_state_dtypes": {
+    "torch.bfloat16/torch.bfloat16": 128
+  },
+  "aggregates": {
+    "embedding": {
+      "changed_fraction": 0.9995704293251038,
+      "current_rms": 0.12609659135341644,
+      "delta_abs_mean": 0.12443601340055466,
+      "delta_rms": 0.13061410188674927,
+      "exact_equal_fraction": 0.00042951107025146484,
+      "initial_rms": 0.036087799817323685,
+      "numel": 50331648,
+      "parameters": 1
+    },
+    "matrix_attnres": {
+      "changed_fraction": 0.0,
+      "current_rms": 0.0,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 0.0,
+      "numel": 2304,
+      "parameters": 1
+    },
+    "matrix_coda": {
+      "changed_fraction": 0.9933433532714844,
+      "current_rms": 0.049545615911483765,
+      "delta_abs_mean": 0.016187168657779694,
+      "delta_rms": 0.042764078825712204,
+      "exact_equal_fraction": 0.006656625308096409,
+      "initial_rms": 0.03443501517176628,
+      "numel": 8699904,
+      "parameters": 28
+    },
+    "matrix_loop_body": {
+      "changed_fraction": 0.9926798939704895,
+      "current_rms": 0.04161146655678749,
+      "delta_abs_mean": 0.012972110882401466,
+      "delta_rms": 0.031187472864985466,
+      "exact_equal_fraction": 0.007320108823478222,
+      "initial_rms": 0.034609921276569366,
+      "numel": 24330240,
+      "parameters": 47
+    },
+    "matrix_prelude": {
+      "changed_fraction": 0.996030867099762,
+      "current_rms": 0.044072121381759644,
+      "delta_abs_mean": 0.012294186279177666,
+      "delta_rms": 0.0315268337726593,
+      "exact_equal_fraction": 0.003969140816479921,
+      "initial_rms": 0.03661785274744034,
+      "numel": 15089664,
+      "parameters": 28
+    },
+    "normalization": {
+      "changed_fraction": 0.1944444477558136,
+      "current_rms": 0.8978973031044006,
+      "delta_abs_mean": 0.010681758634746075,
+      "delta_rms": 0.025768201798200607,
+      "exact_equal_fraction": 0.8055555820465088,
+      "initial_rms": 0.8975275158882141,
+      "numel": 27648,
+      "parameters": 36
+    },
+    "other_adam": {
+      "changed_fraction": 0.5172991156578064,
+      "current_rms": 0.3923589289188385,
+      "delta_abs_mean": 0.04649513587355614,
+      "delta_rms": 0.07419213652610779,
+      "exact_equal_fraction": 0.4827008843421936,
+      "initial_rms": 0.3903439939022064,
+      "numel": 5376,
+      "parameters": 7
+    },
+    "parcae_controls": {
+      "changed_fraction": 0.9980494379997253,
+      "current_rms": 0.06482139974832535,
+      "delta_abs_mean": 0.046327464282512665,
+      "delta_rms": 0.05359315127134323,
+      "exact_equal_fraction": 0.0019505851669237018,
+      "initial_rms": 0.036463528871536255,
+      "numel": 1181184,
+      "parameters": 4
+    },
+    "rwkv_time_controls": {
+      "changed_fraction": 0.297944575548172,
+      "current_rms": 1.201682686805725,
+      "delta_abs_mean": 0.02084599994122982,
+      "delta_rms": 0.047467947006225586,
+      "exact_equal_fraction": 0.7020554542541504,
+      "initial_rms": 1.201294183731079,
+      "numel": 64512,
+      "parameters": 84
+    }
+  },
+  "checkpoint_step": 97500,
+  "parameter_dtype": "torch.bfloat16",
+  "per_parameter": {
+    "attnres.norm.weight": {
+      "category": "normalization",
+      "changed_fraction": 0.0,
+      "current_rms": 1.0,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 1.0,
+      "numel": 768,
+      "shape": [
+        768
+      ]
+    },
+    "attnres.queries": {
+      "category": "matrix_attnres",
+      "changed_fraction": 0.0,
+      "current_rms": 0.0,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 0.0,
+      "numel": 2304,
+      "shape": [
+        3,
+        768
+      ]
+    },
+    "coda.blocks.0.att.a0": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.3203125,
+      "current_rms": 0.26852360367774963,
+      "delta_abs_mean": 0.022632787004113197,
+      "delta_rms": 0.05022791400551796,
+      "exact_equal_fraction": 0.6796875,
+      "initial_rms": 0.26684293150901794,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "coda.blocks.0.att.a1": {
+      "category": "matrix_coda",
+      "changed_fraction": 1.0,
+      "current_rms": 0.5070447325706482,
+      "delta_abs_mean": 0.42937543988227844,
+      "delta_rms": 0.5070447325706482,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0,
+      "numel": 6144,
+      "shape": [
+        768,
+        8
+      ]
+    },
+    "coda.blocks.0.att.a2": {
+      "category": "matrix_coda",
+      "changed_fraction": 0.990234375,
+      "current_rms": 0.006786329206079245,
+      "delta_abs_mean": 0.0017676068237051368,
+      "delta_rms": 0.0030445067677646875,
+      "exact_equal_fraction": 0.009765625,
+      "initial_rms": 0.007375609595328569,
+      "numel": 6144,
+      "shape": [
+        8,
+        768
+      ]
+    },
+    "coda.blocks.0.att.g1": {
+      "category": "matrix_coda",
+      "changed_fraction": 1.0,
+      "current_rms": 0.5403929352760315,
+      "delta_abs_mean": 0.4741334021091461,
+      "delta_rms": 0.5403929352760315,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0,
+      "numel": 6144,
+      "shape": [
+        768,
+        8
+      ]
+    },
+    "coda.blocks.0.att.g2": {
+      "category": "matrix_coda",
+      "changed_fraction": 0.99951171875,
+      "current_rms": 0.003551592119038105,
+      "delta_abs_mean": 0.005632012616842985,
+      "delta_rms": 0.007186726666986942,
+      "exact_equal_fraction": 0.00048828125,
+      "initial_rms": 0.00740228034555912,
+      "numel": 6144,
+      "shape": [
+        8,
+        768
+      ]
+    },
+    "coda.blocks.0.att.k_a": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.0,
+      "current_rms": 1.0234375,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 1.0234375,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "coda.blocks.0.att.k_k": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.0,
+      "current_rms": 0.7105751633644104,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 0.7105751633644104,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "coda.blocks.0.att.key.weight": {
+      "category": "matrix_coda",
+      "changed_fraction": 0.9813656210899353,
+      "current_rms": 0.035673391073942184,
+      "delta_abs_mean": 0.010364171117544174,
+      "delta_rms": 0.01709207519888878,
+      "exact_equal_fraction": 0.0186343714594841,
+      "initial_rms": 0.0377267450094223,
+      "numel": 589824,
+      "shape": [
+        768,
+        768
+      ]
+    },
+    "coda.blocks.0.att.ln_x.bias": {
+      "category": "normalization",
+      "changed_fraction": 1.0,
+      "current_rms": 0.06499186158180237,
+      "delta_abs_mean": 0.06193218752741814,
+      "delta_rms": 0.06499186158180237,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0,
+      "numel": 768,
+      "shape": [
+        768
+      ]
+    },
+    "coda.blocks.0.att.ln_x.weight": {
+      "category": "normalization",
+      "changed_fraction": 0.0,
+      "current_rms": 1.0,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 1.0,
+      "numel": 768,
+      "shape": [
+        768
+      ]
+    },
+    "coda.blocks.0.att.output.weight": {
+      "category": "matrix_coda",
+      "changed_fraction": 0.9960463047027588,
+      "current_rms": 0.03137606382369995,
+      "delta_abs_mean": 0.017860213294625282,
+      "delta_rms": 0.024183446541428566,
+      "exact_equal_fraction": 0.0039537218399345875,
+      "initial_rms": 0.03744380921125412,
+      "numel": 589824,
+      "shape": [
+        768,
+        768
+      ]
+    },
+    "coda.blocks.0.att.r_k": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.9986979365348816,
+      "current_rms": 0.08246801048517227,
+      "delta_abs_mean": 0.07822922617197037,
+      "delta_rms": 0.0903305858373642,
+      "exact_equal_fraction": 0.0013020833721384406,
+      "initial_rms": 0.0400390625,
+      "numel": 768,
+      "shape": [
+        12,
+        64
+      ]
+    },
+    "coda.blocks.0.att.receptance.weight": {
+      "category": "matrix_coda",
+      "changed_fraction": 0.997589111328125,
+      "current_rms": 0.035833343863487244,
+      "delta_abs_mean": 0.009705270640552044,
+      "delta_rms": 0.015895960852503777,
+      "exact_equal_fraction": 0.002410888671875,
+      "initial_rms": 0.03797800466418266,
+      "numel": 589824,
+      "shape": [
+        768,
+        768
+      ]
+    },
+    "coda.blocks.0.att.v0": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.0,
+      "current_rms": 0.7391031980514526,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 0.7391031980514526,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "coda.blocks.0.att.v1": {
+      "category": "matrix_coda",
+      "changed_fraction": 0.0,
+      "current_rms": 0.0,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 0.0,
+      "numel": 6144,
+      "shape": [
+        768,
+        8
+      ]
+    },
+    "coda.blocks.0.att.v2": {
+      "category": "matrix_coda",
+      "changed_fraction": 0.67626953125,
+      "current_rms": 0.007384024560451508,
+      "delta_abs_mean": 2.0605642930604517e-05,
+      "delta_rms": 3.202163861715235e-05,
+      "exact_equal_fraction": 0.32373046875,
+      "initial_rms": 0.007358279079198837,
+      "numel": 6144,
+      "shape": [
+        8,
+        768
+      ]
+    },
+    "coda.blocks.0.att.value.weight": {
+      "category": "matrix_coda",
+      "changed_fraction": 0.9920806884765625,
+      "current_rms": 0.03544437140226364,
+      "delta_abs_mean": 0.015233784914016724,
+      "delta_rms": 0.022358262911438942,
+      "exact_equal_fraction": 0.0079193115234375,
+      "initial_rms": 0.037932030856609344,
+      "numel": 589824,
+      "shape": [
+        768,
+        768
+      ]
+    },
+    "coda.blocks.0.att.w0": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.05859375,
+      "current_rms": 3.3044121265411377,
+      "delta_abs_mean": 0.006546735763549805,
+      "delta_rms": 0.0374317429959774,
+      "exact_equal_fraction": 0.94140625,
+      "initial_rms": 3.304318904876709,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "coda.blocks.0.att.w1": {
+      "category": "matrix_coda",
+      "changed_fraction": 1.0,
+      "current_rms": 0.44144922494888306,
+      "delta_abs_mean": 0.35665252804756165,
+      "delta_rms": 0.44144922494888306,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0,
+      "numel": 6144,
+      "shape": [
+        768,
+        8
+      ]
+    },
+    "coda.blocks.0.att.w2": {
+      "category": "matrix_coda",
+      "changed_fraction": 0.9998372197151184,
+      "current_rms": 0.005150460638105869,
+      "delta_abs_mean": 0.0030064608436077833,
+      "delta_rms": 0.004363024141639471,
+      "exact_equal_fraction": 0.00016276042151730508,
+      "initial_rms": 0.007387785706669092,
+      "numel": 6144,
+      "shape": [
+        8,
+        768
+      ]
+    },
+    "coda.blocks.0.att.x_a": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.1380208283662796,
+      "current_rms": 0.5526581406593323,
+      "delta_abs_mean": 0.014309425838291645,
+      "delta_rms": 0.04470394179224968,
+      "exact_equal_fraction": 0.8619791865348816,
+      "initial_rms": 0.5523585677146912,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "coda.blocks.0.att.x_g": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.48828125,
+      "current_rms": 0.2222953736782074,
+      "delta_abs_mean": 0.032266031950712204,
+      "delta_rms": 0.058373983949422836,
+      "exact_equal_fraction": 0.51171875,
+      "initial_rms": 0.2202201634645462,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "coda.blocks.0.att.x_k": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.1731770783662796,
+      "current_rms": 0.4910147488117218,
+      "delta_abs_mean": 0.01520093809813261,
+      "delta_rms": 0.0438632108271122,
+      "exact_equal_fraction": 0.8268229365348816,
+      "initial_rms": 0.49080023169517517,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "coda.blocks.0.att.x_r": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.48828125,
+      "current_rms": 0.2215302735567093,
+      "delta_abs_mean": 0.03517076000571251,
+      "delta_rms": 0.06182403862476349,
+      "exact_equal_fraction": 0.51171875,
+      "initial_rms": 0.2202201634645462,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "coda.blocks.0.att.x_v": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.1731770783662796,
+      "current_rms": 0.4910653233528137,
+      "delta_abs_mean": 0.014547045342624187,
+      "delta_rms": 0.04209795594215393,
+      "exact_equal_fraction": 0.8268229365348816,
+      "initial_rms": 0.49080023169517517,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "coda.blocks.0.att.x_w": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.1380208283662796,
+      "current_rms": 0.5525948405265808,
+      "delta_abs_mean": 0.006952623371034861,
+      "delta_rms": 0.02449922077357769,
+      "exact_equal_fraction": 0.8619791865348816,
+      "initial_rms": 0.5523585677146912,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "coda.blocks.0.ffn.key.weight": {
+      "category": "matrix_coda",
+      "changed_fraction": 0.9974510669708252,
+      "current_rms": 0.04033622145652771,
+      "delta_abs_mean": 0.015320984646677971,
+      "delta_rms": 0.024685727432370186,
+      "exact_equal_fraction": 0.0025489444378763437,
+      "initial_rms": 0.043471284210681915,
+      "numel": 1032192,
+      "shape": [
+        1344,
+        768
+      ]
+    },
+    "coda.blocks.0.ffn.value.weight": {
+      "category": "matrix_coda",
+      "changed_fraction": 1.0,
+      "current_rms": 0.02121817320585251,
+      "delta_abs_mean": 0.014677729457616806,
+      "delta_rms": 0.02121817320585251,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0,
+      "numel": 1032192,
+      "shape": [
+        768,
+        1344
+      ]
+    },
+    "coda.blocks.0.ffn.x_k": {
+      "category": "other_adam",
+      "changed_fraction": 0.125,
+      "current_rms": 0.5790184140205383,
+      "delta_abs_mean": 0.023455312475562096,
+      "delta_rms": 0.06753773242235184,
+      "exact_equal_fraction": 0.875,
+      "initial_rms": 0.5779149532318115,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "coda.blocks.0.ln0.weight": {
+      "category": "normalization",
+      "changed_fraction": 0.0,
+      "current_rms": 1.0,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 1.0,
+      "numel": 768,
+      "shape": [
+        768
+      ]
+    },
+    "coda.blocks.0.ln1.weight": {
+      "category": "normalization",
+      "changed_fraction": 0.0,
+      "current_rms": 1.0,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 1.0,
+      "numel": 768,
+      "shape": [
+        768
+      ]
+    },
+    "coda.blocks.0.ln2.weight": {
+      "category": "normalization",
+      "changed_fraction": 0.0,
+      "current_rms": 1.0,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 1.0,
+      "numel": 768,
+      "shape": [
+        768
+      ]
+    },
+    "coda.blocks.1.att.a0": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.3229166567325592,
+      "current_rms": 0.26948508620262146,
+      "delta_abs_mean": 0.02583899162709713,
+      "delta_rms": 0.056256987154483795,
+      "exact_equal_fraction": 0.6770833134651184,
+      "initial_rms": 0.26684293150901794,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "coda.blocks.1.att.a1": {
+      "category": "matrix_coda",
+      "changed_fraction": 1.0,
+      "current_rms": 0.5415692925453186,
+      "delta_abs_mean": 0.4595648944377899,
+      "delta_rms": 0.5415692925453186,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0,
+      "numel": 6144,
+      "shape": [
+        768,
+        8
+      ]
+    },
+    "coda.blocks.1.att.a2": {
+      "category": "matrix_coda",
+      "changed_fraction": 0.9860026240348816,
+      "current_rms": 0.0070525580085814,
+      "delta_abs_mean": 0.0015848366310819983,
+      "delta_rms": 0.0026559806428849697,
+      "exact_equal_fraction": 0.013997395522892475,
+      "initial_rms": 0.007381795905530453,
+      "numel": 6144,
+      "shape": [
+        8,
+        768
+      ]
+    },
+    "coda.blocks.1.att.g1": {
+      "category": "matrix_coda",
+      "changed_fraction": 1.0,
+      "current_rms": 0.5360919833183289,
+      "delta_abs_mean": 0.47472083568573,
+      "delta_rms": 0.5360919833183289,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0,
+      "numel": 6144,
+      "shape": [
+        768,
+        8
+      ]
+    },
+    "coda.blocks.1.att.g2": {
+      "category": "matrix_coda",
+      "changed_fraction": 0.9998372197151184,
+      "current_rms": 0.00391944358125329,
+      "delta_abs_mean": 0.005816436838358641,
+      "delta_rms": 0.007464404217898846,
+      "exact_equal_fraction": 0.00016276042151730508,
+      "initial_rms": 0.00736977020278573,
+      "numel": 6144,
+      "shape": [
+        8,
+        768
+      ]
+    },
+    "coda.blocks.1.att.k_a": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.0,
+      "current_rms": 1.0234375,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 1.0234375,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "coda.blocks.1.att.k_k": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.0,
+      "current_rms": 0.7105751633644104,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 0.7105751633644104,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "coda.blocks.1.att.key.weight": {
+      "category": "matrix_coda",
+      "changed_fraction": 0.9938015341758728,
+      "current_rms": 0.0358639620244503,
+      "delta_abs_mean": 0.01273379847407341,
+      "delta_rms": 0.019669989123940468,
+      "exact_equal_fraction": 0.006198459304869175,
+      "initial_rms": 0.037773240357637405,
+      "numel": 589824,
+      "shape": [
+        768,
+        768
+      ]
+    },
+    "coda.blocks.1.att.ln_x.bias": {
+      "category": "normalization",
+      "changed_fraction": 1.0,
+      "current_rms": 0.06089342385530472,
+      "delta_abs_mean": 0.058319300413131714,
+      "delta_rms": 0.06089342385530472,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0,
+      "numel": 768,
+      "shape": [
+        768
+      ]
+    },
+    "coda.blocks.1.att.ln_x.weight": {
+      "category": "normalization",
+      "changed_fraction": 0.0,
+      "current_rms": 1.0,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 1.0,
+      "numel": 768,
+      "shape": [
+        768
+      ]
+    },
+    "coda.blocks.1.att.output.weight": {
+      "category": "matrix_coda",
+      "changed_fraction": 0.9962395429611206,
+      "current_rms": 0.03436305746436119,
+      "delta_abs_mean": 0.01658433862030506,
+      "delta_rms": 0.023867247626185417,
+      "exact_equal_fraction": 0.0037604437675327063,
+      "initial_rms": 0.03819413483142853,
+      "numel": 589824,
+      "shape": [
+        768,
+        768
+      ]
+    },
+    "coda.blocks.1.att.r_k": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 1.0,
+      "current_rms": 0.09634341299533844,
+      "delta_abs_mean": 0.0928582176566124,
+      "delta_rms": 0.10524048656225204,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0400390625,
+      "numel": 768,
+      "shape": [
+        12,
+        64
+      ]
+    },
+    "coda.blocks.1.att.receptance.weight": {
+      "category": "matrix_coda",
+      "changed_fraction": 0.9963887333869934,
+      "current_rms": 0.036076437681913376,
+      "delta_abs_mean": 0.012539111077785492,
+      "delta_rms": 0.01925428956747055,
+      "exact_equal_fraction": 0.0036112468224018812,
+      "initial_rms": 0.03824682533740997,
+      "numel": 589824,
+      "shape": [
+        768,
+        768
+      ]
+    },
+    "coda.blocks.1.att.v0": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.0,
+      "current_rms": 0.7391031980514526,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 0.7391031980514526,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "coda.blocks.1.att.v1": {
+      "category": "matrix_coda",
+      "changed_fraction": 1.0,
+      "current_rms": 0.5796018838882446,
+      "delta_abs_mean": 0.5048795342445374,
+      "delta_rms": 0.5796018838882446,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0,
+      "numel": 6144,
+      "shape": [
+        768,
+        8
+      ]
+    },
+    "coda.blocks.1.att.v2": {
+      "category": "matrix_coda",
+      "changed_fraction": 0.9928385615348816,
+      "current_rms": 0.006929089315235615,
+      "delta_abs_mean": 0.002301626605913043,
+      "delta_rms": 0.003826494561508298,
+      "exact_equal_fraction": 0.0071614584885537624,
+      "initial_rms": 0.007363593205809593,
+      "numel": 6144,
+      "shape": [
+        8,
+        768
+      ]
+    },
+    "coda.blocks.1.att.value.weight": {
+      "category": "matrix_coda",
+      "changed_fraction": 0.9972093105316162,
+      "current_rms": 0.035699427127838135,
+      "delta_abs_mean": 0.012045343406498432,
+      "delta_rms": 0.01858570985496044,
+      "exact_equal_fraction": 0.0027906629256904125,
+      "initial_rms": 0.03859543800354004,
+      "numel": 589824,
+      "shape": [
+        768,
+        768
+      ]
+    },
+    "coda.blocks.1.att.w0": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.03515625,
+      "current_rms": 4.135617733001709,
+      "delta_abs_mean": 0.003907442092895508,
+      "delta_rms": 0.026327943429350853,
+      "exact_equal_fraction": 0.96484375,
+      "initial_rms": 4.135549545288086,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "coda.blocks.1.att.w1": {
+      "category": "matrix_coda",
+      "changed_fraction": 1.0,
+      "current_rms": 0.5185405015945435,
+      "delta_abs_mean": 0.4508817493915558,
+      "delta_rms": 0.5185405015945435,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0,
+      "numel": 6144,
+      "shape": [
+        768,
+        8
+      ]
+    },
+    "coda.blocks.1.att.w2": {
+      "category": "matrix_coda",
+      "changed_fraction": 0.9890950322151184,
+      "current_rms": 0.006423099432140589,
+      "delta_abs_mean": 0.002004900947213173,
+      "delta_rms": 0.003284792648628354,
+      "exact_equal_fraction": 0.010904948227107525,
+      "initial_rms": 0.007368254475295544,
+      "numel": 6144,
+      "shape": [
+        8,
+        768
+      ]
+    },
+    "coda.blocks.1.att.x_a": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.2552083432674408,
+      "current_rms": 0.3848392069339752,
+      "delta_abs_mean": 0.019228896126151085,
+      "delta_rms": 0.047359634190797806,
+      "exact_equal_fraction": 0.7447916865348816,
+      "initial_rms": 0.38427144289016724,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "coda.blocks.1.att.x_g": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.73828125,
+      "current_rms": 0.13557736575603485,
+      "delta_abs_mean": 0.046593669801950455,
+      "delta_rms": 0.06700529903173447,
+      "exact_equal_fraction": 0.26171875,
+      "initial_rms": 0.1274341642856598,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "coda.blocks.1.att.x_k": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.3151041567325592,
+      "current_rms": 0.3283100426197052,
+      "delta_abs_mean": 0.02246112935245037,
+      "delta_rms": 0.04872711002826691,
+      "exact_equal_fraction": 0.6848958134651184,
+      "initial_rms": 0.3278563320636749,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "coda.blocks.1.att.x_r": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.7356770634651184,
+      "current_rms": 0.1333029419183731,
+      "delta_abs_mean": 0.0626465305685997,
+      "delta_rms": 0.08444204181432724,
+      "exact_equal_fraction": 0.2643229067325592,
+      "initial_rms": 0.1274341642856598,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "coda.blocks.1.att.x_v": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.3177083432674408,
+      "current_rms": 0.32886117696762085,
+      "delta_abs_mean": 0.028463207185268402,
+      "delta_rms": 0.05965019017457962,
+      "exact_equal_fraction": 0.6822916865348816,
+      "initial_rms": 0.3278563320636749,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "coda.blocks.1.att.x_w": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.23828125,
+      "current_rms": 0.3846288323402405,
+      "delta_abs_mean": 0.006268064025789499,
+      "delta_rms": 0.019002366811037064,
+      "exact_equal_fraction": 0.76171875,
+      "initial_rms": 0.38427144289016724,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "coda.blocks.1.ffn.key.weight": {
+      "category": "matrix_coda",
+      "changed_fraction": 0.9804027676582336,
+      "current_rms": 0.03568308800458908,
+      "delta_abs_mean": 0.01759648509323597,
+      "delta_rms": 0.026094060391187668,
+      "exact_equal_fraction": 0.019597234204411507,
+      "initial_rms": 0.041334182024002075,
+      "numel": 909312,
+      "shape": [
+        1184,
+        768
+      ]
+    },
+    "coda.blocks.1.ffn.value.weight": {
+      "category": "matrix_coda",
+      "changed_fraction": 1.0,
+      "current_rms": 0.02080339752137661,
+      "delta_abs_mean": 0.01233978196978569,
+      "delta_rms": 0.02080339752137661,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0,
+      "numel": 909312,
+      "shape": [
+        768,
+        1184
+      ]
+    },
+    "coda.blocks.1.ffn.x_k": {
+      "category": "other_adam",
+      "changed_fraction": 0.8828125,
+      "current_rms": 0.0934409499168396,
+      "delta_abs_mean": 0.08978810161352158,
+      "delta_rms": 0.10387115180492401,
+      "exact_equal_fraction": 0.1171875,
+      "initial_rms": 0.08789710700511932,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "coda.blocks.1.ln1.weight": {
+      "category": "normalization",
+      "changed_fraction": 0.0,
+      "current_rms": 1.0,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 1.0,
+      "numel": 768,
+      "shape": [
+        768
+      ]
+    },
+    "coda.blocks.1.ln2.weight": {
+      "category": "normalization",
+      "changed_fraction": 0.0,
+      "current_rms": 1.0,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 1.0,
+      "numel": 768,
+      "shape": [
+        768
+      ]
+    },
+    "emb.weight": {
+      "category": "embedding",
+      "changed_fraction": 0.9995704293251038,
+      "current_rms": 0.12609659135341644,
+      "delta_abs_mean": 0.12443601340055466,
+      "delta_rms": 0.13061410188674927,
+      "exact_equal_fraction": 0.00042951107025146484,
+      "initial_rms": 0.036087799817323685,
+      "numel": 50331648,
+      "shape": [
+        65536,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.0.att.a0": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.3229166567325592,
+      "current_rms": 0.2685756981372833,
+      "delta_abs_mean": 0.024478325620293617,
+      "delta_rms": 0.05459600314497948,
+      "exact_equal_fraction": 0.6770833134651184,
+      "initial_rms": 0.26684293150901794,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.0.att.a1": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 1.0,
+      "current_rms": 0.4521665573120117,
+      "delta_abs_mean": 0.35710176825523376,
+      "delta_rms": 0.4521665573120117,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0,
+      "numel": 6144,
+      "shape": [
+        768,
+        8
+      ]
+    },
+    "loop_body.body.0.blocks.0.att.a2": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 0.9825846552848816,
+      "current_rms": 0.006977370474487543,
+      "delta_abs_mean": 0.0015070236986503005,
+      "delta_rms": 0.0026084627024829388,
+      "exact_equal_fraction": 0.01741536520421505,
+      "initial_rms": 0.007362829986959696,
+      "numel": 6144,
+      "shape": [
+        8,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.0.att.g1": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 1.0,
+      "current_rms": 0.46670451760292053,
+      "delta_abs_mean": 0.3909717798233032,
+      "delta_rms": 0.46670451760292053,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0,
+      "numel": 6144,
+      "shape": [
+        768,
+        8
+      ]
+    },
+    "loop_body.body.0.blocks.0.att.g2": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 0.9998372197151184,
+      "current_rms": 0.002912793541327119,
+      "delta_abs_mean": 0.005666539538651705,
+      "delta_rms": 0.007075552828609943,
+      "exact_equal_fraction": 0.00016276042151730508,
+      "initial_rms": 0.007360906805843115,
+      "numel": 6144,
+      "shape": [
+        8,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.0.att.k_a": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.0,
+      "current_rms": 1.0234375,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 1.0234375,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.0.att.k_k": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.0,
+      "current_rms": 0.7105751633644104,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 0.7105751633644104,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.0.att.key.weight": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 0.9890458583831787,
+      "current_rms": 0.034957438707351685,
+      "delta_abs_mean": 0.012588859535753727,
+      "delta_rms": 0.01892327331006527,
+      "exact_equal_fraction": 0.0109541155397892,
+      "initial_rms": 0.03761228546500206,
+      "numel": 589824,
+      "shape": [
+        768,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.0.att.ln_x.bias": {
+      "category": "normalization",
+      "changed_fraction": 1.0,
+      "current_rms": 0.06133371219038963,
+      "delta_abs_mean": 0.0581669919192791,
+      "delta_rms": 0.06133371219038963,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0,
+      "numel": 768,
+      "shape": [
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.0.att.ln_x.weight": {
+      "category": "normalization",
+      "changed_fraction": 0.0,
+      "current_rms": 1.0,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 1.0,
+      "numel": 768,
+      "shape": [
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.0.att.output.weight": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 0.996368408203125,
+      "current_rms": 0.033150870352983475,
+      "delta_abs_mean": 0.016496088355779648,
+      "delta_rms": 0.02270413003861904,
+      "exact_equal_fraction": 0.003631591796875,
+      "initial_rms": 0.03772442787885666,
+      "numel": 589824,
+      "shape": [
+        768,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.0.att.r_k": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 1.0,
+      "current_rms": 0.08326739817857742,
+      "delta_abs_mean": 0.07813195139169693,
+      "delta_rms": 0.08993666619062424,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0400390625,
+      "numel": 768,
+      "shape": [
+        12,
+        64
+      ]
+    },
+    "loop_body.body.0.blocks.0.att.receptance.weight": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 0.9949662685394287,
+      "current_rms": 0.03563833236694336,
+      "delta_abs_mean": 0.011603257618844509,
+      "delta_rms": 0.01791038177907467,
+      "exact_equal_fraction": 0.0050337049178779125,
+      "initial_rms": 0.037810128182172775,
+      "numel": 589824,
+      "shape": [
+        768,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.0.att.v0": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.0,
+      "current_rms": 0.7391031980514526,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 0.7391031980514526,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.0.att.v1": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 0.0,
+      "current_rms": 0.0,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 0.0,
+      "numel": 6144,
+      "shape": [
+        768,
+        8
+      ]
+    },
+    "loop_body.body.0.blocks.0.att.v2": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 0.38134765625,
+      "current_rms": 0.0073838368989527225,
+      "delta_abs_mean": 1.1204101610928774e-05,
+      "delta_rms": 2.279160798934754e-05,
+      "exact_equal_fraction": 0.61865234375,
+      "initial_rms": 0.007370308972895145,
+      "numel": 6144,
+      "shape": [
+        8,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.0.att.value.weight": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 0.9920857548713684,
+      "current_rms": 0.035510435700416565,
+      "delta_abs_mean": 0.015188636258244514,
+      "delta_rms": 0.022259226068854332,
+      "exact_equal_fraction": 0.007914225570857525,
+      "initial_rms": 0.03701646253466606,
+      "numel": 589824,
+      "shape": [
+        768,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.0.att.w0": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.05859375,
+      "current_rms": 3.3044352531433105,
+      "delta_abs_mean": 0.008872747421264648,
+      "delta_rms": 0.04828578978776932,
+      "exact_equal_fraction": 0.94140625,
+      "initial_rms": 3.304318904876709,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.0.att.w1": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 1.0,
+      "current_rms": 0.45646390318870544,
+      "delta_abs_mean": 0.40884602069854736,
+      "delta_rms": 0.45646390318870544,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0,
+      "numel": 6144,
+      "shape": [
+        768,
+        8
+      ]
+    },
+    "loop_body.body.0.blocks.0.att.w2": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 0.9993489384651184,
+      "current_rms": 0.005839361809194088,
+      "delta_abs_mean": 0.0026362088974565268,
+      "delta_rms": 0.003988250158727169,
+      "exact_equal_fraction": 0.0006510416860692203,
+      "initial_rms": 0.007368081249296665,
+      "numel": 6144,
+      "shape": [
+        8,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.0.att.x_a": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.1380208283662796,
+      "current_rms": 0.5526893734931946,
+      "delta_abs_mean": 0.011697391979396343,
+      "delta_rms": 0.038502730429172516,
+      "exact_equal_fraction": 0.8619791865348816,
+      "initial_rms": 0.5523585677146912,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.0.att.x_g": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.4869791567325592,
+      "current_rms": 0.22253261506557465,
+      "delta_abs_mean": 0.03073403425514698,
+      "delta_rms": 0.055227529257535934,
+      "exact_equal_fraction": 0.5130208134651184,
+      "initial_rms": 0.2202201634645462,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.0.att.x_k": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.1705729216337204,
+      "current_rms": 0.49103856086730957,
+      "delta_abs_mean": 0.012363632209599018,
+      "delta_rms": 0.0371357798576355,
+      "exact_equal_fraction": 0.8294270634651184,
+      "initial_rms": 0.49080023169517517,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.0.att.x_r": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.4869791567325592,
+      "current_rms": 0.2218567281961441,
+      "delta_abs_mean": 0.033070094883441925,
+      "delta_rms": 0.05968839302659035,
+      "exact_equal_fraction": 0.5130208134651184,
+      "initial_rms": 0.2202201634645462,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.0.att.x_v": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.1705729216337204,
+      "current_rms": 0.49113786220550537,
+      "delta_abs_mean": 0.006204461213201284,
+      "delta_rms": 0.020374244078993797,
+      "exact_equal_fraction": 0.8294270634651184,
+      "initial_rms": 0.49080023169517517,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.0.att.x_w": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.1380208283662796,
+      "current_rms": 0.5526273250579834,
+      "delta_abs_mean": 0.005859693046659231,
+      "delta_rms": 0.020475612953305244,
+      "exact_equal_fraction": 0.8619791865348816,
+      "initial_rms": 0.5523585677146912,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.0.ffn.key.weight": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 0.996713399887085,
+      "current_rms": 0.047152481973171234,
+      "delta_abs_mean": 0.012633864767849445,
+      "delta_rms": 0.022112669423222542,
+      "exact_equal_fraction": 0.0032866105902940035,
+      "initial_rms": 0.049869414418935776,
+      "numel": 2260992,
+      "shape": [
+        2944,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.0.ffn.value.weight": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 1.0,
+      "current_rms": 0.011848820373415947,
+      "delta_abs_mean": 0.00893701147288084,
+      "delta_rms": 0.011848820373415947,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0,
+      "numel": 2260992,
+      "shape": [
+        768,
+        2944
+      ]
+    },
+    "loop_body.body.0.blocks.0.ffn.x_k": {
+      "category": "other_adam",
+      "changed_fraction": 0.125,
+      "current_rms": 0.5788292288780212,
+      "delta_abs_mean": 0.022397369146347046,
+      "delta_rms": 0.06419108062982559,
+      "exact_equal_fraction": 0.875,
+      "initial_rms": 0.5779149532318115,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.0.ln0.weight": {
+      "category": "normalization",
+      "changed_fraction": 0.0,
+      "current_rms": 1.0,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 1.0,
+      "numel": 768,
+      "shape": [
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.0.ln1.weight": {
+      "category": "normalization",
+      "changed_fraction": 0.0,
+      "current_rms": 1.0,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 1.0,
+      "numel": 768,
+      "shape": [
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.0.ln2.weight": {
+      "category": "normalization",
+      "changed_fraction": 0.0,
+      "current_rms": 1.0,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 1.0,
+      "numel": 768,
+      "shape": [
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.1.att.a0": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.3216145932674408,
+      "current_rms": 0.2696536183357239,
+      "delta_abs_mean": 0.028880080208182335,
+      "delta_rms": 0.061482734978199005,
+      "exact_equal_fraction": 0.6783854365348816,
+      "initial_rms": 0.26684293150901794,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.1.att.a1": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 1.0,
+      "current_rms": 0.49178776144981384,
+      "delta_abs_mean": 0.42104294896125793,
+      "delta_rms": 0.49178776144981384,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0,
+      "numel": 6144,
+      "shape": [
+        768,
+        8
+      ]
+    },
+    "loop_body.body.0.blocks.1.att.a2": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 0.9939778447151184,
+      "current_rms": 0.006524284835904837,
+      "delta_abs_mean": 0.0017187773482874036,
+      "delta_rms": 0.002944636158645153,
+      "exact_equal_fraction": 0.0060221352614462376,
+      "initial_rms": 0.007381098344922066,
+      "numel": 6144,
+      "shape": [
+        8,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.1.att.g1": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 1.0,
+      "current_rms": 0.4568198025226593,
+      "delta_abs_mean": 0.4011824429035187,
+      "delta_rms": 0.4568198025226593,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0,
+      "numel": 6144,
+      "shape": [
+        768,
+        8
+      ]
+    },
+    "loop_body.body.0.blocks.1.att.g2": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 0.9996744990348816,
+      "current_rms": 0.0030431088525801897,
+      "delta_abs_mean": 0.005882663652300835,
+      "delta_rms": 0.007425365969538689,
+      "exact_equal_fraction": 0.00032552084303461015,
+      "initial_rms": 0.00737772136926651,
+      "numel": 6144,
+      "shape": [
+        8,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.1.att.k_a": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.0,
+      "current_rms": 1.0234375,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 1.0234375,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.1.att.k_k": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.0,
+      "current_rms": 0.7105751633644104,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 0.7105751633644104,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.1.att.key.weight": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 0.9923011064529419,
+      "current_rms": 0.03564191237092018,
+      "delta_abs_mean": 0.013890107162296772,
+      "delta_rms": 0.02032330445945263,
+      "exact_equal_fraction": 0.00769890658557415,
+      "initial_rms": 0.03810419142246246,
+      "numel": 589824,
+      "shape": [
+        768,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.1.att.ln_x.bias": {
+      "category": "normalization",
+      "changed_fraction": 1.0,
+      "current_rms": 0.05141586810350418,
+      "delta_abs_mean": 0.047090139240026474,
+      "delta_rms": 0.05141586810350418,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0,
+      "numel": 768,
+      "shape": [
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.1.att.ln_x.weight": {
+      "category": "normalization",
+      "changed_fraction": 0.0,
+      "current_rms": 1.0,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 1.0,
+      "numel": 768,
+      "shape": [
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.1.att.output.weight": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 0.9976280927658081,
+      "current_rms": 0.033861976116895676,
+      "delta_abs_mean": 0.016517113894224167,
+      "delta_rms": 0.022909851744771004,
+      "exact_equal_fraction": 0.0023718939628452063,
+      "initial_rms": 0.03846663981676102,
+      "numel": 589824,
+      "shape": [
+        768,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.1.att.r_k": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 1.0,
+      "current_rms": 0.0803048312664032,
+      "delta_abs_mean": 0.07538438588380814,
+      "delta_rms": 0.08575430512428284,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0400390625,
+      "numel": 768,
+      "shape": [
+        12,
+        64
+      ]
+    },
+    "loop_body.body.0.blocks.1.att.receptance.weight": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 0.9869740605354309,
+      "current_rms": 0.03558799996972084,
+      "delta_abs_mean": 0.012570848688483238,
+      "delta_rms": 0.01905977725982666,
+      "exact_equal_fraction": 0.013025919906795025,
+      "initial_rms": 0.03715294227004051,
+      "numel": 589824,
+      "shape": [
+        768,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.1.att.v0": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.0,
+      "current_rms": 0.7391031980514526,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 0.7391031980514526,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.1.att.v1": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 1.0,
+      "current_rms": 0.5390791296958923,
+      "delta_abs_mean": 0.46840575337409973,
+      "delta_rms": 0.5390791296958923,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0,
+      "numel": 6144,
+      "shape": [
+        768,
+        8
+      ]
+    },
+    "loop_body.body.0.blocks.1.att.v2": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 0.9954426884651184,
+      "current_rms": 0.0062521519139409065,
+      "delta_abs_mean": 0.002661931561306119,
+      "delta_rms": 0.004066873341798782,
+      "exact_equal_fraction": 0.0045572915114462376,
+      "initial_rms": 0.007356001529842615,
+      "numel": 6144,
+      "shape": [
+        8,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.1.att.value.weight": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 0.9839528203010559,
+      "current_rms": 0.03603736311197281,
+      "delta_abs_mean": 0.012970641255378723,
+      "delta_rms": 0.02013833448290825,
+      "exact_equal_fraction": 0.01604715920984745,
+      "initial_rms": 0.03733323886990547,
+      "numel": 589824,
+      "shape": [
+        768,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.1.att.w0": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.0390625,
+      "current_rms": 4.0275492668151855,
+      "delta_abs_mean": 0.005336761474609375,
+      "delta_rms": 0.03450427204370499,
+      "exact_equal_fraction": 0.9609375,
+      "initial_rms": 4.027493476867676,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.1.att.w1": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 1.0,
+      "current_rms": 0.4686172902584076,
+      "delta_abs_mean": 0.40714946389198303,
+      "delta_rms": 0.4686172902584076,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0,
+      "numel": 6144,
+      "shape": [
+        768,
+        8
+      ]
+    },
+    "loop_body.body.0.blocks.1.att.w2": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 0.9986979365348816,
+      "current_rms": 0.005402047652751207,
+      "delta_abs_mean": 0.002980627119541168,
+      "delta_rms": 0.0042445785365998745,
+      "exact_equal_fraction": 0.0013020833721384406,
+      "initial_rms": 0.007373512722551823,
+      "numel": 6144,
+      "shape": [
+        8,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.1.att.x_a": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.19921875,
+      "current_rms": 0.454223096370697,
+      "delta_abs_mean": 0.018420660868287086,
+      "delta_rms": 0.049572013318538666,
+      "exact_equal_fraction": 0.80078125,
+      "initial_rms": 0.4530036747455597,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.1.att.x_g": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.6315104365348816,
+      "current_rms": 0.1654203236103058,
+      "delta_abs_mean": 0.03464062139391899,
+      "delta_rms": 0.05465170368552208,
+      "exact_equal_fraction": 0.3684895932674408,
+      "initial_rms": 0.16051293909549713,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.1.att.x_k": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.24609375,
+      "current_rms": 0.3933609127998352,
+      "delta_abs_mean": 0.019658342003822327,
+      "delta_rms": 0.048888787627220154,
+      "exact_equal_fraction": 0.75390625,
+      "initial_rms": 0.3927367925643921,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.1.att.x_r": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.6341145634651184,
+      "current_rms": 0.1613830327987671,
+      "delta_abs_mean": 0.05203501507639885,
+      "delta_rms": 0.07685685157775879,
+      "exact_equal_fraction": 0.3658854067325592,
+      "initial_rms": 0.16051293909549713,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.1.att.x_v": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.2473958283662796,
+      "current_rms": 0.3941487967967987,
+      "delta_abs_mean": 0.032893914729356766,
+      "delta_rms": 0.07158119976520538,
+      "exact_equal_fraction": 0.7526041865348816,
+      "initial_rms": 0.3927367925643921,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.1.att.x_w": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.19921875,
+      "current_rms": 0.45351752638816833,
+      "delta_abs_mean": 0.0069358996115624905,
+      "delta_rms": 0.02151653543114662,
+      "exact_equal_fraction": 0.80078125,
+      "initial_rms": 0.4530036747455597,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.1.ffn.key.weight": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 0.9823780655860901,
+      "current_rms": 0.045624252408742905,
+      "delta_abs_mean": 0.012863457202911377,
+      "delta_rms": 0.021270496770739555,
+      "exact_equal_fraction": 0.017621904611587524,
+      "initial_rms": 0.04881662502884865,
+      "numel": 1941504,
+      "shape": [
+        2528,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.1.ffn.value.weight": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 1.0,
+      "current_rms": 0.014607268385589123,
+      "delta_abs_mean": 0.010998478159308434,
+      "delta_rms": 0.014607268385589123,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0,
+      "numel": 1941504,
+      "shape": [
+        768,
+        2528
+      ]
+    },
+    "loop_body.body.0.blocks.1.ffn.x_k": {
+      "category": "other_adam",
+      "changed_fraction": 0.4921875,
+      "current_rms": 0.218634694814682,
+      "delta_abs_mean": 0.03869852051138878,
+      "delta_rms": 0.06353151053190231,
+      "exact_equal_fraction": 0.5078125,
+      "initial_rms": 0.2181290239095688,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.1.ln1.weight": {
+      "category": "normalization",
+      "changed_fraction": 0.0,
+      "current_rms": 1.0,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 1.0,
+      "numel": 768,
+      "shape": [
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.1.ln2.weight": {
+      "category": "normalization",
+      "changed_fraction": 0.0,
+      "current_rms": 1.0,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 1.0,
+      "numel": 768,
+      "shape": [
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.2.att.a0": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.3216145932674408,
+      "current_rms": 0.26938894391059875,
+      "delta_abs_mean": 0.02787174843251705,
+      "delta_rms": 0.059474777430295944,
+      "exact_equal_fraction": 0.6783854365348816,
+      "initial_rms": 0.26684293150901794,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.2.att.a1": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 1.0,
+      "current_rms": 0.42588433623313904,
+      "delta_abs_mean": 0.3814338743686676,
+      "delta_rms": 0.42588433623313904,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0,
+      "numel": 6144,
+      "shape": [
+        768,
+        8
+      ]
+    },
+    "loop_body.body.0.blocks.2.att.a2": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 0.9923502802848816,
+      "current_rms": 0.0068608494475483894,
+      "delta_abs_mean": 0.001725781592540443,
+      "delta_rms": 0.0028132705483585596,
+      "exact_equal_fraction": 0.0076497397385537624,
+      "initial_rms": 0.007365786004811525,
+      "numel": 6144,
+      "shape": [
+        8,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.2.att.g1": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 1.0,
+      "current_rms": 0.5120072960853577,
+      "delta_abs_mean": 0.44657257199287415,
+      "delta_rms": 0.5120072960853577,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0,
+      "numel": 6144,
+      "shape": [
+        768,
+        8
+      ]
+    },
+    "loop_body.body.0.blocks.2.att.g2": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 0.9993489384651184,
+      "current_rms": 0.003658908186480403,
+      "delta_abs_mean": 0.005884809885174036,
+      "delta_rms": 0.007494786754250526,
+      "exact_equal_fraction": 0.0006510416860692203,
+      "initial_rms": 0.007388950325548649,
+      "numel": 6144,
+      "shape": [
+        8,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.2.att.k_a": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.0,
+      "current_rms": 1.0234375,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 1.0234375,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.2.att.k_k": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.0,
+      "current_rms": 0.7105751633644104,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 0.7105751633644104,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.2.att.key.weight": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 0.9924061894416809,
+      "current_rms": 0.03613278642296791,
+      "delta_abs_mean": 0.012756980024278164,
+      "delta_rms": 0.019147604703903198,
+      "exact_equal_fraction": 0.0075937905348837376,
+      "initial_rms": 0.03793963044881821,
+      "numel": 589824,
+      "shape": [
+        768,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.2.att.ln_x.bias": {
+      "category": "normalization",
+      "changed_fraction": 1.0,
+      "current_rms": 0.058657046407461166,
+      "delta_abs_mean": 0.05596877261996269,
+      "delta_rms": 0.058657046407461166,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0,
+      "numel": 768,
+      "shape": [
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.2.att.ln_x.weight": {
+      "category": "normalization",
+      "changed_fraction": 0.0,
+      "current_rms": 1.0,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 1.0,
+      "numel": 768,
+      "shape": [
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.2.att.output.weight": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 0.9965938925743103,
+      "current_rms": 0.0329030305147171,
+      "delta_abs_mean": 0.016242248937487602,
+      "delta_rms": 0.02217014878988266,
+      "exact_equal_fraction": 0.003406100906431675,
+      "initial_rms": 0.038171421736478806,
+      "numel": 589824,
+      "shape": [
+        768,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.2.att.r_k": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 1.0,
+      "current_rms": 0.07679490000009537,
+      "delta_abs_mean": 0.07152988761663437,
+      "delta_rms": 0.0829310417175293,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0400390625,
+      "numel": 768,
+      "shape": [
+        12,
+        64
+      ]
+    },
+    "loop_body.body.0.blocks.2.att.receptance.weight": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 0.9904038906097412,
+      "current_rms": 0.036083657294511795,
+      "delta_abs_mean": 0.014088403433561325,
+      "delta_rms": 0.020848480984568596,
+      "exact_equal_fraction": 0.0095960833132267,
+      "initial_rms": 0.03784888610243797,
+      "numel": 589824,
+      "shape": [
+        768,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.2.att.v0": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.0,
+      "current_rms": 0.7391031980514526,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 0.7391031980514526,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.2.att.v1": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 1.0,
+      "current_rms": 0.4828675091266632,
+      "delta_abs_mean": 0.43383026123046875,
+      "delta_rms": 0.4828675091266632,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0,
+      "numel": 6144,
+      "shape": [
+        768,
+        8
+      ]
+    },
+    "loop_body.body.0.blocks.2.att.v2": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 0.99609375,
+      "current_rms": 0.0065085263922810555,
+      "delta_abs_mean": 0.00234169140458107,
+      "delta_rms": 0.0036813460756093264,
+      "exact_equal_fraction": 0.00390625,
+      "initial_rms": 0.007385849021375179,
+      "numel": 6144,
+      "shape": [
+        8,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.2.att.value.weight": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 0.9913245439529419,
+      "current_rms": 0.03568633645772934,
+      "delta_abs_mean": 0.013947935774922371,
+      "delta_rms": 0.020831653848290443,
+      "exact_equal_fraction": 0.00867546908557415,
+      "initial_rms": 0.037669286131858826,
+      "numel": 589824,
+      "shape": [
+        768,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.2.att.w0": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.03515625,
+      "current_rms": 4.135599613189697,
+      "delta_abs_mean": 0.004062652587890625,
+      "delta_rms": 0.028354523703455925,
+      "exact_equal_fraction": 0.96484375,
+      "initial_rms": 4.135549545288086,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.2.att.w1": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 1.0,
+      "current_rms": 0.5077483654022217,
+      "delta_abs_mean": 0.45781445503234863,
+      "delta_rms": 0.5077483654022217,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0,
+      "numel": 6144,
+      "shape": [
+        768,
+        8
+      ]
+    },
+    "loop_body.body.0.blocks.2.att.w2": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 0.9967448115348816,
+      "current_rms": 0.006173618603497744,
+      "delta_abs_mean": 0.0022852998226881027,
+      "delta_rms": 0.0036284190136939287,
+      "exact_equal_fraction": 0.0032552082557231188,
+      "initial_rms": 0.0073860883712768555,
+      "numel": 6144,
+      "shape": [
+        8,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.2.att.x_a": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.3580729067325592,
+      "current_rms": 0.29732227325439453,
+      "delta_abs_mean": 0.02676662616431713,
+      "delta_rms": 0.05558427423238754,
+      "exact_equal_fraction": 0.6419270634651184,
+      "initial_rms": 0.2954011559486389,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.2.att.x_g": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.8645833134651184,
+      "current_rms": 0.10645449906587601,
+      "delta_abs_mean": 0.05190150439739227,
+      "delta_rms": 0.06732266396284103,
+      "exact_equal_fraction": 0.1354166716337204,
+      "initial_rms": 0.09236494451761246,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.2.att.x_k": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.4348958432674408,
+      "current_rms": 0.24841803312301636,
+      "delta_abs_mean": 0.027924785390496254,
+      "delta_rms": 0.05346138775348663,
+      "exact_equal_fraction": 0.5651041865348816,
+      "initial_rms": 0.24698872864246368,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.2.att.x_r": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.8619791865348816,
+      "current_rms": 0.0993737056851387,
+      "delta_abs_mean": 0.05276453122496605,
+      "delta_rms": 0.06980329751968384,
+      "exact_equal_fraction": 0.1380208283662796,
+      "initial_rms": 0.09236494451761246,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.2.att.x_v": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.4348958432674408,
+      "current_rms": 0.24993738532066345,
+      "delta_abs_mean": 0.042822372168302536,
+      "delta_rms": 0.0750357061624527,
+      "exact_equal_fraction": 0.5651041865348816,
+      "initial_rms": 0.24698872864246368,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.2.att.x_w": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.3580729067325592,
+      "current_rms": 0.2966589331626892,
+      "delta_abs_mean": 0.012753752060234547,
+      "delta_rms": 0.029225703328847885,
+      "exact_equal_fraction": 0.6419270634651184,
+      "initial_rms": 0.2954011559486389,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.2.ffn.key.weight": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 0.9908403158187866,
+      "current_rms": 0.044661860913038254,
+      "delta_abs_mean": 0.01315360888838768,
+      "delta_rms": 0.021615825593471527,
+      "exact_equal_fraction": 0.009159655310213566,
+      "initial_rms": 0.04683857783675194,
+      "numel": 1597440,
+      "shape": [
+        2080,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.2.ffn.value.weight": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 1.0,
+      "current_rms": 0.016844118013978004,
+      "delta_abs_mean": 0.011825976893305779,
+      "delta_rms": 0.016844118013978004,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0,
+      "numel": 1597440,
+      "shape": [
+        768,
+        2080
+      ]
+    },
+    "loop_body.body.0.blocks.2.ffn.x_k": {
+      "category": "other_adam",
+      "changed_fraction": 0.9986979365348816,
+      "current_rms": 0.0833161324262619,
+      "delta_abs_mean": 0.07395338267087936,
+      "delta_rms": 0.08425182104110718,
+      "exact_equal_fraction": 0.0013020833721384406,
+      "initial_rms": 0.03986930847167969,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.2.ln1.weight": {
+      "category": "normalization",
+      "changed_fraction": 0.0,
+      "current_rms": 1.0,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 1.0,
+      "numel": 768,
+      "shape": [
+        768
+      ]
+    },
+    "loop_body.body.0.blocks.2.ln2.weight": {
+      "category": "normalization",
+      "changed_fraction": 0.0,
+      "current_rms": 1.0,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 1.0,
+      "numel": 768,
+      "shape": [
+        768
+      ]
+    },
+    "loop_body.body.1.ffn_in.weight": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 0.9800587296485901,
+      "current_rms": 0.041418612003326416,
+      "delta_abs_mean": 0.012616981752216816,
+      "delta_rms": 0.018738476559519768,
+      "exact_equal_fraction": 0.019941281527280807,
+      "initial_rms": 0.04488498717546463,
+      "numel": 1277952,
+      "shape": [
+        1664,
+        768
+      ]
+    },
+    "loop_body.body.1.ffn_out.weight": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 0.9898399710655212,
+      "current_rms": 0.019395751878619194,
+      "delta_abs_mean": 0.005702180787920952,
+      "delta_rms": 0.008866533637046814,
+      "exact_equal_fraction": 0.010160005651414394,
+      "initial_rms": 0.020443856716156006,
+      "numel": 1277952,
+      "shape": [
+        768,
+        1664
+      ]
+    },
+    "loop_body.body.1.gate.weight": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 0.9965277910232544,
+      "current_rms": 0.03392968326807022,
+      "delta_abs_mean": 0.013903685845434666,
+      "delta_rms": 0.019613977521657944,
+      "exact_equal_fraction": 0.0034722222480922937,
+      "initial_rms": 0.03808286786079407,
+      "numel": 589824,
+      "shape": [
+        768,
+        768
+      ]
+    },
+    "loop_body.body.1.norm_attn.weight": {
+      "category": "normalization",
+      "changed_fraction": 0.0,
+      "current_rms": 1.0,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 1.0,
+      "numel": 768,
+      "shape": [
+        768
+      ]
+    },
+    "loop_body.body.1.norm_ffn.weight": {
+      "category": "normalization",
+      "changed_fraction": 0.0,
+      "current_rms": 1.0,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 1.0,
+      "numel": 768,
+      "shape": [
+        768
+      ]
+    },
+    "loop_body.body.1.proj.weight": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 0.9943796992301941,
+      "current_rms": 0.03441661596298218,
+      "delta_abs_mean": 0.014816196635365486,
+      "delta_rms": 0.021283047273755074,
+      "exact_equal_fraction": 0.0056203207932412624,
+      "initial_rms": 0.03742189332842827,
+      "numel": 589824,
+      "shape": [
+        768,
+        768
+      ]
+    },
+    "loop_body.body.1.qkv.weight": {
+      "category": "matrix_loop_body",
+      "changed_fraction": 0.9936856627464294,
+      "current_rms": 0.01480870321393013,
+      "delta_abs_mean": 0.006974277552217245,
+      "delta_rms": 0.00962802767753601,
+      "exact_equal_fraction": 0.006314313039183617,
+      "initial_rms": 0.017052769660949707,
+      "numel": 1769472,
+      "shape": [
+        2304,
+        768
+      ]
+    },
+    "loop_body.injection.A_log": {
+      "category": "parcae_controls",
+      "changed_fraction": 1.0,
+      "current_rms": 0.11215906590223312,
+      "delta_abs_mean": 0.11031234264373779,
+      "delta_rms": 0.11215906590223312,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0,
+      "numel": 768,
+      "shape": [
+        768
+      ]
+    },
+    "loop_body.injection.B": {
+      "category": "parcae_controls",
+      "changed_fraction": 0.9986979365348816,
+      "current_rms": 0.06238297373056412,
+      "delta_abs_mean": 0.043704524636268616,
+      "delta_rms": 0.050887640565633774,
+      "exact_equal_fraction": 0.0013020833721384406,
+      "initial_rms": 0.03608439117670059,
+      "numel": 589824,
+      "shape": [
+        768,
+        768
+      ]
+    },
+    "loop_body.injection.dt_bias": {
+      "category": "parcae_controls",
+      "changed_fraction": 0.0,
+      "current_rms": 0.2119140625,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 0.2119140625,
+      "numel": 768,
+      "shape": [
+        768
+      ]
+    },
+    "loop_body.output_projection.weight": {
+      "category": "parcae_controls",
+      "changed_fraction": 0.9986979365348816,
+      "current_rms": 0.06669394671916962,
+      "delta_abs_mean": 0.048927418887615204,
+      "delta_rms": 0.05608920753002167,
+      "exact_equal_fraction": 0.0013020833721384406,
+      "initial_rms": 0.03608439117670059,
+      "numel": 589824,
+      "shape": [
+        768,
+        768
+      ]
+    },
+    "loop_body.pre_norm.weight": {
+      "category": "normalization",
+      "changed_fraction": 0.0,
+      "current_rms": 1.0,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 1.0,
+      "numel": 768,
+      "shape": [
+        768
+      ]
+    },
+    "norm.weight": {
+      "category": "normalization",
+      "changed_fraction": 0.0,
+      "current_rms": 1.0,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 1.0,
+      "numel": 768,
+      "shape": [
+        768
+      ]
+    },
+    "prelude.blocks.0.att.a0": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.32421875,
+      "current_rms": 0.26819074153900146,
+      "delta_abs_mean": 0.022354761138558388,
+      "delta_rms": 0.049617424607276917,
+      "exact_equal_fraction": 0.67578125,
+      "initial_rms": 0.26684293150901794,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "prelude.blocks.0.att.a1": {
+      "category": "matrix_prelude",
+      "changed_fraction": 1.0,
+      "current_rms": 0.5438776612281799,
+      "delta_abs_mean": 0.48263582587242126,
+      "delta_rms": 0.5438776612281799,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0,
+      "numel": 6144,
+      "shape": [
+        768,
+        8
+      ]
+    },
+    "prelude.blocks.0.att.a2": {
+      "category": "matrix_prelude",
+      "changed_fraction": 0.9890950322151184,
+      "current_rms": 0.007006803527474403,
+      "delta_abs_mean": 0.0016883680364117026,
+      "delta_rms": 0.0027489447966217995,
+      "exact_equal_fraction": 0.010904948227107525,
+      "initial_rms": 0.007392426021397114,
+      "numel": 6144,
+      "shape": [
+        8,
+        768
+      ]
+    },
+    "prelude.blocks.0.att.g1": {
+      "category": "matrix_prelude",
+      "changed_fraction": 1.0,
+      "current_rms": 0.5232098698616028,
+      "delta_abs_mean": 0.41270944476127625,
+      "delta_rms": 0.5232098698616028,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0,
+      "numel": 6144,
+      "shape": [
+        768,
+        8
+      ]
+    },
+    "prelude.blocks.0.att.g2": {
+      "category": "matrix_prelude",
+      "changed_fraction": 0.9991862177848816,
+      "current_rms": 0.004450323060154915,
+      "delta_abs_mean": 0.003619557013735175,
+      "delta_rms": 0.004385000094771385,
+      "exact_equal_fraction": 0.0008138020639307797,
+      "initial_rms": 0.007392505183815956,
+      "numel": 6144,
+      "shape": [
+        8,
+        768
+      ]
+    },
+    "prelude.blocks.0.att.k_a": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.0,
+      "current_rms": 1.0234375,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 1.0234375,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "prelude.blocks.0.att.k_k": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.0,
+      "current_rms": 0.7105751633644104,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 0.7105751633644104,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "prelude.blocks.0.att.key.weight": {
+      "category": "matrix_prelude",
+      "changed_fraction": 0.9913143515586853,
+      "current_rms": 0.035498760640621185,
+      "delta_abs_mean": 0.01428415346890688,
+      "delta_rms": 0.020854603499174118,
+      "exact_equal_fraction": 0.008685641922056675,
+      "initial_rms": 0.03758250176906586,
+      "numel": 589824,
+      "shape": [
+        768,
+        768
+      ]
+    },
+    "prelude.blocks.0.att.ln_x.bias": {
+      "category": "normalization",
+      "changed_fraction": 1.0,
+      "current_rms": 0.059943653643131256,
+      "delta_abs_mean": 0.05657869577407837,
+      "delta_rms": 0.059943653643131256,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0,
+      "numel": 768,
+      "shape": [
+        768
+      ]
+    },
+    "prelude.blocks.0.att.ln_x.weight": {
+      "category": "normalization",
+      "changed_fraction": 0.0,
+      "current_rms": 1.0,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 1.0,
+      "numel": 768,
+      "shape": [
+        768
+      ]
+    },
+    "prelude.blocks.0.att.output.weight": {
+      "category": "matrix_prelude",
+      "changed_fraction": 0.9946272373199463,
+      "current_rms": 0.034476105123758316,
+      "delta_abs_mean": 0.01363860722631216,
+      "delta_rms": 0.019716590642929077,
+      "exact_equal_fraction": 0.0053727892227470875,
+      "initial_rms": 0.03765546903014183,
+      "numel": 589824,
+      "shape": [
+        768,
+        768
+      ]
+    },
+    "prelude.blocks.0.att.r_k": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 1.0,
+      "current_rms": 0.08931932598352432,
+      "delta_abs_mean": 0.09226139634847641,
+      "delta_rms": 0.10391222685575485,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0400390625,
+      "numel": 768,
+      "shape": [
+        12,
+        64
+      ]
+    },
+    "prelude.blocks.0.att.receptance.weight": {
+      "category": "matrix_prelude",
+      "changed_fraction": 0.9911736249923706,
+      "current_rms": 0.0360567644238472,
+      "delta_abs_mean": 0.01270279660820961,
+      "delta_rms": 0.019185645505785942,
+      "exact_equal_fraction": 0.00882636196911335,
+      "initial_rms": 0.03825739026069641,
+      "numel": 589824,
+      "shape": [
+        768,
+        768
+      ]
+    },
+    "prelude.blocks.0.att.v0": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.0,
+      "current_rms": 0.7391031980514526,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 0.7391031980514526,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "prelude.blocks.0.att.v1": {
+      "category": "matrix_prelude",
+      "changed_fraction": 0.0,
+      "current_rms": 0.0,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 0.0,
+      "numel": 6144,
+      "shape": [
+        768,
+        8
+      ]
+    },
+    "prelude.blocks.0.att.v2": {
+      "category": "matrix_prelude",
+      "changed_fraction": 0.509765625,
+      "current_rms": 0.007384204771369696,
+      "delta_abs_mean": 1.5595098375342786e-05,
+      "delta_rms": 2.7756006602430716e-05,
+      "exact_equal_fraction": 0.490234375,
+      "initial_rms": 0.007364613004028797,
+      "numel": 6144,
+      "shape": [
+        8,
+        768
+      ]
+    },
+    "prelude.blocks.0.att.value.weight": {
+      "category": "matrix_prelude",
+      "changed_fraction": 0.9960852861404419,
+      "current_rms": 0.035924796015024185,
+      "delta_abs_mean": 0.01418847031891346,
+      "delta_rms": 0.02052382566034794,
+      "exact_equal_fraction": 0.00391472689807415,
+      "initial_rms": 0.03861319273710251,
+      "numel": 589824,
+      "shape": [
+        768,
+        768
+      ]
+    },
+    "prelude.blocks.0.att.w0": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.05859375,
+      "current_rms": 3.3043713569641113,
+      "delta_abs_mean": 0.0044476985931396484,
+      "delta_rms": 0.025317104533314705,
+      "exact_equal_fraction": 0.94140625,
+      "initial_rms": 3.304318904876709,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "prelude.blocks.0.att.w1": {
+      "category": "matrix_prelude",
+      "changed_fraction": 1.0,
+      "current_rms": 0.43508297204971313,
+      "delta_abs_mean": 0.35124120116233826,
+      "delta_rms": 0.43508297204971313,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0,
+      "numel": 6144,
+      "shape": [
+        768,
+        8
+      ]
+    },
+    "prelude.blocks.0.att.w2": {
+      "category": "matrix_prelude",
+      "changed_fraction": 0.99658203125,
+      "current_rms": 0.0066335778683424,
+      "delta_abs_mean": 0.0020122253336012363,
+      "delta_rms": 0.0034949048422276974,
+      "exact_equal_fraction": 0.00341796875,
+      "initial_rms": 0.007339663803577423,
+      "numel": 6144,
+      "shape": [
+        8,
+        768
+      ]
+    },
+    "prelude.blocks.0.att.x_a": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.13671875,
+      "current_rms": 0.5525538325309753,
+      "delta_abs_mean": 0.0123951630666852,
+      "delta_rms": 0.04006453603506088,
+      "exact_equal_fraction": 0.86328125,
+      "initial_rms": 0.5523585677146912,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "prelude.blocks.0.att.x_g": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.484375,
+      "current_rms": 0.22125007212162018,
+      "delta_abs_mean": 0.026001224294304848,
+      "delta_rms": 0.04833059757947922,
+      "exact_equal_fraction": 0.515625,
+      "initial_rms": 0.2202201634645462,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "prelude.blocks.0.att.x_k": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.171875,
+      "current_rms": 0.4908982813358307,
+      "delta_abs_mean": 0.00977721344679594,
+      "delta_rms": 0.030055474489927292,
+      "exact_equal_fraction": 0.828125,
+      "initial_rms": 0.49080023169517517,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "prelude.blocks.0.att.x_r": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.484375,
+      "current_rms": 0.22056441009044647,
+      "delta_abs_mean": 0.01814424619078636,
+      "delta_rms": 0.035073377192020416,
+      "exact_equal_fraction": 0.515625,
+      "initial_rms": 0.2202201634645462,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "prelude.blocks.0.att.x_v": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.171875,
+      "current_rms": 0.49091196060180664,
+      "delta_abs_mean": 0.007490312214940786,
+      "delta_rms": 0.02339571714401245,
+      "exact_equal_fraction": 0.828125,
+      "initial_rms": 0.49080023169517517,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "prelude.blocks.0.att.x_w": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.1380208283662796,
+      "current_rms": 0.5523948669433594,
+      "delta_abs_mean": 0.0043138861656188965,
+      "delta_rms": 0.01688719354569912,
+      "exact_equal_fraction": 0.8619791865348816,
+      "initial_rms": 0.5523585677146912,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "prelude.blocks.0.ffn.key.weight": {
+      "category": "matrix_prelude",
+      "changed_fraction": 0.9957206845283508,
+      "current_rms": 0.049050431698560715,
+      "delta_abs_mean": 0.011537184938788414,
+      "delta_rms": 0.019159043207764626,
+      "exact_equal_fraction": 0.004279306158423424,
+      "initial_rms": 0.051115982234478,
+      "numel": 2629632,
+      "shape": [
+        3424,
+        768
+      ]
+    },
+    "prelude.blocks.0.ffn.value.weight": {
+      "category": "matrix_prelude",
+      "changed_fraction": 1.0,
+      "current_rms": 0.010577041655778885,
+      "delta_abs_mean": 0.008694657124578953,
+      "delta_rms": 0.010577041655778885,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0,
+      "numel": 2629632,
+      "shape": [
+        768,
+        3424
+      ]
+    },
+    "prelude.blocks.0.ffn.x_k": {
+      "category": "other_adam",
+      "changed_fraction": 0.1184895858168602,
+      "current_rms": 0.5779202580451965,
+      "delta_abs_mean": 0.005852480884641409,
+      "delta_rms": 0.022288931533694267,
+      "exact_equal_fraction": 0.8815104365348816,
+      "initial_rms": 0.5779149532318115,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "prelude.blocks.0.ln0.weight": {
+      "category": "normalization",
+      "changed_fraction": 0.0,
+      "current_rms": 1.0,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 1.0,
+      "numel": 768,
+      "shape": [
+        768
+      ]
+    },
+    "prelude.blocks.0.ln1.weight": {
+      "category": "normalization",
+      "changed_fraction": 0.0,
+      "current_rms": 1.0,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 1.0,
+      "numel": 768,
+      "shape": [
+        768
+      ]
+    },
+    "prelude.blocks.0.ln2.weight": {
+      "category": "normalization",
+      "changed_fraction": 0.0,
+      "current_rms": 1.0,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 1.0,
+      "numel": 768,
+      "shape": [
+        768
+      ]
+    },
+    "prelude.blocks.1.att.a0": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.3203125,
+      "current_rms": 0.2680898606777191,
+      "delta_abs_mean": 0.01673521101474762,
+      "delta_rms": 0.03945012763142586,
+      "exact_equal_fraction": 0.6796875,
+      "initial_rms": 0.26684293150901794,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "prelude.blocks.1.att.a1": {
+      "category": "matrix_prelude",
+      "changed_fraction": 1.0,
+      "current_rms": 0.5235707759857178,
+      "delta_abs_mean": 0.4426407814025879,
+      "delta_rms": 0.5235707759857178,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0,
+      "numel": 6144,
+      "shape": [
+        768,
+        8
+      ]
+    },
+    "prelude.blocks.1.att.a2": {
+      "category": "matrix_prelude",
+      "changed_fraction": 0.9894205927848816,
+      "current_rms": 0.007076772395521402,
+      "delta_abs_mean": 0.0016240127151831985,
+      "delta_rms": 0.0025949813425540924,
+      "exact_equal_fraction": 0.010579426772892475,
+      "initial_rms": 0.007372390013188124,
+      "numel": 6144,
+      "shape": [
+        8,
+        768
+      ]
+    },
+    "prelude.blocks.1.att.g1": {
+      "category": "matrix_prelude",
+      "changed_fraction": 1.0,
+      "current_rms": 0.43277448415756226,
+      "delta_abs_mean": 0.3334214389324188,
+      "delta_rms": 0.43277448415756226,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0,
+      "numel": 6144,
+      "shape": [
+        768,
+        8
+      ]
+    },
+    "prelude.blocks.1.att.g2": {
+      "category": "matrix_prelude",
+      "changed_fraction": 0.99951171875,
+      "current_rms": 0.0038396879099309444,
+      "delta_abs_mean": 0.004258388187736273,
+      "delta_rms": 0.005185575690120459,
+      "exact_equal_fraction": 0.00048828125,
+      "initial_rms": 0.007351479958742857,
+      "numel": 6144,
+      "shape": [
+        8,
+        768
+      ]
+    },
+    "prelude.blocks.1.att.k_a": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.0,
+      "current_rms": 1.0234375,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 1.0234375,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "prelude.blocks.1.att.k_k": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.0,
+      "current_rms": 0.7105751633644104,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 0.7105751633644104,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "prelude.blocks.1.att.key.weight": {
+      "category": "matrix_prelude",
+      "changed_fraction": 0.99261474609375,
+      "current_rms": 0.03586842119693756,
+      "delta_abs_mean": 0.013391480781137943,
+      "delta_rms": 0.019924407824873924,
+      "exact_equal_fraction": 0.00738525390625,
+      "initial_rms": 0.03775148093700409,
+      "numel": 589824,
+      "shape": [
+        768,
+        768
+      ]
+    },
+    "prelude.blocks.1.att.ln_x.bias": {
+      "category": "normalization",
+      "changed_fraction": 1.0,
+      "current_rms": 0.05032641813158989,
+      "delta_abs_mean": 0.046487223356962204,
+      "delta_rms": 0.05032641813158989,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0,
+      "numel": 768,
+      "shape": [
+        768
+      ]
+    },
+    "prelude.blocks.1.att.ln_x.weight": {
+      "category": "normalization",
+      "changed_fraction": 0.0,
+      "current_rms": 1.0,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 1.0,
+      "numel": 768,
+      "shape": [
+        768
+      ]
+    },
+    "prelude.blocks.1.att.output.weight": {
+      "category": "matrix_prelude",
+      "changed_fraction": 0.9972449541091919,
+      "current_rms": 0.03405560925602913,
+      "delta_abs_mean": 0.013153407722711563,
+      "delta_rms": 0.018894530832767487,
+      "exact_equal_fraction": 0.0027550591621547937,
+      "initial_rms": 0.03804701939225197,
+      "numel": 589824,
+      "shape": [
+        768,
+        768
+      ]
+    },
+    "prelude.blocks.1.att.r_k": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 1.0,
+      "current_rms": 0.07381950318813324,
+      "delta_abs_mean": 0.07250028103590012,
+      "delta_rms": 0.08383840322494507,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0400390625,
+      "numel": 768,
+      "shape": [
+        12,
+        64
+      ]
+    },
+    "prelude.blocks.1.att.receptance.weight": {
+      "category": "matrix_prelude",
+      "changed_fraction": 0.9927825927734375,
+      "current_rms": 0.03611563518643379,
+      "delta_abs_mean": 0.012935020960867405,
+      "delta_rms": 0.019201364368200302,
+      "exact_equal_fraction": 0.0072174072265625,
+      "initial_rms": 0.03836631774902344,
+      "numel": 589824,
+      "shape": [
+        768,
+        768
+      ]
+    },
+    "prelude.blocks.1.att.v0": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.0,
+      "current_rms": 0.7391031980514526,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 0.7391031980514526,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "prelude.blocks.1.att.v1": {
+      "category": "matrix_prelude",
+      "changed_fraction": 1.0,
+      "current_rms": 0.5261691808700562,
+      "delta_abs_mean": 0.43669891357421875,
+      "delta_rms": 0.5261691808700562,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0,
+      "numel": 6144,
+      "shape": [
+        768,
+        8
+      ]
+    },
+    "prelude.blocks.1.att.v2": {
+      "category": "matrix_prelude",
+      "changed_fraction": 0.9908854365348816,
+      "current_rms": 0.006946080829948187,
+      "delta_abs_mean": 0.0018055880209431052,
+      "delta_rms": 0.0029451772570610046,
+      "exact_equal_fraction": 0.009114583022892475,
+      "initial_rms": 0.007390801794826984,
+      "numel": 6144,
+      "shape": [
+        8,
+        768
+      ]
+    },
+    "prelude.blocks.1.att.value.weight": {
+      "category": "matrix_prelude",
+      "changed_fraction": 0.9921247959136963,
+      "current_rms": 0.035768844187259674,
+      "delta_abs_mean": 0.014611337333917618,
+      "delta_rms": 0.021187705919146538,
+      "exact_equal_fraction": 0.0078752301633358,
+      "initial_rms": 0.037551090121269226,
+      "numel": 589824,
+      "shape": [
+        768,
+        768
+      ]
+    },
+    "prelude.blocks.1.att.w0": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.03515625,
+      "current_rms": 4.135585308074951,
+      "delta_abs_mean": 0.004517316818237305,
+      "delta_rms": 0.029489044100046158,
+      "exact_equal_fraction": 0.96484375,
+      "initial_rms": 4.135549545288086,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "prelude.blocks.1.att.w1": {
+      "category": "matrix_prelude",
+      "changed_fraction": 1.0,
+      "current_rms": 0.46539074182510376,
+      "delta_abs_mean": 0.38931986689567566,
+      "delta_rms": 0.46539074182510376,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0,
+      "numel": 6144,
+      "shape": [
+        768,
+        8
+      ]
+    },
+    "prelude.blocks.1.att.w2": {
+      "category": "matrix_prelude",
+      "changed_fraction": 0.99169921875,
+      "current_rms": 0.006771214306354523,
+      "delta_abs_mean": 0.0021632611751556396,
+      "delta_rms": 0.00354042649269104,
+      "exact_equal_fraction": 0.00830078125,
+      "initial_rms": 0.007370071951299906,
+      "numel": 6144,
+      "shape": [
+        8,
+        768
+      ]
+    },
+    "prelude.blocks.1.att.x_a": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.2565104067325592,
+      "current_rms": 0.38452738523483276,
+      "delta_abs_mean": 0.013597086071968079,
+      "delta_rms": 0.035066407173871994,
+      "exact_equal_fraction": 0.7434895634651184,
+      "initial_rms": 0.38427144289016724,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "prelude.blocks.1.att.x_g": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.7369791865348816,
+      "current_rms": 0.13752979040145874,
+      "delta_abs_mean": 0.0344083309173584,
+      "delta_rms": 0.04935464262962341,
+      "exact_equal_fraction": 0.2630208432674408,
+      "initial_rms": 0.1274341642856598,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "prelude.blocks.1.att.x_k": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.3125,
+      "current_rms": 0.32827067375183105,
+      "delta_abs_mean": 0.01302137691527605,
+      "delta_rms": 0.03173081949353218,
+      "exact_equal_fraction": 0.6875,
+      "initial_rms": 0.3278563320636749,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "prelude.blocks.1.att.x_r": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.7291666865348816,
+      "current_rms": 0.13133126497268677,
+      "delta_abs_mean": 0.03167233243584633,
+      "delta_rms": 0.048239123076200485,
+      "exact_equal_fraction": 0.2708333432674408,
+      "initial_rms": 0.1274341642856598,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "prelude.blocks.1.att.x_v": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.31640625,
+      "current_rms": 0.3285384476184845,
+      "delta_abs_mean": 0.02268066257238388,
+      "delta_rms": 0.05011163279414177,
+      "exact_equal_fraction": 0.68359375,
+      "initial_rms": 0.3278563320636749,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "prelude.blocks.1.att.x_w": {
+      "category": "rwkv_time_controls",
+      "changed_fraction": 0.2552083432674408,
+      "current_rms": 0.38440629839897156,
+      "delta_abs_mean": 0.0066280364990234375,
+      "delta_rms": 0.019492262974381447,
+      "exact_equal_fraction": 0.7447916865348816,
+      "initial_rms": 0.38427144289016724,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "prelude.blocks.1.ffn.key.weight": {
+      "category": "matrix_prelude",
+      "changed_fraction": 0.9965987801551819,
+      "current_rms": 0.04856882616877556,
+      "delta_abs_mean": 0.012324642390012741,
+      "delta_rms": 0.020229898393154144,
+      "exact_equal_fraction": 0.003401214024052024,
+      "initial_rms": 0.05112982168793678,
+      "numel": 2506752,
+      "shape": [
+        3264,
+        768
+      ]
+    },
+    "prelude.blocks.1.ffn.value.weight": {
+      "category": "matrix_prelude",
+      "changed_fraction": 1.0,
+      "current_rms": 0.01102971751242876,
+      "delta_abs_mean": 0.007809021044522524,
+      "delta_rms": 0.01102971751242876,
+      "exact_equal_fraction": 0.0,
+      "initial_rms": 0.0,
+      "numel": 2506752,
+      "shape": [
+        768,
+        3264
+      ]
+    },
+    "prelude.blocks.1.ffn.x_k": {
+      "category": "other_adam",
+      "changed_fraction": 0.87890625,
+      "current_rms": 0.09923288226127625,
+      "delta_abs_mean": 0.0713207870721817,
+      "delta_rms": 0.08619070798158646,
+      "exact_equal_fraction": 0.12109375,
+      "initial_rms": 0.08789710700511932,
+      "numel": 768,
+      "shape": [
+        1,
+        1,
+        768
+      ]
+    },
+    "prelude.blocks.1.ln1.weight": {
+      "category": "normalization",
+      "changed_fraction": 0.0,
+      "current_rms": 1.0,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 1.0,
+      "numel": 768,
+      "shape": [
+        768
+      ]
+    },
+    "prelude.blocks.1.ln2.weight": {
+      "category": "normalization",
+      "changed_fraction": 0.0,
+      "current_rms": 1.0,
+      "delta_abs_mean": 0.0,
+      "delta_rms": 0.0,
+      "exact_equal_fraction": 1.0,
+      "initial_rms": 1.0,
+      "numel": 768,
+      "shape": [
+        768
+      ]
+    }
+  }
+}

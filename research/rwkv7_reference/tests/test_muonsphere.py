@@ -127,3 +127,54 @@ def test_zero_init_matrix_transitions_from_muon_to_sphere() -> None:
     )
     restored.load_state_dict(optimizer.state_dict())
     assert restored._phase(restored.specs[0]) == 2
+
+
+def test_bf16_muonsphere_keeps_fp32_master_and_momentum() -> None:
+    layer = torch.nn.Linear(32, 32, bias=False).to(dtype=torch.bfloat16)
+    optimizer = MuonSphere(
+        layer.named_parameters(),
+        lr=5e-4,
+        use_compile=False,
+        split_qkv=False,
+        split_gate_up=False,
+        power_steps=1,
+        msign_method="simple",
+        exclude_names=(),
+        adamw_fallback=False,
+        use_fp32_master=True,
+    )
+    optimizer.initialize_spectral_()
+    layer(torch.randn(2, 32, dtype=torch.bfloat16)).float().square().mean().backward()
+    optimizer.step()
+    state = optimizer.state[layer.weight]
+    assert state["fp32_master_weight"].dtype == torch.float32
+    momentum = next(
+        value for key, value in state.items() if key.endswith(":momentum")
+    )
+    assert momentum.dtype == torch.float32
+
+    saved = optimizer.state_dict()
+    restored_layer = torch.nn.Linear(32, 32, bias=False).to(dtype=torch.bfloat16)
+    restored_layer.load_state_dict(layer.state_dict())
+    restored = MuonSphere(
+        restored_layer.named_parameters(),
+        lr=5e-4,
+        use_compile=False,
+        split_qkv=False,
+        split_gate_up=False,
+        power_steps=1,
+        msign_method="simple",
+        exclude_names=(),
+        adamw_fallback=False,
+        use_fp32_master=True,
+    )
+    restored.load_state_dict(saved)
+    restored_state = restored.state[restored_layer.weight]
+    assert torch.equal(
+        restored_state["fp32_master_weight"],
+        state["fp32_master_weight"],
+    )
+    restored_momentum = next(
+        value for key, value in restored_state.items() if key.endswith(":momentum")
+    )
+    assert restored_momentum.dtype == torch.float32

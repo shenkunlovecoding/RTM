@@ -8,7 +8,6 @@ from collections import defaultdict
 from pathlib import Path
 
 import torch
-import torch.nn.functional as F
 from datasets import load_dataset
 from torch.utils.data import DataLoader, IterableDataset
 
@@ -18,6 +17,7 @@ from research.rwkv7_reference.optimizers.matrix_groups import iter_atomic_matrix
 from research.rwkv7_reference.optimizers.muonsphere_kernels import matrix_sign
 
 from .config import load_config
+from .losses import CausalLMLoss
 from .model import RTM1Lite
 from .optim import build_optimizer, is_muon_matrix, optimizer_module
 
@@ -45,7 +45,19 @@ class TinyStoriesChunks(IterableDataset):
 
 
 def _parameter_lrs(optimizer: torch.optim.Optimizer) -> dict[int, float]:
-    return {id(param): float(group["lr"]) for group in optimizer.param_groups for param in group["params"]}
+    master_to_model = {
+        id(master): model
+        for model, master in zip(
+            getattr(optimizer, "model_parameters", ()),
+            getattr(optimizer, "master_parameters", ()),
+            strict=True,
+        )
+    }
+    return {
+        id(master_to_model.get(id(parameter), parameter)): float(group["lr"])
+        for group in optimizer.param_groups
+        for parameter in group["params"]
+    }
 
 
 def main() -> None:
@@ -64,6 +76,7 @@ def main() -> None:
     adam_config = type(config)(**{**config.__dict__, "optimizer": "adamw"})
     model = RTM1Lite(adam_config).to(device=device, dtype=dtype)
     optimizer = build_optimizer(model, adam_config).adamw_optimizer
+    loss_fn = CausalLMLoss(config.loss_backend, config.fused_loss_min_tokens)
     dataset = TinyStoriesChunks(config.dataset_name, config.dataset_split, config.tokenizer, config.ctx_len)
     loader = DataLoader(dataset, batch_size=config.batch_size, drop_last=True)
     iterator = iter(loader)
@@ -98,8 +111,8 @@ def main() -> None:
         optimizer.zero_grad(set_to_none=True)
         loop_plan = model.sample_loop_plan(step, inputs.shape[0])
         with torch.autocast(device_type=device.type, dtype=dtype, enabled=device.type == "cuda"):
-            logits = model(inputs, global_step=step, loop_steps=loop_plan)
-            loss = F.cross_entropy(logits.float().reshape(-1, config.vocab_size), targets.reshape(-1))
+            hidden = model.forward_hidden(inputs, global_step=step, loop_steps=loop_plan)
+            loss = loss_fn(hidden, model.lm_head.weight, targets)
         loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         before = {id(param): param.detach().float().clone() for _, param in matrix_params}

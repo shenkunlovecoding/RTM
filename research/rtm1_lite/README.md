@@ -14,6 +14,12 @@ Embedding
 
 - RWKV-7 的 TimeMix/ChannelMix 使用仓库内 fused CUDA kernel；标准 attention 使用 PyTorch SDPA。
 - FFN 使用前宽后窄的 cosine Tapered FFN；循环 Block 的参数共享，因此循环次数不会额外复制参数。
+- 初始化消融可用 `rwkv_init_style=official_global`：执行层号仍按
+  Prelude/Body/Coda 局部编号，只把 RWKV 初始化深度坐标映射到全局 0…6，
+  并应用官方矩阵与 `ln_x` 初始化。`current` 保留原有分段初始化。
+- `ffn_width_style=uniform` 使用八处相同的 `base_ffn`；它与默认 tapered
+  的总 FFN 宽度和参数量严格匹配。跨形状消融应设置独立 `training_seed`，
+  避免模型初始化的 RNG 消耗改变 Parcae 训练期采样轨迹。
 - 默认 tied embedding：输入 embedding 与 LM head 共享同一个权重；输出 logits 使用 `n_embd^-0.5` rescale trick。两者都可在配置中关闭。
 - Parcae 对齐原论文和官方实现：先计算
   `h = exp(-softplus(dt_bias) * exp(A_log)) * h + softplus(dt_bias) * B * e`，
@@ -29,12 +35,31 @@ Embedding
   谱范数达到 `cold_muon_sphere_threshold * R` 后，在
   `cold_muon_transition_steps` 步内把回缩半径从当前谱范数平滑移动到目标谱半径，
   避免从接近零突然放大到完整半径。
+- `muon_radius_mode=shape` 使用按矩阵形状定义的目标半径；
+  `muon_radius_mode=initial` 则用幂迭代测量并保持每个非零矩阵的初始化谱尺度，
+  零初始化矩阵仍使用 staged shape target。
+- CUDA 前向权重保持 BF16，但默认 `optimizer_fp32_master=true`：AdamW 保留 FP32
+  主权重和 FP32 一、二阶矩，MuonSphere 保留 FP32 主矩阵和 FP32 momentum，
+  每步只把更新后的权重量化回 BF16 前向副本。禁止把它关闭用于正式训练；直接
+  BF16 持久更新会让低于一个 BF16 ULP 的更新永久消失。
 - `measure_adamw_update_rms.py` 在同一批梯度上分别测量 AdamW 的真实参数变化、
   MuonSphere 的 `R * msign(G)` 和普通 Muon 的 AdamW-RMS 调整更新。结果按
   `prelude`、`loop_body`、`coda` 分组给出独立学习率，训练通过
   `optimizer_calibration_path` 读取。
 - 训练会按 `save_every` 自动保存 `step_XXXXXXXX.pt` 和原子更新的 `latest.pt`；`auto_resume=true` 时重新运行同一命令会自动恢复模型、两个优化器、随机数和 epoch 内数据进度。
 - 训练终端显示 tqdm 进度条，日志写入 checkpoint 目录下的 `train.log`；可通过 `progress_bar=false` 关闭进度条。
+- Parcae 的逐序列随机深度只对当前仍活跃的 batch 行执行 loop body，不再让浅样本陪同
+  最深样本做完整计算；`parcae_active_subbatch=false` 可恢复整批 masking 对照。
+- residual RMS、AttnRes entropy/scale 和 loss Python 标量只在日志步采集，普通 step
+  不再触发这些 CUDA 同步。
+- `loss_backend=auto` 使用精确 linear cross-entropy：本机小 batch 自动选择
+  CCE `torch_compile`，大 token batch 选择 Liger；依赖缺失或 CPU 路径自动回退
+  PyTorch。可选依赖见 `requirements-optional.txt`。
+- 周期验证默认只跑 `periodic_eval_steps=10` 个缓存 batch，训练终点仍跑
+  `eval_steps=50` 个 batch。step checkpoint 只序列化一次，`latest.pt` 使用原子
+  硬链接更新。
+- MuonSphere 的 compiled step 可由 `muon_use_compile=true` 打开；RTX 5080
+  当前基准中 eager 的长跑均值更稳定，因此默认保持关闭。
 
 ## 运行
 
@@ -59,3 +84,41 @@ cd /home/shenziqian666/RTM
 CUDA kernel 要求 CUDA、bf16、`head_size=64`，并要求序列长度能被 `cuda_chunk_len` 整除。
 
 CPU 结构验证可以把配置中的 `backend` 改为 `torch`；这只是功能测试路径，不是目标训练路径。
+
+安装精确 fused loss 可选依赖：
+
+```bash
+/home/shenziqian666/miniconda3/envs/RTM/bin/python -m pip install \
+  -r research/rtm1_lite/requirements-optional.txt
+```
+
+本轮优化的完整 CUDA 数据、数值误差和适用边界见
+[`docs/rtm1-lite-training-optimization.md`](../../docs/rtm1-lite-training-optimization.md)。
+
+## RTM1XL 本地 2B 语料训练
+
+仓库当前的本地 Parquet 语料使用专用配置：
+
+```bash
+cd /home/shenziqian666/RTM
+
+# 可重复的全量解码和 token 重计数。
+/home/shenziqian666/miniconda3/envs/RTM/bin/python \
+  -m research.rtm1_lite.inspect_local_corpus \
+  data/smollm_corpus_2b data/stack_edu_python_100m \
+  --validation-rows 2048 --context-length 2048 --batch-size 8
+
+# 训练或从 latest.pt 自动恢复。
+/home/shenziqian666/miniconda3/envs/RTM/bin/python \
+  -m research.rtm1_lite.train \
+  --config research/rtm1_lite/configs/rtm1_xl_corpus_1epoch_muonsphere.json
+```
+
+`local_parquet_corpus` 数据源会按实际 token 占比交织多个语料，每个文档追加 EOD，
+并从每个语料最后一个分片保留 2,048 行作为独立验证集。配置中的
+`max_epochs=1` 防止数据流意外进入第二轮；`keep_last_checkpoints=3` 限制恢复
+checkpoint 的磁盘占用。当前实测配方和数据审计见
+[`docs/rtm1-xl-2b-training.md`](../../docs/rtm1-xl-2b-training.md)。
+初始化、initial-radius MuonSphere 与等参数 tapered/uniform FFN 的
+600-step 匹配对照见
+[`autoresearch/init-ablation-260728-1420/summary.md`](../../autoresearch/init-ablation-260728-1420/summary.md)。

@@ -1,0 +1,42 @@
+{
+  "status": "partial",
+  "completed_runs": 1,
+  "expected_runs": 18,
+  "runs": [
+    {
+      "variant": "fixed_inv_sqrt",
+      "seed": 1234,
+      "checkpoints": {
+        "0": {
+          "loss": 5.525108516216278,
+          "self_probability": 0.010015073698014021,
+          "logit_std": 0.1362990401685238,
+          "scale": 0.125,
+          "embedding_rms": 0.12552525103092194
+        },
+        "25": {
+          "loss": 4.485337972640991,
+          "self_probability": 0.01191410340834409,
+          "logit_std": 0.3704927861690521,
+          "scale": 0.125,
+          "embedding_rms": 0.1420542448759079
+        },
+        "100": {
+          "loss": 3.1745452880859375,
+          "self_probability": 0.04979706462472677,
+          "logit_std": 1.2465485036373138,
+          "scale": 0.125,
+          "embedding_rms": 0.2626550495624542
+        },
+        "300": {
+          "loss": 2.4498117864131927,
+          "self_probability": 0.025246959179639816,
+          "logit_std": 2.465881884098053,
+          "scale": 0.125,
+          "embedding_rms": 0.5389631986618042
+        }
+      },
+      "seconds": 55.132422212001984
+    }
+  ]
+}

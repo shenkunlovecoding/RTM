@@ -1,0 +1,15 @@
+experiment	status	metric	result	decision
+timemix-init-rank	pass	300步byte验证CE	buggy-r8=2.4105 fixed-r8=2.4030 fixed-official=2.3856	修复初始化；rank提升列为P1而非主因
+checkpoint-bf16-freeze	pass	97500步参数逐bit未变比例	RWKV时间控制70.21% norm80.56%	直接BF16参数更新是P0根因候选
+adam-bf16-noop	pass	峰值LR单步舍入为零比例	embedding99.50% RWKV控制95.91% norm95.48%	确认大量有效更新被BF16吞掉
+precision-ablation	pass	600步byte验证CE	direct-bf16=3.8342 fp32-master=3.1253	保留FP32主权重和状态
+checkpoint-context	pass	末token CE	normal=5.7353 zero-prefix=6.1900	模型仍使用上下文，不是数据错位
+checkpoint-loop	pass	循环状态增量比	step2=34.05% step4=7.09% step8=0.40%	循环快速收敛且额外循环无收益
+checkpoint-branches	pass	残差RMS/输入RMS	body-TimeMix=3.5%-4.9% ChannelMix=60%-134%	时序分支被压低，模型退化为FFN主导
+cuda-master-smoke	pass	3步CUDA dtype	Adam状态和Muon主权重/动量均FP32	CUDA路径可用
+full-xl-step	pass	XL ctx2048 bsz8峰值显存	13.93GB free=1.58GB cce_compile	正式配置可训练
+full-xl-early	pass	step1000同批训练CE	direct-bf16=9.2601 fp32-master=8.0157	全尺寸确认根因
+p1-rank-rope	pass	600步byte验证CE	r8-r0=3.1253 official-r0=3.1381 r8-r25=3.1239	拒绝官方rank；RoPE增益不足
+full-xl-eval	pass	step2500固定验证集	direct=8.0592/PPL3162.7 master=6.6142/PPL745.6	全尺寸固定集确认4.24倍PPL差距
+checkpoint-restore	pass	1.204GB checkpoint	BF16前向；132 Adam masters和100 matrix masters均FP32且精确恢复	恢复链路通过
+tests	pass	pytest及SSO smoke	18 passed; sso_smoke passed	保留修复

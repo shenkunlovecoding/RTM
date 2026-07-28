@@ -2,6 +2,8 @@
   "vocab_size": 65536,
   "n_embd": 768,
   "head_size": 64,
+  "attention_rope_fraction": 0.0,
+  "attention_output_gate": true,
   "base_ffn": 2304,
   "ctx_len": 256,
   "backend": "cuda",

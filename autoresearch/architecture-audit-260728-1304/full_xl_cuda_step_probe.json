@@ -1,0 +1,1 @@
+{"loss": 11.091928482055664, "seconds": 14.138636667994433, "peak_cuda_memory_bytes": 20509684736, "free_cuda_memory_bytes": 0, "loss_backend": "cce_compile"}

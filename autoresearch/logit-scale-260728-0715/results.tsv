@@ -1,0 +1,6 @@
+variant	step0_val_loss	step25_val_loss	step100_val_loss	step300_val_loss	final_scale	final_embedding_rms
+legacy_std1_no_scale	61.758765	4.224968	3.235539	2.421137	1.000000	0.996874
+legacy_std1_fixed_scale	7.902103	3.898322	2.712295	2.289859	0.125000	1.106310
+corrected_std_no_scale	7.902103	3.151262	2.585569	2.253825	1.000000	0.235087
+corrected_std_fixed_scale	5.557662	4.501010	3.187182	2.522171	0.125000	0.533152
+corrected_std_learnable_scale	5.557662	4.434671	3.133861	2.386947	0.251464	0.442810

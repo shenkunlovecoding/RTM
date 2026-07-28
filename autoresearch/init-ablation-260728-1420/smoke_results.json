@@ -1,0 +1,31 @@
+{
+  "a_official_adamw": {
+    "loss": 11.091058731079102,
+    "loop_steps": [4, 2, 3, 1, 4, 2, 2, 5],
+    "key_sigma_before_optimizer": 0.1000203862786293,
+    "key_sigma_after_optimizer_build": 0.1000203862786293,
+    "peak_cuda_memory_gb": 12.211294174194336
+  },
+  "b_official_initial_muonsphere": {
+    "loss": 11.091058731079102,
+    "loop_steps": [4, 2, 3, 1, 4, 2, 2, 5],
+    "key_sigma_before_optimizer": 0.1000203862786293,
+    "key_sigma_after_optimizer_build": 0.1000203862786293,
+    "peak_cuda_memory_gb": 12.692637920379639
+  },
+  "c_current_shape_muonsphere": {
+    "loss": 11.091001510620117,
+    "loop_steps": [4, 2, 3, 1, 4, 2, 2, 5],
+    "key_sigma_before_optimizer": 0.05737605318427086,
+    "key_sigma_after_optimizer_build": 2.0578832626342773,
+    "peak_cuda_memory_gb": 12.692637920379639
+  },
+  "d_uniform_shape_muonsphere": {
+    "loss": 11.091388702392578,
+    "loop_steps": [3, 3, 4, 2, 3, 5, 6, 3],
+    "key_sigma_before_optimizer": 0.05737605318427086,
+    "key_sigma_after_optimizer_build": 2.0578832626342773,
+    "elapsed_seconds": 5.378702093003085,
+    "peak_cuda_memory_gb": 13.00461196899414
+  }
+}

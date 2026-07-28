@@ -1,0 +1,6 @@
+variant	optimizer	rwkv_init	muon_radius	ffn_width	step100_eval	step200_eval	step300_eval	step400_eval	step500_eval	step600_eval	step600_ppl	seconds	peak_vram_gb
+A	AdamW	official_global	n/a	tapered	9.882318	8.857930	8.325923	8.126723	8.034704	7.867244	2610.362	202.6	12.211
+B	MuonSphere	official_global	initial	tapered	9.857655	8.790564	8.257793	7.991502	7.815745	7.630262	2059.589	274.5	12.693
+C	MuonSphere	current	shape	tapered	9.864447	8.807477	8.268074	7.979146	7.786008	7.567334	1933.978	276.9	12.693
+C2	MuonSphere	current	shape	tapered	9.864727	8.807607	8.270945	7.980638	7.785397	7.567497	1934.292	400.1	12.693
+D2	MuonSphere	current	shape	uniform	9.870696	8.807291	8.269200	7.978332	7.785317	7.565833	1931.077	393.9	13.005

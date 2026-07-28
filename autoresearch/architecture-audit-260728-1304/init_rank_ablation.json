@@ -1,0 +1,192 @@
+{
+  "metric": "validation byte-level cross entropy after 300 matched CPU AdamW steps",
+  "model": {
+    "dim": 64,
+    "vocab": 257,
+    "context": 32,
+    "batch": 8,
+    "loop_steps": 2
+  },
+  "variants": [
+    {
+      "name": "buggy_init_rank8",
+      "timemix_init": "buggy",
+      "rank_style": "simplified",
+      "parameters": 328000,
+      "checkpoints": {
+        "0": {
+          "loss": 5.539832234382629,
+          "logit_std": 0.1384888682514429,
+          "target_probability": 0.004026762821013108,
+          "timemix_rms_mean": 0.010218275804072618,
+          "channelmix_rms_mean": 0.0,
+          "timemix_rms_max": 0.010573050007224083,
+          "channelmix_rms_max": 0.0
+        },
+        "25": {
+          "loss": 4.469724714756012,
+          "logit_std": 0.37321764789521694,
+          "target_probability": 0.012230587133672088,
+          "timemix_rms_mean": 0.07643422000110149,
+          "channelmix_rms_mean": 1.3946092963218688,
+          "timemix_rms_max": 0.13987770676612854,
+          "channelmix_rms_max": 2.196657657623291
+        },
+        "100": {
+          "loss": 3.05012209713459,
+          "logit_std": 1.1796037331223488,
+          "target_probability": 0.06970114074647427,
+          "timemix_rms_mean": 0.10191397657617926,
+          "channelmix_rms_mean": 0.46980066746473315,
+          "timemix_rms_max": 0.3014225363731384,
+          "channelmix_rms_max": 0.7297745943069458
+        },
+        "300": {
+          "loss": 2.4105204343795776,
+          "logit_std": 2.2712440490722656,
+          "target_probability": 0.18434672243893147,
+          "timemix_rms_mean": 0.10274347309023142,
+          "channelmix_rms_mean": 0.5721189364790916,
+          "timemix_rms_max": 0.36586782336235046,
+          "channelmix_rms_max": 0.9460530281066895
+        }
+      },
+      "seconds": 67.70812452799873
+    },
+    {
+      "name": "fixed_init_rank8",
+      "timemix_init": "fixed",
+      "rank_style": "simplified",
+      "parameters": 328000,
+      "checkpoints": {
+        "0": {
+          "loss": 5.5400404036045074,
+          "logit_std": 0.13855291809886694,
+          "target_probability": 0.00402598713117186,
+          "timemix_rms_mean": 0.0,
+          "channelmix_rms_mean": 0.0,
+          "timemix_rms_max": 0.0,
+          "channelmix_rms_max": 0.0
+        },
+        "25": {
+          "loss": 4.471451550722122,
+          "logit_std": 0.373709125444293,
+          "target_probability": 0.012194854440167546,
+          "timemix_rms_mean": 0.11864836513996124,
+          "channelmix_rms_mean": 1.3315723210573196,
+          "timemix_rms_max": 0.21554875373840332,
+          "channelmix_rms_max": 2.011075973510742
+        },
+        "100": {
+          "loss": 3.051505446434021,
+          "logit_std": 1.1726615503430367,
+          "target_probability": 0.06932594487443566,
+          "timemix_rms_mean": 0.12992124976008199,
+          "channelmix_rms_mean": 0.5228116855025291,
+          "timemix_rms_max": 0.46486008167266846,
+          "channelmix_rms_max": 0.8379783630371094
+        },
+        "300": {
+          "loss": 2.402950197458267,
+          "logit_std": 2.2952091097831726,
+          "target_probability": 0.17624217830598354,
+          "timemix_rms_mean": 0.092604228714481,
+          "channelmix_rms_mean": 0.6519827201962471,
+          "timemix_rms_max": 0.39053523540496826,
+          "channelmix_rms_max": 1.2154250144958496
+        }
+      },
+      "seconds": 64.15795919800439
+    },
+    {
+      "name": "buggy_init_official_rank",
+      "timemix_init": "buggy",
+      "rank_style": "official",
+      "parameters": 414016,
+      "checkpoints": {
+        "0": {
+          "loss": 5.546698272228241,
+          "logit_std": 0.13868968281894922,
+          "target_probability": 0.004000261047622189,
+          "timemix_rms_mean": 0.02019942309707403,
+          "channelmix_rms_mean": 0.0,
+          "timemix_rms_max": 0.02091164141893387,
+          "channelmix_rms_max": 0.0
+        },
+        "25": {
+          "loss": 4.472935646772385,
+          "logit_std": 0.3705813754349947,
+          "target_probability": 0.012173006951343268,
+          "timemix_rms_mean": 0.3165970791131258,
+          "channelmix_rms_mean": 1.1511176615953445,
+          "timemix_rms_max": 0.7038859128952026,
+          "channelmix_rms_max": 2.076450824737549
+        },
+        "100": {
+          "loss": 3.0636085867881775,
+          "logit_std": 1.1574061214923859,
+          "target_probability": 0.06844357308000326,
+          "timemix_rms_mean": 0.22048025764524937,
+          "channelmix_rms_mean": 0.39726565182209017,
+          "timemix_rms_max": 0.43333572149276733,
+          "channelmix_rms_max": 0.6570407748222351
+        },
+        "300": {
+          "loss": 2.4146885722875595,
+          "logit_std": 2.3108005225658417,
+          "target_probability": 0.17490196600556374,
+          "timemix_rms_mean": 0.11368729434907436,
+          "channelmix_rms_mean": 0.5132565557956695,
+          "timemix_rms_max": 0.2881452739238739,
+          "channelmix_rms_max": 0.9993740320205688
+        }
+      },
+      "seconds": 64.03403831399919
+    },
+    {
+      "name": "fixed_init_official_rank",
+      "timemix_init": "fixed",
+      "rank_style": "official",
+      "parameters": 414016,
+      "checkpoints": {
+        "0": {
+          "loss": 5.546353787183762,
+          "logit_std": 0.1387052908539772,
+          "target_probability": 0.004001911307568662,
+          "timemix_rms_mean": 0.0,
+          "channelmix_rms_mean": 0.0,
+          "timemix_rms_max": 0.0,
+          "channelmix_rms_max": 0.0
+        },
+        "25": {
+          "loss": 4.4734092354774475,
+          "logit_std": 0.3707816321402788,
+          "target_probability": 0.01214529573917389,
+          "timemix_rms_mean": 0.24477521777153016,
+          "channelmix_rms_mean": 1.6882147073745728,
+          "timemix_rms_max": 0.6467577815055847,
+          "channelmix_rms_max": 3.238807201385498
+        },
+        "100": {
+          "loss": 3.0431094020605087,
+          "logit_std": 1.1419452801346779,
+          "target_probability": 0.06879835808649659,
+          "timemix_rms_mean": 0.24408642859198154,
+          "channelmix_rms_mean": 0.6551000526174903,
+          "timemix_rms_max": 0.596056342124939,
+          "channelmix_rms_max": 1.0447146892547607
+        },
+        "300": {
+          "loss": 2.3856066465377808,
+          "logit_std": 2.265719398856163,
+          "target_probability": 0.18942714016884565,
+          "timemix_rms_mean": 0.1259751258417964,
+          "channelmix_rms_mean": 0.6744484722614288,
+          "timemix_rms_max": 0.5443800687789917,
+          "channelmix_rms_max": 0.9798807501792908
+        }
+      },
+      "seconds": 62.52175448899652
+    }
+  ]
+}

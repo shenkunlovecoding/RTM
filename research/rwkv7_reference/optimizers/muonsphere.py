@@ -66,6 +66,7 @@ class SpectralOptimizerBase(Optimizer):
         lr: float = 1e-2,
         momentum: float = 0.95,
         radius_scale: float = 2.0,
+        radius_by_name: dict[str, float] | None = None,
         power_steps: int = 2,
         correction_power_steps: int = 4,
         spectral_update_interval: int = 4,
@@ -84,6 +85,7 @@ class SpectralOptimizerBase(Optimizer):
         split_gate_up: bool = True,
         include_names: tuple[str, ...] = (),
         exclude_names: tuple[str, ...] = ("embed", "emb", "lm_head", "norm", "bias"),
+        use_fp32_master: bool = True,
         eps: float = 1e-7,
     ) -> None:
         if spectral_update_interval < 1:
@@ -106,12 +108,14 @@ class SpectralOptimizerBase(Optimizer):
             "fallback_betas": fallback_betas,
             "fallback_eps": fallback_eps,
             "fallback_weight_decay": fallback_weight_decay,
+            "use_fp32_master": use_fp32_master,
             "eps": eps,
         }
         super().__init__([p for _, p in named_params], defaults)
         self.specs = iter_atomic_matrix_specs(
             named_params,
             radius_scale=radius_scale,
+            radius_by_name=radius_by_name,
             split_qkv=split_qkv,
             qkv_num_heads=qkv_num_heads,
             qkv_num_kv_heads=qkv_num_kv_heads,
@@ -130,12 +134,17 @@ class SpectralOptimizerBase(Optimizer):
         buffers: dict[tuple[torch.device, torch.dtype, tuple[int, int]], dict[str, torch.Tensor]] = {}
         for key, specs in self._specs_by_shape.items():
             device, dtype, shape = key
+            optimizer_dtype = (
+                torch.float32
+                if self.defaults["use_fp32_master"] and dtype != torch.float32
+                else dtype
+            )
             count = len(specs)
             dout, din = shape
             buffers[key] = {
-                "weights": torch.empty((count, dout, din), device=device, dtype=dtype),
-                "grads": torch.empty((count, dout, din), device=device, dtype=dtype),
-                "momenta": torch.empty((count, dout, din), device=device, dtype=dtype),
+                "weights": torch.empty((count, dout, din), device=device, dtype=optimizer_dtype),
+                "grads": torch.empty((count, dout, din), device=device, dtype=optimizer_dtype),
+                "momenta": torch.empty((count, dout, din), device=device, dtype=optimizer_dtype),
                 "u": torch.empty((count, dout), device=device, dtype=torch.float32),
                 "v": torch.empty((count, din), device=device, dtype=torch.float32),
                 "sigma": torch.empty((count,), device=device, dtype=torch.float32),
@@ -218,6 +227,57 @@ class SpectralOptimizerBase(Optimizer):
             self.reset_stats()
         return result
 
+    def _parameter_master(self, parameter: torch.nn.Parameter) -> torch.Tensor:
+        if not self.defaults["use_fp32_master"] or parameter.dtype == torch.float32:
+            return parameter
+        state = self.state[parameter]
+        if "fp32_master_weight" not in state:
+            state["fp32_master_weight"] = parameter.detach().float().clone()
+        return state["fp32_master_weight"]
+
+    def _weight_view(self, spec: AtomicMatrixSpec) -> torch.Tensor:
+        return view_atomic_matrix(spec, self._parameter_master(spec.param))
+
+    @torch.no_grad()
+    def _store_weight(self, spec: AtomicMatrixSpec, value: torch.Tensor) -> None:
+        master_view = self._weight_view(spec)
+        master_view.copy_(value.to(dtype=master_view.dtype))
+        view_atomic_matrix(spec).copy_(master_view.to(dtype=spec.param.dtype))
+
+    def load_state_dict(self, state_dict: dict) -> None:
+        # torch.optim.Optimizer normally casts floating state tensors to the
+        # model-parameter dtype. Preserve the FP32 master and momentum tensors
+        # explicitly when the forward weights are BF16.
+        retained_state: list[tuple[torch.nn.Parameter, dict[str, torch.Tensor]]] = []
+        for saved_group, current_group in zip(
+            state_dict["param_groups"],
+            self.param_groups,
+            strict=True,
+        ):
+            for saved_id, parameter in zip(
+                saved_group["params"],
+                current_group["params"],
+                strict=True,
+            ):
+                saved = state_dict["state"].get(saved_id, {})
+                retained = {
+                    key: value.detach().clone()
+                    for key, value in saved.items()
+                    if isinstance(value, torch.Tensor)
+                    and (key == "fp32_master_weight" or key.endswith(":momentum"))
+                }
+                retained_state.append((parameter, retained))
+        super().load_state_dict(state_dict)
+        for parameter, retained in retained_state:
+            current = self.state[parameter]
+            for key, value in retained.items():
+                target_dtype = (
+                    torch.float32
+                    if self.defaults["use_fp32_master"]
+                    else parameter.dtype
+                )
+                current[key] = value.to(device=parameter.device, dtype=target_dtype)
+
     @staticmethod
     def _coerce_named_parameters(
         params: Iterable[torch.nn.Parameter] | Iterable[tuple[str, torch.nn.Parameter]],
@@ -235,12 +295,13 @@ class SpectralOptimizerBase(Optimizer):
     def initialize_spectral_(self) -> None:
         """Project all atomic matrices to their target spectral radius."""
         for spec in self.specs:
-            w = view_atomic_matrix(spec)
+            w = self._weight_view(spec)
             u, v = self._initial_uv(spec)
             from .muonsphere_kernels import cached_power_iteration
 
             sigma, u, v = cached_power_iteration(w.float().unsqueeze(0), u.unsqueeze(0), v.unsqueeze(0), steps=8, eps=self.defaults["eps"])
             w.mul_(torch.as_tensor(spec.radius, device=w.device, dtype=torch.float32) / sigma.squeeze(0).to(w.device))
+            view_atomic_matrix(spec).copy_(w.to(dtype=spec.param.dtype))
             state = self.state[spec.param]
             state[f"{spec.name}:u"] = u.squeeze(0).to(device=w.device)
             state[f"{spec.name}:v"] = v.squeeze(0).to(device=w.device)
@@ -260,7 +321,7 @@ class SpectralOptimizerBase(Optimizer):
             if spec.param.grad is None:
                 continue
             state = self.state[spec.param]
-            w_view = view_atomic_matrix(spec)
+            w_view = self._weight_view(spec)
             momentum_key = f"{spec.name}:momentum"
             if momentum_key not in state:
                 state[momentum_key] = torch.zeros_like(w_view)
@@ -376,7 +437,7 @@ class SpectralOptimizerBase(Optimizer):
                 next_sigma = sigma_batch
 
             for idx, spec in enumerate(active):
-                view_atomic_matrix(spec).copy_(next_weights[idx])
+                self._store_weight(spec, next_weights[idx])
                 state = self.state[spec.param]
                 state[f"{spec.name}:momentum"].copy_(next_momenta[idx])
                 state[f"{spec.name}:u"] = next_u[idx].detach().clone()
@@ -497,6 +558,7 @@ class StagedMuonSphere(MuonSphere):
         cold_weight_decay: float = 0.1,
         sphere_threshold: float = 0.05,
         transition_steps: int = 256,
+        project_initial_weights: bool = True,
         **kwargs,
     ) -> None:
         if not 0.0 < sphere_threshold <= 1.0:
@@ -510,6 +572,7 @@ class StagedMuonSphere(MuonSphere):
         self._cold_weight_decay = cold_weight_decay
         self._sphere_threshold = sphere_threshold
         self._transition_steps = transition_steps
+        self._project_initial_weights = project_initial_weights
         super().__init__(params, **kwargs)
         self._phase_cache: dict[str, int] = {}
         self._transition_step_cache: dict[str, int] = {}
@@ -550,7 +613,7 @@ class StagedMuonSphere(MuonSphere):
         for spec in self.specs:
             if self._phase(spec) == 0:
                 continue
-            weight = view_atomic_matrix(spec)
+            weight = self._weight_view(spec)
             u, v = self._initial_uv(spec)
             sigma, u, v = cached_power_iteration(
                 weight.float().unsqueeze(0),
@@ -559,15 +622,21 @@ class StagedMuonSphere(MuonSphere):
                 steps=8,
                 eps=self.defaults["eps"],
             )
-            weight.mul_(
-                torch.as_tensor(spec.radius, device=weight.device, dtype=torch.float32)
-                / sigma.squeeze(0).to(weight.device)
-            )
+            if self._project_initial_weights:
+                weight.mul_(
+                    torch.as_tensor(spec.radius, device=weight.device, dtype=torch.float32)
+                    / sigma.squeeze(0).to(weight.device)
+                )
+                view_atomic_matrix(spec).copy_(weight.to(dtype=spec.param.dtype))
             state = self.state[spec.param]
             state[f"{spec.name}:u"] = u.squeeze(0).to(device=weight.device)
             state[f"{spec.name}:v"] = v.squeeze(0).to(device=weight.device)
-            state[f"{spec.name}:sigma"] = torch.as_tensor(
-                spec.radius, device=weight.device, dtype=torch.float32
+            state[f"{spec.name}:sigma"] = (
+                torch.as_tensor(
+                    spec.radius, device=weight.device, dtype=torch.float32
+                )
+                if self._project_initial_weights
+                else sigma.squeeze(0).to(device=weight.device, dtype=torch.float32)
             )
 
     def _phase(self, spec: AtomicMatrixSpec) -> int:
@@ -683,7 +752,7 @@ class StagedMuonSphere(MuonSphere):
                 )
                 crossed_threshold = (next_sigma >= thresholds).detach().cpu().tolist()
                 for index, spec in enumerate(cold_specs):
-                    view_atomic_matrix(spec).copy_(next_w[index])
+                    self._store_weight(spec, next_w[index])
                     state = self.state[spec.param]
                     state[f"{spec.name}:momentum"].copy_(next_m[index])
                     state[f"{spec.name}:u"] = next_u[index].detach().clone()
@@ -735,7 +804,7 @@ class StagedMuonSphere(MuonSphere):
                 self._stats_counts["num_msign_calls"] += count
                 self._record_sigma_stats(next_sigma, radii)
                 for index, spec in enumerate(sphere_specs):
-                    view_atomic_matrix(spec).copy_(next_w[index])
+                    self._store_weight(spec, next_w[index])
                     state = self.state[spec.param]
                     state[f"{spec.name}:momentum"].copy_(next_m[index])
                     state[f"{spec.name}:u"] = next_u[index].detach().clone()

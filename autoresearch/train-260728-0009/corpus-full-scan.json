@@ -1,0 +1,27 @@
+{
+  "corpora": [
+    {
+      "path": "data/smollm_corpus_2b",
+      "shards": 16,
+      "rows": 1872614,
+      "raw_tokens": 1826615023,
+      "tokens_with_eod": 1828487637,
+      "validation_tokens_with_eod": 1472928,
+      "train_tokens_with_eod": 1827014709
+    },
+    {
+      "path": "data/stack_edu_python_100m",
+      "shards": 1,
+      "rows": 124699,
+      "raw_tokens": 100006697,
+      "tokens_with_eod": 100131396,
+      "validation_tokens_with_eod": 1564223,
+      "train_tokens_with_eod": 98567173
+    }
+  ],
+  "validation_rows_per_corpus": 2048,
+  "total_train_tokens_with_eod": 1925581882,
+  "one_epoch_steps": 117528,
+  "tokens_per_step": 16384,
+  "scan_seconds": 103.05209130900039
+}

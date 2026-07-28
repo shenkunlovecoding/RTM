@@ -7,6 +7,105 @@ from pathlib import Path
 import torch
 
 from research.rwkv7_reference.optimizers import StagedMuonSphere
+from research.rwkv7_reference.optimizers.matrix_groups import (
+    iter_atomic_matrix_specs,
+    view_atomic_matrix,
+)
+from research.rwkv7_reference.optimizers.muonsphere_kernels import (
+    cached_power_iteration,
+)
+
+
+class FP32MasterAdamW:
+    """Run AdamW on persistent FP32 masters while the model keeps BF16 weights."""
+
+    def __init__(
+        self,
+        parameter_groups: list[dict],
+        *,
+        betas: tuple[float, float],
+        eps: float,
+    ) -> None:
+        self.model_parameters: list[torch.nn.Parameter] = []
+        self.master_parameters: list[torch.nn.Parameter] = []
+        master_groups: list[dict] = []
+        for group in parameter_groups:
+            model_group = list(group["params"])
+            master_group = [
+                torch.nn.Parameter(parameter.detach().float().clone(), requires_grad=True)
+                for parameter in model_group
+            ]
+            self.model_parameters.extend(model_group)
+            self.master_parameters.extend(master_group)
+            master_groups.append({**group, "params": master_group})
+        self.optimizer = torch.optim.AdamW(master_groups, betas=betas, eps=eps)
+
+    @property
+    def param_groups(self) -> list[dict]:
+        return self.optimizer.param_groups
+
+    @property
+    def state(self) -> dict:
+        return self.optimizer.state
+
+    def zero_grad(self, set_to_none: bool = True) -> None:
+        for parameter in self.model_parameters:
+            parameter.grad = None if set_to_none else torch.zeros_like(parameter)
+        self.optimizer.zero_grad(set_to_none=set_to_none)
+
+    @torch.no_grad()
+    def step(self) -> None:
+        for model_parameter, master_parameter in zip(
+            self.model_parameters,
+            self.master_parameters,
+            strict=True,
+        ):
+            master_parameter.grad = (
+                None
+                if model_parameter.grad is None
+                else model_parameter.grad.detach().float()
+            )
+        self.optimizer.step()
+        for model_parameter, master_parameter in zip(
+            self.model_parameters,
+            self.master_parameters,
+            strict=True,
+        ):
+            model_parameter.copy_(master_parameter.to(dtype=model_parameter.dtype))
+
+    def state_dict(self) -> dict:
+        state = self.optimizer.state_dict()
+        state["fp32_master_parameters"] = [
+            parameter.detach() for parameter in self.master_parameters
+        ]
+        return state
+
+    def load_state_dict(self, state: dict) -> None:
+        state = dict(state)
+        saved_masters = state.pop("fp32_master_parameters", None)
+        self.optimizer.load_state_dict(state)
+        if saved_masters is None:
+            # Legacy checkpoints only contain rounded model weights.  Start
+            # masters from those values, while retaining the loaded moments.
+            sources = self.model_parameters
+        else:
+            if len(saved_masters) != len(self.master_parameters):
+                raise ValueError("FP32 AdamW master-parameter count mismatch")
+            sources = saved_masters
+        with torch.no_grad():
+            for master, source in zip(
+                self.master_parameters,
+                sources,
+                strict=True,
+            ):
+                master.copy_(source.to(device=master.device, dtype=torch.float32))
+        # Old direct-BF16 AdamW checkpoints carry BF16 moments.  PyTorch
+        # normally casts optimizer state to the parameter dtype on load, but
+        # make the invariant explicit for checkpoint compatibility.
+        for optimizer_state in self.optimizer.state.values():
+            for key in ("exp_avg", "exp_avg_sq", "max_exp_avg_sq"):
+                if key in optimizer_state:
+                    optimizer_state[key] = optimizer_state[key].float()
 
 
 @dataclass
@@ -14,7 +113,7 @@ class DualOptimizer:
     """Owns the MuonSphere and AdamW partitions and steps both exactly once."""
 
     matrix_optimizer: torch.optim.Optimizer | None
-    adamw_optimizer: torch.optim.AdamW
+    adamw_optimizer: torch.optim.AdamW | FP32MasterAdamW
 
     def zero_grad(self) -> None:
         if self.matrix_optimizer is not None:
@@ -38,14 +137,23 @@ class DualOptimizer:
         self.adamw_optimizer.load_state_dict(state["adamw"])
 
 
-def _adam_groups(named_params: list[tuple[str, torch.nn.Parameter]], lr: float, weight_decay: float) -> list[dict]:
+def _adam_groups(
+    named_params: list[tuple[str, torch.nn.Parameter]],
+    lr: float,
+    weight_decay: float,
+    attnres_lr: float | None = None,
+    attnres_weight_decay: float | None = None,
+) -> list[dict]:
     no_decay: list[torch.nn.Parameter] = []
     decay: list[torch.nn.Parameter] = []
     double_lr: list[torch.nn.Parameter] = []
+    attnres: list[torch.nn.Parameter] = []
     for name, param in named_params:
         if not param.requires_grad:
             continue
-        if "att.w0" in name:
+        if name.startswith("attnres."):
+            attnres.append(param)
+        elif "att.w0" in name:
             double_lr.append(param)
         elif (
             param.ndim >= 2
@@ -61,6 +169,14 @@ def _adam_groups(named_params: list[tuple[str, torch.nn.Parameter]], lr: float, 
         groups.append({"params": decay, "lr": lr, "weight_decay": weight_decay, "lr_scale": 1.0})
     if double_lr:
         groups.append({"params": double_lr, "lr": 2.0 * lr, "weight_decay": 0.0, "lr_scale": 2.0})
+    if attnres:
+        effective_lr = lr if attnres_lr is None else attnres_lr
+        groups.append({
+            "params": attnres,
+            "lr": effective_lr,
+            "weight_decay": 0.0 if attnres_weight_decay is None else attnres_weight_decay,
+            "lr_scale": effective_lr / lr,
+        })
     return groups
 
 
@@ -75,6 +191,49 @@ def is_muon_matrix(name: str, param: torch.nn.Parameter) -> bool:
         and not name.startswith("loop_body.injection.")
         and not name.startswith("loop_body.output_projection.")
     )
+
+
+@torch.no_grad()
+def _initial_spectral_radii(
+    named_params: list[tuple[str, torch.nn.Parameter]],
+    *,
+    radius_scale: float,
+    qkv_num_heads: int,
+    steps: int,
+) -> dict[str, float]:
+    """Measure non-zero atomic matrices without changing their weights."""
+    if steps < 1:
+        raise ValueError("muon_initial_radius_steps must be positive")
+    specs = iter_atomic_matrix_specs(
+        named_params,
+        radius_scale=radius_scale,
+        split_qkv=True,
+        qkv_num_heads=qkv_num_heads,
+        split_gate_up=False,
+        exclude_names=(),
+    )
+    radii: dict[str, float] = {}
+    for spec in specs:
+        weight = view_atomic_matrix(spec).detach().float()
+        if not bool(weight.abs().max() > 0):
+            continue
+        u = torch.nn.functional.normalize(
+            torch.randn(spec.shape[0], device=weight.device, dtype=torch.float32),
+            dim=0,
+        )
+        v = torch.nn.functional.normalize(
+            torch.randn(spec.shape[1], device=weight.device, dtype=torch.float32),
+            dim=0,
+        )
+        sigma, _u, _v = cached_power_iteration(
+            weight.unsqueeze(0),
+            u.unsqueeze(0),
+            v.unsqueeze(0),
+            steps=steps,
+            eps=1e-7,
+        )
+        radii[spec.name] = float(sigma.squeeze(0))
+    return radii
 
 
 def optimizer_module(name: str) -> str:
@@ -127,19 +286,54 @@ def build_optimizer(model: torch.nn.Module, config) -> DualOptimizer:
         is_matrix = is_muon_matrix(name, param)
         (matrix_named if config.optimizer.lower() in {"muon", "muonsphere", "sso"} and is_matrix else adam_named).append((name, param))
 
-    adamw = torch.optim.AdamW(
-        _adam_groups(adam_named, config.adamw_lr, config.weight_decay),
-        betas=(0.9, 0.95),
-        eps=1e-8,
-    )
+    use_fp32_master = getattr(config, "optimizer_fp32_master", True)
+
+    def adamw_for(named_params: list[tuple[str, torch.nn.Parameter]]):
+        groups = _adam_groups(
+            named_params,
+            config.adamw_lr,
+            config.weight_decay,
+            config.attnres_lr,
+            config.attnres_weight_decay,
+        )
+        needs_master = use_fp32_master and any(
+            parameter.dtype != torch.float32
+            for _name, parameter in named_params
+        )
+        if needs_master:
+            return FP32MasterAdamW(
+                groups,
+                betas=(config.adamw_beta1, config.adamw_beta2),
+                eps=config.adamw_eps,
+            )
+        return torch.optim.AdamW(
+            groups,
+            betas=(config.adamw_beta1, config.adamw_beta2),
+            eps=config.adamw_eps,
+        )
+
+    adamw = adamw_for(adam_named)
     if config.optimizer.lower() == "adamw":
         # All parameters, including matrices, are explicitly handed to AdamW.
-        adamw = torch.optim.AdamW(_adam_groups(named, config.adamw_lr, config.weight_decay), betas=(0.9, 0.95), eps=1e-8)
+        adamw = adamw_for(named)
         return DualOptimizer(None, adamw)
     if config.optimizer.lower() not in {"muon", "muonsphere", "sso"}:
         raise ValueError(f"unknown optimizer: {config.optimizer}")
     sphere_lrs, cold_lrs = _calibrated_lrs(config)
     qkv_num_heads = getattr(config, "n_embd", 0) // getattr(config, "head_size", 1)
+    radius_mode = getattr(config, "muon_radius_mode", "shape")
+    if radius_mode not in {"shape", "initial"}:
+        raise ValueError(f"unknown muon_radius_mode: {radius_mode}")
+    radius_by_name = (
+        _initial_spectral_radii(
+            matrix_named,
+            radius_scale=config.muon_radius_scale,
+            qkv_num_heads=qkv_num_heads,
+            steps=getattr(config, "muon_initial_radius_steps", 32),
+        )
+        if radius_mode == "initial"
+        else None
+    )
     sphere = StagedMuonSphere(
         matrix_named,
         lr=config.muon_lr,
@@ -151,15 +345,18 @@ def build_optimizer(model: torch.nn.Module, config) -> DualOptimizer:
         transition_steps=config.cold_muon_transition_steps,
         momentum=0.95,
         radius_scale=config.muon_radius_scale,
+        radius_by_name=radius_by_name,
+        project_initial_weights=radius_mode == "shape",
         power_steps=1,
         correction_power_steps=getattr(config, "muon_correction_power_steps", 2),
         msign_method=getattr(config, "muon_msign_method", "polar_express"),
-        use_compile=False,
+        use_compile=config.muon_use_compile,
         adamw_fallback=False,
         split_qkv=True,
         qkv_num_heads=qkv_num_heads,
         split_gate_up=False,
         exclude_names=(),
+        use_fp32_master=use_fp32_master,
     )
     sphere.initialize_spectral_()
     return DualOptimizer(sphere, adamw)

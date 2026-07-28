@@ -1,0 +1,181 @@
+{
+  "metric": "validation byte-level cross entropy after 300 matched CPU steps",
+  "model": {
+    "dim": 64,
+    "vocab": 257,
+    "context": 32,
+    "batch": 8
+  },
+  "variants": [
+    {
+      "name": "legacy_std1_no_scale",
+      "embedding_std_initial": 1.0,
+      "scale_mode": "none",
+      "final_scale": 1.0,
+      "embedding_rms_final": 0.9968735575675964,
+      "checkpoints": {
+        "0": {
+          "loss": 61.75876522064209,
+          "self_probability": 1.0,
+          "target_probability": 0.025390625,
+          "logit_std": 8.85060054063797
+        },
+        "25": {
+          "loss": 4.224967747926712,
+          "self_probability": 0.06104022613726556,
+          "target_probability": 0.06088704499416053,
+          "logit_std": 6.314869433641434
+        },
+        "100": {
+          "loss": 3.2355387210845947,
+          "self_probability": 0.06736591877415776,
+          "target_probability": 0.06851943861693144,
+          "logit_std": 5.3624051213264465
+        },
+        "300": {
+          "loss": 2.421137362718582,
+          "self_probability": 0.019771084829699248,
+          "target_probability": 0.2041593473404646,
+          "logit_std": 5.979469686746597
+        }
+      },
+      "seconds": 57.711342408001656
+    },
+    {
+      "name": "legacy_std1_fixed_scale",
+      "embedding_std_initial": 1.0,
+      "scale_mode": "fixed_inv_sqrt",
+      "final_scale": 0.125,
+      "embedding_rms_final": 1.106310486793518,
+      "checkpoints": {
+        "0": {
+          "loss": 7.902102917432785,
+          "self_probability": 0.8362141996622086,
+          "target_probability": 0.021510417282115668,
+          "logit_std": 1.1063250675797462
+        },
+        "25": {
+          "loss": 3.898322030901909,
+          "self_probability": 0.034387727500870824,
+          "target_probability": 0.03451715921983123,
+          "logit_std": 1.0929215177893639
+        },
+        "100": {
+          "loss": 2.7122951596975327,
+          "self_probability": 0.027254331624135375,
+          "target_probability": 0.13232488417997956,
+          "logit_std": 1.6138888448476791
+        },
+        "300": {
+          "loss": 2.2898592054843903,
+          "self_probability": 0.02124015928711742,
+          "target_probability": 0.21910871844738722,
+          "logit_std": 2.4590054154396057
+        }
+      },
+      "seconds": 57.66945093500544
+    },
+    {
+      "name": "corrected_std_no_scale",
+      "embedding_std_initial": 0.125,
+      "scale_mode": "none",
+      "final_scale": 1.0,
+      "embedding_rms_final": 0.2350873351097107,
+      "checkpoints": {
+        "0": {
+          "loss": 7.902102917432785,
+          "self_probability": 0.8362141996622086,
+          "target_probability": 0.0215104173112195,
+          "logit_std": 1.1063250675797462
+        },
+        "25": {
+          "loss": 3.151261940598488,
+          "self_probability": 0.06302905990742147,
+          "target_probability": 0.06298763677477837,
+          "logit_std": 2.0990138947963715
+        },
+        "100": {
+          "loss": 2.5855689346790314,
+          "self_probability": 0.0270837681600824,
+          "target_probability": 0.14611900504678488,
+          "logit_std": 2.651360720396042
+        },
+        "300": {
+          "loss": 2.253825321793556,
+          "self_probability": 0.025550487102009356,
+          "target_probability": 0.2155767511576414,
+          "logit_std": 3.923631891608238
+        }
+      },
+      "seconds": 58.32489363000059
+    },
+    {
+      "name": "corrected_std_fixed_scale",
+      "embedding_std_initial": 0.125,
+      "scale_mode": "fixed_inv_sqrt",
+      "final_scale": 0.125,
+      "embedding_rms_final": 0.5331519842147827,
+      "checkpoints": {
+        "0": {
+          "loss": 5.5576624274253845,
+          "self_probability": 0.010151072754524648,
+          "target_probability": 0.003951402031816542,
+          "logit_std": 0.13829063344746828
+        },
+        "25": {
+          "loss": 4.501009792089462,
+          "self_probability": 0.011642273748293519,
+          "target_probability": 0.011638892232440412,
+          "logit_std": 0.3732884880155325
+        },
+        "100": {
+          "loss": 3.187181696295738,
+          "self_probability": 0.05817670444957912,
+          "target_probability": 0.05819941055960953,
+          "logit_std": 1.2779005244374275
+        },
+        "300": {
+          "loss": 2.5221707075834274,
+          "self_probability": 0.02198733063414693,
+          "target_probability": 0.15686829574406147,
+          "logit_std": 2.3526163697242737
+        }
+      },
+      "seconds": 58.15706418000627
+    },
+    {
+      "name": "corrected_std_learnable_scale",
+      "embedding_std_initial": 0.125,
+      "scale_mode": "learnable_inv_sqrt",
+      "final_scale": 0.2514638602733612,
+      "embedding_rms_final": 0.44280993938446045,
+      "checkpoints": {
+        "0": {
+          "loss": 5.5576624274253845,
+          "self_probability": 0.010151072754524648,
+          "target_probability": 0.003951402031816542,
+          "logit_std": 0.13829063344746828
+        },
+        "25": {
+          "loss": 4.434670925140381,
+          "self_probability": 0.012524677556939423,
+          "target_probability": 0.0125209636753425,
+          "logit_std": 0.39938128367066383
+        },
+        "100": {
+          "loss": 3.133861154317856,
+          "self_probability": 0.06366137694567442,
+          "target_probability": 0.06415392854250968,
+          "logit_std": 1.5071086436510086
+        },
+        "300": {
+          "loss": 2.3869471698999405,
+          "self_probability": 0.023046945221722126,
+          "target_probability": 0.18018651939928532,
+          "logit_std": 2.8898199647665024
+        }
+      },
+      "seconds": 58.41997979500593
+    }
+  ]
+}

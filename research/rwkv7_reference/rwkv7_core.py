@@ -34,6 +34,7 @@ class RWKV7Config:
     backend: str = "torch"
     cuda_chunk_len: int = 16
     norm_type: str = "layernorm"
+    value_residual_mode: str = "native"
     dim_ffn_by_layer: tuple[int, ...] | None = None
     engram: EngramConfig | None = None
 
@@ -48,6 +49,8 @@ class RWKV7Config:
             raise ValueError(f"unknown backend: {self.backend}")
         if self.norm_type not in {"layernorm", "rmsnorm"}:
             raise ValueError(f"unknown norm_type: {self.norm_type}")
+        if self.value_residual_mode not in {"native", "attnres"}:
+            raise ValueError(f"unknown value_residual_mode: {self.value_residual_mode}")
         assert self.n_embd % 32 == 0
         assert self.dim_att % self.head_size == 0
         assert self.dim_att == self.n_embd, "train_temp x070 assumes dim_att == n_embd"
@@ -150,10 +153,19 @@ def rwkv7_recurrence(
 
 
 class RWKV7TimeMix(nn.Module):
-    def __init__(self, config: RWKV7Config, layer_id: int):
+    def __init__(
+        self,
+        config: RWKV7Config,
+        layer_id: int,
+        *,
+        init_layer_id: int | None = None,
+        init_n_layer: int | None = None,
+    ):
         super().__init__()
         self.config = config
         self.layer_id = layer_id
+        self.init_layer_id = layer_id if init_layer_id is None else init_layer_id
+        self.init_n_layer = config.n_layer if init_n_layer is None else init_n_layer
         self.capture_state = False
         self.capture_all_states = False
         self.last_state: torch.Tensor | None = None
@@ -165,8 +177,14 @@ class RWKV7TimeMix(nn.Module):
         c = config.n_embd
 
         with torch.no_grad():
-            ratio_0_to_1 = layer_id / (config.n_layer - 1) if config.n_layer > 1 else 0.0
-            ratio_1_to_almost0 = 1.0 - (layer_id / config.n_layer)
+            ratio_0_to_1 = (
+                self.init_layer_id / (self.init_n_layer - 1)
+                if self.init_n_layer > 1
+                else 0.0
+            )
+            ratio_1_to_almost0 = 1.0 - (
+                self.init_layer_id / self.init_n_layer
+            )
             ddd = torch.arange(c, dtype=torch.float32).view(1, 1, c) / c
 
             self.x_r = nn.Parameter(1.0 - torch.pow(ddd, 0.2 * ratio_1_to_almost0))
@@ -205,9 +223,13 @@ class RWKV7TimeMix(nn.Module):
             self.receptance = nn.Linear(c, c, bias=False)
             self.key = nn.Linear(c, c, bias=False)
             self.value = nn.Linear(c, c, bias=False)
-            self.output = nn.Linear(c, c, bias=False)
-            self.ln_x = nn.GroupNorm(h, c, eps=64e-5)
+        self.output = nn.Linear(c, c, bias=False)
+        self.ln_x = nn.GroupNorm(h, c, eps=64e-5)
+        if config.value_residual_mode == "attnres" and layer_id > 0:
+            self.vres_query = nn.Parameter(torch.zeros(c))
+            self.vres_norm = RMSNorm(c)
 
+        with torch.no_grad():
             self.receptance.weight.data.uniform_(-0.5 / (c**0.5), 0.5 / (c**0.5))
             self.key.weight.data.uniform_(-0.05 / (c**0.5), 0.05 / (c**0.5))
             self.value.weight.data.uniform_(-0.5 / (c**0.5), 0.5 / (c**0.5))
@@ -245,14 +267,24 @@ class RWKV7TimeMix(nn.Module):
             w = -F.softplus(-w) - 0.5
         k = self.key(xk)
         v = self.value(xv)
-        if self.layer_id == 0:
-            v_first = v
-        else:
-            v12 = (xv @ self.v1) @ self.v2
-            if use_cuda:
-                v = cuda.vres_gate(v, v_first, self.v0, v12)
+        if self.config.value_residual_mode == "attnres":
+            if self.layer_id == 0:
+                v_first = [v]
             else:
-                v = v + (v_first - v) * torch.sigmoid(self.v0 + v12)
+                values = torch.stack([*v_first, v], dim=0)
+                keys = self.vres_norm(values)
+                logits = torch.einsum("d,sbtd->sbt", self.vres_query.to(dtype=keys.dtype), keys)
+                v = torch.einsum("sbt,sbtd->btd", logits.softmax(dim=0), values)
+                v_first = [*v_first, v]
+        else:
+            if self.layer_id == 0:
+                v_first = v
+            else:
+                v12 = (xv @ self.v1) @ self.v2
+                if use_cuda:
+                    v = cuda.vres_gate(v, v_first, self.v0, v12)
+                else:
+                    v = v + (v_first - v) * torch.sigmoid(self.v0 + v12)
         if use_cuda:
             a = cuda.a_gate(self.a0, (xa @ self.a1) @ self.a2)
         else:
@@ -386,14 +418,25 @@ class RWKV7TimeMix(nn.Module):
 
 
 class RWKV7ChannelMix(nn.Module):
-    def __init__(self, config: RWKV7Config, layer_id: int):
+    def __init__(
+        self,
+        config: RWKV7Config,
+        layer_id: int,
+        *,
+        init_layer_id: int | None = None,
+        init_n_layer: int | None = None,
+    ):
         super().__init__()
         self.config = config
         self.layer_id = layer_id
+        self.init_layer_id = layer_id if init_layer_id is None else init_layer_id
+        self.init_n_layer = config.n_layer if init_n_layer is None else init_n_layer
         self.dim_ffn = config.dim_ffn if config.dim_ffn_by_layer is None else config.dim_ffn_by_layer[layer_id]
         self.time_shift = nn.ZeroPad2d((0, 0, 1, -1))
         with torch.no_grad():
-            ratio_1_to_almost0 = 1.0 - (layer_id / config.n_layer)
+            ratio_1_to_almost0 = 1.0 - (
+                self.init_layer_id / self.init_n_layer
+            )
             ddd = torch.arange(config.n_embd, dtype=torch.float32).view(1, 1, config.n_embd) / config.n_embd
             self.x_k = nn.Parameter(1.0 - torch.pow(ddd, ratio_1_to_almost0**4))
 
@@ -427,7 +470,14 @@ class RWKV7ChannelMix(nn.Module):
 
 
 class RWKV7Block(nn.Module):
-    def __init__(self, config: RWKV7Config, layer_id: int):
+    def __init__(
+        self,
+        config: RWKV7Config,
+        layer_id: int,
+        *,
+        init_layer_id: int | None = None,
+        init_n_layer: int | None = None,
+    ):
         super().__init__()
         self.layer_id = layer_id
         norm = RMSNorm if config.norm_type == "rmsnorm" else nn.LayerNorm
@@ -435,8 +485,18 @@ class RWKV7Block(nn.Module):
         self.ln2 = norm(config.n_embd)
         if layer_id == 0:
             self.ln0 = norm(config.n_embd)
-        self.att = RWKV7TimeMix(config, layer_id)
-        self.ffn = RWKV7ChannelMix(config, layer_id)
+        self.att = RWKV7TimeMix(
+            config,
+            layer_id,
+            init_layer_id=init_layer_id,
+            init_n_layer=init_n_layer,
+        )
+        self.ffn = RWKV7ChannelMix(
+            config,
+            layer_id,
+            init_layer_id=init_layer_id,
+            init_n_layer=init_n_layer,
+        )
 
     def forward(self, x: torch.Tensor, v_first: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
         if self.layer_id == 0:

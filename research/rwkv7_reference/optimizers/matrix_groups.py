@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from math import sqrt
 from typing import Iterable
 
@@ -34,6 +34,7 @@ def iter_atomic_matrix_specs(
     named_parameters: Iterable[tuple[str, torch.nn.Parameter]],
     *,
     radius_scale: float = 2.0,
+    radius_by_name: dict[str, float] | None = None,
     split_qkv: bool = True,
     qkv_num_heads: int | None = None,
     qkv_num_kv_heads: int | None = None,
@@ -120,6 +121,11 @@ def iter_atomic_matrix_specs(
                 radius=_radius(rows, cols, radius_scale),
             )
         )
+    if radius_by_name:
+        specs = [
+            replace(spec, radius=radius_by_name.get(spec.name, spec.radius))
+            for spec in specs
+        ]
     return specs
 
 
@@ -138,4 +144,3 @@ def view_atomic_matrix(spec: AtomicMatrixSpec, tensor: torch.Tensor | None = Non
     else:
         start = head * rows
     return base.narrow(0, start, rows)
-

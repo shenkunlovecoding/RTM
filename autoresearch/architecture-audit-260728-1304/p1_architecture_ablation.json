@@ -1,0 +1,81 @@
+{
+  "metric": "validation byte-level CE for P1 architecture controls",
+  "variants": [
+    {
+      "name": "rank8_rope0",
+      "rank_style": "simplified",
+      "rope_fraction": 0.0,
+      "checkpoints": {
+        "0": 5.534090240796407,
+        "100": 4.813865741093953,
+        "300": 3.8192571798960366,
+        "600": 3.125300109386444
+      },
+      "adam_class": "FP32MasterAdamW",
+      "adam_state_dtypes": [
+        "torch.float32"
+      ],
+      "matrix_state_dtypes": [
+        "torch.float32"
+      ],
+      "seconds": 71.46185569100635
+    },
+    {
+      "name": "official_rank_rope0",
+      "rank_style": "official",
+      "rope_fraction": 0.0,
+      "checkpoints": {
+        "0": 5.548721790313721,
+        "100": 4.829345305760701,
+        "300": 3.837295353412628,
+        "600": 3.1381258964538574
+      },
+      "adam_class": "FP32MasterAdamW",
+      "adam_state_dtypes": [
+        "torch.float32"
+      ],
+      "matrix_state_dtypes": [
+        "torch.float32"
+      ],
+      "seconds": 78.00742528299452
+    },
+    {
+      "name": "rank8_rope25",
+      "rank_style": "simplified",
+      "rope_fraction": 0.25,
+      "checkpoints": {
+        "0": 5.533844828605652,
+        "100": 4.81358015537262,
+        "300": 3.8198537627855935,
+        "600": 3.1238563458124795
+      },
+      "adam_class": "FP32MasterAdamW",
+      "adam_state_dtypes": [
+        "torch.float32"
+      ],
+      "matrix_state_dtypes": [
+        "torch.float32"
+      ],
+      "seconds": 72.18119003200263
+    },
+    {
+      "name": "official_rank_rope25",
+      "rank_style": "official",
+      "rope_fraction": 0.25,
+      "checkpoints": {
+        "0": 5.54907755057017,
+        "100": 4.831226905186971,
+        "300": 3.837270736694336,
+        "600": 3.138050357500712
+      },
+      "adam_class": "FP32MasterAdamW",
+      "adam_state_dtypes": [
+        "torch.float32"
+      ],
+      "matrix_state_dtypes": [
+        "torch.float32"
+      ],
+      "seconds": 71.5445621819963
+    }
+  ]
+}

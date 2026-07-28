@@ -1,0 +1,1 @@
+[{"backend": "torch", "batches": 50, "seconds": 1.41611908699997, "seconds_per_batch": 0.0283223817399994}, {"backend": "cce_compile", "batches": 10, "seconds": 0.22228697200080205, "seconds_per_batch": 0.022228697200080205}]
