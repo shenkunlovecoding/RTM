@@ -302,7 +302,7 @@ def main() -> None:
     )
     model_info = {
         "parameters": model.parameter_report(),
-        "taper_widths": model.widths,
+        "ffn_width": config.base_ffn,
         "loss_backend": selected_loss_backend,
         "eval_batches_cached": len(eval_batches) if isinstance(eval_batches, list) else 0,
     }

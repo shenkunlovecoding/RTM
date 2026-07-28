@@ -12,16 +12,6 @@ from research.rwkv7_reference.rwkv7_core import RMSNorm, RWKV7Block, RWKV7Config
 from .config import RTM1Config
 
 
-def cosine_widths(count: int, base: int, front: float, back: float) -> list[int]:
-    """Create monotone, 32-aligned FFN widths with a cosine taper."""
-    values = []
-    for index in range(count):
-        x = (index + 0.5) / count
-        scale = back + (front - back) * 0.5 * (1.0 + math.cos(math.pi * x))
-        values.append(max(32, int(round(base * scale / 32)) * 32))
-    return values
-
-
 class AttnResInterface(nn.Module):
     """Depth-wise softmax attention over macro-stage residuals.
 
@@ -144,20 +134,19 @@ class RWKVStack(nn.Module):
     def __init__(
         self,
         config: RTM1Config,
-        widths: list[int],
+        block_count: int,
         *,
-        global_widths: list[int] | None = None,
         layer_offset: int = 0,
+        total_layers: int = 7,
     ) -> None:
         super().__init__()
         rwkv_config = RWKV7Config(
             vocab_size=config.vocab_size,
-            n_layer=len(widths),
+            n_layer=total_layers,
             n_embd=config.n_embd,
             ctx_len=config.ctx_len,
             head_size=config.head_size,
             dim_ffn=config.base_ffn,
-            dim_ffn_by_layer=tuple(widths),
             lora_rank_style=config.lora_rank_style,
             backend=config.backend,
             cuda_chunk_len=config.cuda_chunk_len,
@@ -166,29 +155,19 @@ class RWKVStack(nn.Module):
         )
         self.blocks = nn.ModuleList(
             [
-                RWKV7Block(
-                    rwkv_config,
-                    local_layer_id,
-                    init_layer_id=(
-                        layer_offset + local_layer_id
-                        if global_widths is not None
-                        else None
-                    ),
-                    init_n_layer=(
-                        len(global_widths)
-                        if global_widths is not None
-                        else None
-                    ),
-                )
-                for local_layer_id in range(len(widths))
+                RWKV7Block(rwkv_config, layer_offset + local_layer_id)
+                for local_layer_id in range(block_count)
             ]
         )
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        v_first = [] if self.blocks[0].att.config.value_residual_mode == "attnres" else torch.empty_like(x)
+    def forward(
+        self,
+        x: torch.Tensor,
+        v_first: torch.Tensor | list[torch.Tensor],
+    ) -> tuple[torch.Tensor, torch.Tensor | list[torch.Tensor]]:
         for block in self.blocks:
             x, v_first = block(x, v_first)
-        return x
+        return x, v_first
 
     def init_step_state(self, batch_size: int, device: torch.device, dtype: torch.dtype) -> dict[str, torch.Tensor]:
         if self.blocks[0].att.config.backend != "torch":
@@ -202,11 +181,19 @@ class RWKVStack(nn.Module):
             "ffn_x": torch.zeros(batch_size, layers, block.att.config.n_embd, device=device, dtype=dtype),
         }
 
-    def forward_step(self, x: torch.Tensor, state: dict[str, torch.Tensor]) -> tuple[torch.Tensor, dict[str, torch.Tensor]]:
+    def forward_step(
+        self,
+        x: torch.Tensor,
+        v_first: torch.Tensor | list[torch.Tensor],
+        state: dict[str, torch.Tensor],
+    ) -> tuple[
+        torch.Tensor,
+        torch.Tensor | list[torch.Tensor],
+        dict[str, torch.Tensor],
+    ]:
         sequence = x.ndim == 3
         if sequence:
             x = x[:, 0]
-        v_first = torch.empty_like(x)
         next_kv, next_att_x, next_ffn_x = [], [], []
         for layer_id, block in enumerate(self.blocks):
             x, v_first, kv, att_x, ffn_x = block.forward_step(
@@ -225,7 +212,19 @@ class RWKVStack(nn.Module):
             "att_x": torch.stack(next_att_x, dim=1),
             "ffn_x": torch.stack(next_ffn_x, dim=1),
         }
-        return (x.unsqueeze(1) if sequence else x), result
+        return (x.unsqueeze(1) if sequence else x), v_first, result
+
+
+class RWKVAttentionBody(nn.Sequential):
+    """Loop body that threads the model-global RWKV value residual."""
+
+    def forward(
+        self,
+        x: torch.Tensor,
+        v_first: torch.Tensor | list[torch.Tensor],
+    ) -> tuple[torch.Tensor, torch.Tensor | list[torch.Tensor]]:
+        x, v_first = self[0](x, v_first)
+        return self[1](x), v_first
 
 
 @dataclass(frozen=True)
@@ -320,9 +319,10 @@ class ParcaeLoop(nn.Module):
         state: torch.Tensor,
         decay: torch.Tensor,
         injected: torch.Tensor,
-    ) -> torch.Tensor:
+        v_first: torch.Tensor | list[torch.Tensor],
+    ) -> tuple[torch.Tensor, torch.Tensor | list[torch.Tensor]]:
         transition = self.injection.apply_prepared(state, decay, injected)
-        return self.body(transition)
+        return self.body(transition, v_first)
 
     def _run_active_step(
         self,
@@ -330,19 +330,26 @@ class ParcaeLoop(nn.Module):
         decay: torch.Tensor,
         injected: torch.Tensor,
         active: torch.Tensor,
-    ) -> torch.Tensor:
+        v_first: torch.Tensor,
+    ) -> tuple[torch.Tensor, torch.Tensor]:
         """Run one recurrence only for active batch rows."""
         if bool(active.all()):
-            return self._step_prepared(state, decay, injected)
+            return self._step_prepared(state, decay, injected, v_first)
         indices = active.nonzero(as_tuple=False).flatten().to(device=state.device)
-        next_active = self._step_prepared(
+        next_active, _ = self._step_prepared(
             state.index_select(0, indices),
             decay,
             injected.index_select(0, indices),
+            v_first.index_select(0, indices),
         )
-        return state.index_copy(0, indices, next_active)
+        return state.index_copy(0, indices, next_active), v_first
 
-    def forward(self, x: torch.Tensor, steps: int | ParcaeDepthPlan) -> torch.Tensor:
+    def forward(
+        self,
+        x: torch.Tensor,
+        steps: int | ParcaeDepthPlan,
+        v_first: torch.Tensor | list[torch.Tensor],
+    ) -> tuple[torch.Tensor, torch.Tensor | list[torch.Tensor]]:
         injection = self.pre_norm(x)
         if not self.training:
             state = self.inference_state.to(dtype=injection.dtype, device=injection.device).expand_as(injection)
@@ -351,10 +358,12 @@ class ParcaeLoop(nn.Module):
         decay, injected = self.injection.prepare(injection)
         if isinstance(steps, int):
             for _ in range(steps):
-                state = self._step_prepared(state, decay, injected)
+                state, v_first = self._step_prepared(
+                    state, decay, injected, v_first
+                )
             self.last_active_sequence_steps = steps * x.shape[0]
             self.last_full_batch_equivalent_steps = float(steps)
-            return self.output_projection(state)
+            return self.output_projection(state), v_first
 
         no_grad_steps = steps.no_grad_steps.detach().cpu()
         with_grad_steps = steps.with_grad_steps.detach().cpu()
@@ -366,22 +375,30 @@ class ParcaeLoop(nn.Module):
             for step in range(int(no_grad_steps.max())):
                 active = step < no_grad_steps
                 if bool(active.any()):
-                    if self.active_subbatch:
-                        state = self._run_active_step(state, decay, injected, active)
+                    if self.active_subbatch and isinstance(v_first, torch.Tensor):
+                        state, v_first = self._run_active_step(
+                            state, decay, injected, active, v_first
+                        )
                     else:
-                        next_state = self._step_prepared(state, decay, injected)
+                        next_state, v_first = self._step_prepared(
+                            state, decay, injected, v_first
+                        )
                         mask = active.to(device=x.device).view(-1, 1, 1)
                         state = torch.where(mask, next_state, state)
         for step in range(int(with_grad_steps.max())):
             active = step < with_grad_steps
             if bool(active.any()):
-                if self.active_subbatch:
-                    state = self._run_active_step(state, decay, injected, active)
+                if self.active_subbatch and isinstance(v_first, torch.Tensor):
+                    state, v_first = self._run_active_step(
+                        state, decay, injected, active, v_first
+                    )
                 else:
-                    next_state = self._step_prepared(state, decay, injected)
+                    next_state, v_first = self._step_prepared(
+                        state, decay, injected, v_first
+                    )
                     mask = active.to(device=x.device).view(-1, 1, 1)
                     state = torch.where(mask, next_state, state)
-        return self.output_projection(state)
+        return self.output_projection(state), v_first
 
 
 class RTM1Lite(nn.Module):
@@ -394,109 +411,61 @@ class RTM1Lite(nn.Module):
         if config.backend == "cuda" and config.head_size != 64:
             raise ValueError("the bundled RWKV-7 CUDA kernel requires head_size=64")
         self.config = config
-        if config.ffn_width_style == "tapered":
-            widths = cosine_widths(
-                8, config.base_ffn, config.taper_front, config.taper_back
-            )
-        elif config.ffn_width_style == "uniform":
-            widths = [config.base_ffn] * 8
-        else:
-            raise ValueError(
-                f"unknown ffn_width_style: {config.ffn_width_style}"
-            )
-        if config.rwkv_init_style not in {"current", "official_global"}:
-            raise ValueError(
-                f"unknown rwkv_init_style: {config.rwkv_init_style}"
-            )
-        self.widths = tuple(widths)
         self.emb = nn.Embedding(config.vocab_size, config.n_embd)
-        # Tied embeddings must use a variance-preserving scale.  The default
-        # nn.Embedding init has std ~= 1, which makes the input token's
-        # residual contribution produce a spurious self-logit of O(sqrt(d)).
-        # Use the standard 1/sqrt(d) scale so embedding rows have O(1) norm.
-        # An identity-like residual followed by RMSNorm can still create an
-        # O(sqrt(d)) tied self-logit; config.logit_rescale independently
-        # controls the T5-style output-side 1/sqrt(d) protection.
-        nn.init.normal_(self.emb.weight, mean=0.0, std=config.n_embd ** -0.5)
-        global_rwkv_widths = (
-            [*widths[:5], *widths[6:]]
-            if config.rwkv_init_style == "official_global"
-            else None
-        )
-        self.prelude = RWKVStack(
-            config,
-            widths[:2],
-            global_widths=global_rwkv_widths,
-            layer_offset=0,
-        )
+        nn.init.uniform_(self.emb.weight, a=-1e-4, b=1e-4)
+        self.prelude = RWKVStack(config, 2, layer_offset=0)
         body_rwkv = RWKVStack(
             config,
-            widths[2:5],
-            global_widths=global_rwkv_widths,
+            3,
             layer_offset=2,
         )
         attention = CausalAttentionLayer(
             config.n_embd,
             config.n_embd // config.head_size,
-            widths[5],
+            config.base_ffn,
             rope_fraction=config.attention_rope_fraction,
             output_gate=config.attention_output_gate,
         )
         self.loop_body = ParcaeLoop(
-            nn.Sequential(body_rwkv, attention),
+            RWKVAttentionBody(body_rwkv, attention),
             config.n_embd,
             config.parcae_decay_target,
             config.parcae_state_init,
             config.parcae_state_init_std,
             config.parcae_active_subbatch,
         )
-        self.coda = RWKVStack(
-            config,
-            widths[6:],
-            global_widths=global_rwkv_widths,
-            layer_offset=5,
-        )
+        self.coda = RWKVStack(config, 2, layer_offset=5)
         self.attnres = AttnResInterface(config.n_embd, num_targets=3)
         self.oe = OEInterface()
         self.norm = RMSNorm(config.n_embd)
         self.lm_head = nn.Linear(config.n_embd, config.vocab_size, bias=False)
-        if config.tie_embeddings:
-            self.lm_head.weight = self.emb.weight
-        if config.rwkv_init_style == "official_global":
-            # The official train_temp prepare stage consumes RNG while
-            # overwriting RWKV weights. Preserve the post-construction RNG so
-            # matched runs draw identical Parcae states and loop-depth plans.
-            cpu_rng = torch.get_rng_state()
-            try:
-                self._apply_official_global_rwkv_init()
-            finally:
-                torch.set_rng_state(cpu_rng)
+        head_gain = (
+            0.5 * math.sqrt(config.vocab_size / config.n_embd)
+            if config.vocab_size > config.n_embd
+            else 0.5
+        )
+        nn.init.orthogonal_(self.lm_head.weight, gain=head_gain)
+        self._apply_official_rwkv_init()
 
     @torch.no_grad()
-    def _apply_official_global_rwkv_init(self) -> None:
-        """Apply train_temp's matrix and depth-scaled ln_x initialization.
-
-        Embedding/head, RMSNorm versus LayerNorm, the RTM attention layer, and
-        Parcae remain unchanged so this is a matched RWKV-initialization
-        ablation rather than a conversion to the full official architecture.
-        """
+    def _apply_official_rwkv_init(self) -> None:
+        """Apply train_temp matrix and depth-scaled ln_x initialization."""
         blocks = [
             module for module in self.modules()
             if isinstance(module, RWKV7Block)
         ]
         if len(blocks) != 7:
             raise RuntimeError(
-                f"official_global initialization expects 7 RWKV blocks, got {len(blocks)}"
+                f"official initialization expects 7 RWKV blocks, got {len(blocks)}"
             )
         for block in blocks:
-            layer_id = block.att.init_layer_id
-            n_layer = block.att.init_n_layer
+            layer_id = block.layer_id
             nn.init.orthogonal_(block.att.receptance.weight, gain=1.0)
             nn.init.orthogonal_(block.att.key.weight, gain=0.1)
             nn.init.orthogonal_(block.att.value.weight, gain=1.0)
             nn.init.zeros_(block.att.output.weight)
             block.att.ln_x.weight.fill_(
-                ((layer_id + 1) / n_layer) ** 0.7
+                ((layer_id + 1) / 7) ** 0.7
             )
             block.att.ln_x.bias.zero_()
             nn.init.orthogonal_(block.ffn.key.weight, gain=1.0)
@@ -578,7 +547,11 @@ class RTM1Lite(nn.Module):
             self.last_residual_rms["embedding"] = rms(x)
         if self.config.attnres_enabled:
             history = [x]
-            candidate = self.prelude(x)
+            v_first: torch.Tensor | list[torch.Tensor] = (
+                [] if self.config.value_residual_mode == "attnres"
+                else torch.empty_like(x)
+            )
+            candidate, v_first = self.prelude(x, v_first)
             if collect_diagnostics:
                 self.last_residual_rms["prelude_candidate"] = rms(candidate)
             x = self.attnres(
@@ -589,7 +562,11 @@ class RTM1Lite(nn.Module):
                 collect_diagnostics=collect_diagnostics,
             )
         else:
-            x = self.prelude(x)
+            v_first = (
+                [] if self.config.value_residual_mode == "attnres"
+                else torch.empty_like(x)
+            )
+            x, v_first = self.prelude(x, v_first)
         if collect_diagnostics:
             self.last_residual_rms["prelude"] = rms(x)
         if loop_steps is None:
@@ -600,7 +577,7 @@ class RTM1Lite(nn.Module):
             )
         if self.config.attnres_enabled:
             history.append(x)
-            candidate = self.loop_body(x, loop_steps)
+            candidate, v_first = self.loop_body(x, loop_steps, v_first)
             if collect_diagnostics:
                 self.last_residual_rms["loop_candidate"] = rms(candidate)
             x = self.attnres(
@@ -611,7 +588,7 @@ class RTM1Lite(nn.Module):
                 collect_diagnostics=collect_diagnostics,
             )
             history.append(x)
-            candidate = self.coda(x)
+            candidate, v_first = self.coda(x, v_first)
             if collect_diagnostics:
                 self.last_residual_rms["coda_candidate"] = rms(candidate)
             x = self.attnres(
@@ -622,13 +599,11 @@ class RTM1Lite(nn.Module):
                 collect_diagnostics=collect_diagnostics,
             )
         else:
-            x = self.loop_body(x, loop_steps)
-            x = self.coda(x)
+            x, v_first = self.loop_body(x, loop_steps, v_first)
+            x, v_first = self.coda(x, v_first)
         if collect_diagnostics:
             self.last_residual_rms["loop_or_coda"] = rms(x)
         x = self.norm(x)
-        if self.config.logit_rescale:
-            x = x * (self.config.n_embd ** -0.5)
         return x
 
     def forward_last_logits(
@@ -718,18 +693,26 @@ class RTM1Lite(nn.Module):
         if not 1 <= steps <= len(state["loop"]):
             raise ValueError(f"loop_steps must be in [1, {len(state['loop'])}], got {steps}")
         x = self.emb(token_ids).unsqueeze(1)
-        x, state["prelude"] = self.prelude.forward_step(x, state["prelude"])
+        v_first: torch.Tensor | list[torch.Tensor] = (
+            [] if self.config.value_residual_mode == "attnres"
+            else torch.empty_like(x[:, 0])
+        )
+        x, v_first, state["prelude"] = self.prelude.forward_step(
+            x, v_first, state["prelude"]
+        )
         injection = self.loop_body.pre_norm(x)
         latent = self.loop_body.inference_state.to(dtype=x.dtype, device=x.device).expand_as(injection)
         for index in range(steps):
             loop_state = state["loop"][index]
             latent = self.loop_body.injection(latent, injection)
-            latent, loop_state["rwkv"] = self.loop_body.body[0].forward_step(latent, loop_state["rwkv"])
+            latent, v_first, loop_state["rwkv"] = self.loop_body.body[0].forward_step(
+                latent, v_first, loop_state["rwkv"]
+            )
             latent, loop_state["attention"] = self.loop_body.body[1].forward_step(latent, loop_state["attention"])
-        x, state["coda"] = self.coda.forward_step(self.loop_body.output_projection(latent), state["coda"])
+        x, v_first, state["coda"] = self.coda.forward_step(
+            self.loop_body.output_projection(latent), v_first, state["coda"]
+        )
         x = self.norm(x)
-        if self.config.logit_rescale:
-            x = x * (self.config.n_embd ** -0.5)
         return self.lm_head(x[:, 0]), state
 
     def parameter_report(self) -> dict[str, int]:

@@ -3,7 +3,7 @@
 > 实测日期：2026-07-28  
 > GPU：NVIDIA GeForce RTX 5080 16 GB  
 > 软件：PyTorch 2.11.0、CUDA 12.8  
-> 模型：RTM1XL，99,732,480 个可训练参数  
+> 模型：RTM1XL，150,049,536 个可训练参数（untied LM head）
 > 优化器：MuonSphere；embedding、LM head、非二维参数、`att.r_k` 和 Parcae
 > 控制矩阵仍由 AdamW 更新。
 
@@ -34,8 +34,7 @@ token 为 1,925,581,882。
 
 ## 2. 实测配方选择
 
-所有候选均使用 RTM1XL、MuonSphere eager、BF16 和精确完整 softmax。先在相同
-16,384 token/step 下扫描上下文：
+旧 tied-head 版本曾在相同 16,384 token/step 下扫描上下文：
 
 | context | micro-batch | 中位 step | token/s | 峰值显存 |
 |---:|---:|---:|---:|---:|
@@ -56,27 +55,28 @@ token 为 1,925,581,882。
 | CCE | 0.486 s | 33,711 | 10.74 GiB |
 | Liger | 0.488 s | 33,560 | 10.75 GiB |
 
-因此正式配方为 `ctx_len=2048`、`batch_size=8`、
-`loss_backend=cce_compile`。CCE 路径保持精确 full-softmax 目标。
+奥卡姆改造后的模型增加了独立 LM head，以上显存与吞吐不能直接沿用。使用真实
+Parquet batch、初始谱尺度 MuonSphere、BF16 和 CCE compile 重新短测：
 
-最终使用真实 Parquet batch 重新测得：
+| context | micro-batch | 稳态中位 step | token/s | 峰值显存 |
+|---:|---:|---:|---:|---:|
+| 2048 | 8 | 0.665 s | 24,637 | 15,925 MiB |
+| **2048** | **7** | **0.417 s** | **34,379** | **14,109 MiB** |
 
-- 中位 GPU step：0.4377 秒；
-- 中位端到端 step：0.4435 秒；
-- 数据准备：中位 2.7 毫秒/step；
-- 端到端吞吐：36,943 token/s；
-- 峰值显存：12.68 GiB。
-
-数据准备远快于 GPU 消耗速度，不需要额外 DataLoader worker。
+`bsz=8` 虽能完成更新，但在 16,303 MiB GPU 上仅剩约 378 MiB 余量，不用于长跑。
+正式配方改为 `ctx_len=2048`、`batch_size=7`、`loss_backend=cce_compile`。
+8-step 短跑中 loss 从 11.2241 降到 11.1076，最终单 batch 验证 loss 为
+11.1334；初始值接近 `ln(65536)=11.0904`，数值正常。CCE 路径保持精确
+full-softmax 目标。
 
 ## 3. 单轮预算与训练器行为
 
-每步处理 `8 × 2048 = 16,384` token。117,528 步处理
-1,925,578,752 token，只留下 3,130 个不足完整 batch 的 token，因此是
-99.9998% 的一轮数据。
+每步处理 `7 × 2048 = 14,336` token。134,317 步处理
+1,925,568,512 token，只留下 13,370 个不足完整 batch 的 token，因此是
+99.9993% 的一轮数据。
 
-按实测端到端中位数，纯训练约 14.48 小时；计入验证和 checkpoint，预计约
-15 小时。训练器还包含：
+按短跑稳态中位数粗估，纯训练约 15.6 小时；计入验证和 checkpoint，暂按约
+16 小时预算。训练器还包含：
 
 - 两个语料按 token 占比确定性交织，避免 Python 数据集中出现在 epoch 尾部；
 - 文档间追加 token `0` 作为 EOD；
@@ -88,7 +88,7 @@ token 为 1,925,581,882。
 - 每 2,500 步保存并验证，周期验证 10 batch，最终验证 50 batch；
 - 只保留最近 3 个恢复 checkpoint；
 - `latest.pt` 自动恢复模型、MuonSphere、AdamW、随机数和数据位置；
-- `max_epochs=1` 与 `max_steps=117528` 双重限制，防止进入第二轮；
+- `max_epochs=1` 与 `max_steps=134317` 双重限制，防止进入第二轮；
 - WSM 关闭，避免对训练早期 checkpoint 做不合适的权重平均。
 
 ## 4. 启动命令
@@ -103,14 +103,15 @@ python -m research.rtm1_lite.train \
 ```
 
 进程中断后重新执行同一命令即可从 `latest.pt` 恢复。正式输出目录是
-`out/rtm1_xl_corpus_1epoch_muonsphere_fp32_master/`。
+`out/rtm1_xl_corpus_1epoch_muonsphere_occam/`。该目录与旧 tied/rescale
+实验隔离，防止 `auto_resume` 误载不兼容的优化器状态。
 
 当前正式训练由用户级 systemd 单元 `rtm1xl-fp32-master-1epoch.service` 托管。
 查看状态与日志：
 
 ```bash
 systemctl --user status rtm1xl-fp32-master-1epoch.service
-tail -f out/rtm1_xl_corpus_1epoch_muonsphere_fp32_master/train.log
+tail -f out/rtm1_xl_corpus_1epoch_muonsphere_occam/train.log
 ```
 
 停止训练使用：

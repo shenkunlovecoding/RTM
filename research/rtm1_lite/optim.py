@@ -258,8 +258,6 @@ def _calibrated_lrs(config) -> tuple[dict[str, float] | None, dict[str, float] |
     expected_signature = {
         "n_embd": config.n_embd,
         "base_ffn": config.base_ffn,
-        "taper_front": config.taper_front,
-        "taper_back": config.taper_back,
         "parcae_mean_recurrence": config.parcae_mean_recurrence,
         "parcae_mean_backprop_depth": config.parcae_mean_backprop_depth,
         "muon_radius_scale": config.muon_radius_scale,
@@ -321,18 +319,11 @@ def build_optimizer(model: torch.nn.Module, config) -> DualOptimizer:
         raise ValueError(f"unknown optimizer: {config.optimizer}")
     sphere_lrs, cold_lrs = _calibrated_lrs(config)
     qkv_num_heads = getattr(config, "n_embd", 0) // getattr(config, "head_size", 1)
-    radius_mode = getattr(config, "muon_radius_mode", "shape")
-    if radius_mode not in {"shape", "initial"}:
-        raise ValueError(f"unknown muon_radius_mode: {radius_mode}")
-    radius_by_name = (
-        _initial_spectral_radii(
-            matrix_named,
-            radius_scale=config.muon_radius_scale,
-            qkv_num_heads=qkv_num_heads,
-            steps=getattr(config, "muon_initial_radius_steps", 32),
-        )
-        if radius_mode == "initial"
-        else None
+    radius_by_name = _initial_spectral_radii(
+        matrix_named,
+        radius_scale=config.muon_radius_scale,
+        qkv_num_heads=qkv_num_heads,
+        steps=getattr(config, "muon_initial_radius_steps", 32),
     )
     sphere = StagedMuonSphere(
         matrix_named,
@@ -346,7 +337,7 @@ def build_optimizer(model: torch.nn.Module, config) -> DualOptimizer:
         momentum=0.95,
         radius_scale=config.muon_radius_scale,
         radius_by_name=radius_by_name,
-        project_initial_weights=radius_mode == "shape",
+        project_initial_weights=False,
         power_steps=1,
         correction_power_steps=getattr(config, "muon_correction_power_steps", 2),
         msign_method=getattr(config, "muon_msign_method", "polar_express"),

@@ -18,13 +18,6 @@ class RTM1Config:
     cuda_chunk_len: int = 16
     lora_rank_style: str = "simplified"
     value_residual_mode: str = "native"
-    # "current" keeps the segmented prototype initialization.  The
-    # "official_global" experiment uses one global depth coordinate for the
-    # seven unique RWKV blocks and applies train_temp's matrix/ln_x recipe.
-    rwkv_init_style: str = "current"
-    ffn_width_style: str = "tapered"
-    taper_front: float = 1.5
-    taper_back: float = 0.5
     loop_max: int = 8
     loop_start: int = 1
     loop_warmup_steps: int = 1000
@@ -46,24 +39,18 @@ class RTM1Config:
     attnres_granularity: str = "macro"
     attnres_rms_align: bool = False
     oe_enabled: bool = False
-    tie_embeddings: bool = True
-    logit_rescale: bool = True
-    optimizer: str = "adamw"
+    optimizer: str = "muonsphere"
     # CUDA kernels consume BF16 weights, but optimizer math and persistent
     # master weights must stay FP32 to prevent sub-ULP updates from vanishing.
     optimizer_fp32_master: bool = True
     # Base values used when no module-wise calibration file is supplied.
-    adamw_lr: float = 1e-4
+    adamw_lr: float = 5e-4
     adamw_beta1: float = 0.9
     adamw_beta2: float = 0.95
     adamw_eps: float = 1e-8
     attnres_lr: float | None = None
     attnres_weight_decay: float | None = None
     muon_lr: float = 5e-4
-    # "shape" uses radius_scale*sqrt(d_out/d_in).  "initial" keeps the
-    # measured spectral scale of every non-zero matrix; zero matrices retain
-    # the staged shape target because they have no non-zero initial radius.
-    muon_radius_mode: str = "shape"
     muon_initial_radius_steps: int = 32
     weight_decay: float = 0.1
     batch_size: int = 2
@@ -104,7 +91,7 @@ class RTM1Config:
     muon_use_compile: bool = False
     muon_radius_scale: float = 2.0
     muon_module_lrs: dict[str, float] | None = None
-    cold_muon_lr: float = 3e-4
+    cold_muon_lr: float = 5e-4
     cold_muon_module_lrs: dict[str, float] | None = None
     cold_muon_sphere_threshold: float = 0.05
     cold_muon_transition_steps: int = 256

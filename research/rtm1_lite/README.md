@@ -13,14 +13,17 @@ Embedding
 当前默认设计：
 
 - RWKV-7 的 TimeMix/ChannelMix 使用仓库内 fused CUDA kernel；标准 attention 使用 PyTorch SDPA。
-- FFN 使用前宽后窄的 cosine Tapered FFN；循环 Block 的参数共享，因此循环次数不会额外复制参数。
-- 初始化消融可用 `rwkv_init_style=official_global`：执行层号仍按
-  Prelude/Body/Coda 局部编号，只把 RWKV 初始化深度坐标映射到全局 0…6，
-  并应用官方矩阵与 `ln_x` 初始化。`current` 保留原有分段初始化。
-- `ffn_width_style=uniform` 使用八处相同的 `base_ffn`；它与默认 tapered
-  的总 FFN 宽度和参数量严格匹配。跨形状消融应设置独立 `training_seed`，
-  避免模型初始化的 RNG 消耗改变 Parcae 训练期采样轨迹。
-- 默认 tied embedding：输入 embedding 与 LM head 共享同一个权重；输出 logits 使用 `n_embd^-0.5` rescale trick。两者都可在配置中关闭。
+- 七个 RWKV Block 与注意力层的 FFN 都固定使用 `base_ffn`，不再保留
+  Tapered FFN 分支；循环 Block 的参数共享，因此循环次数不会额外复制参数。
+- Prelude、Body、Coda 的 RWKV Block 原生使用全局层号 `0…6`。只有第 0 层
+  创建 `ln0`，TimeMix/ChannelMix 控制参数和 `ln_x` 都使用同一个七层深度坐标。
+- 初始化直接对齐 RWKV-7 `train_temp/generate_init_weight()`：Embedding 为
+  `U(-1e-4, 1e-4)`，LM head 为官方 gain 的正交初始化，TimeMix 主矩阵正交
+  初始化（`att.key` gain 为 0.1），`att.output` 与 `ffn.value` 保持零初始化，
+  `ln_x.weight=((layer_id+1)/7)^0.7`。
+- LM head 永久 untied，不再保留 tied embedding 与 logit rescale 分支。
+- `v_first` 由全局第 0 层建立，并贯穿 Prelude、所有 Parcae 循环和 Coda；
+  完整前向与增量推理共用这一语义。
 - Parcae 对齐原论文和官方实现：先计算
   `h = exp(-softplus(dt_bias) * exp(A_log)) * h + softplus(dt_bias) * B * e`，
   再执行共享 Block。`B` 使用恒等初始化，Prelude 输出先经过 RMSNorm，循环状态使用
@@ -28,16 +31,16 @@ Embedding
 - 训练采用论文的 `poisson-truncated-full` 逐样本深度采样。每条序列独立采样总循环数；
   超过 `parcae_mean_backprop_depth` 的前置循环不记录梯度，最后若干循环正常反传。
 - `attnres_enabled` 和 `oe_enabled` 是保留接口，默认关闭；Engram 不接入。
-- 优化器可选 `adamw` 或 `muonsphere`/`sso`。Attention 的 `qkv` 按 head 拆成
+- 默认优化器为 `muonsphere`/`sso`，显式 AdamW 配置只用于对照实验。Attention 的 `qkv` 按 head 拆成
   Q/K/V 原子矩阵；embedding、LM head、norm/bias、`att.r_k` 和 Parcae 的 A/B/C
   控制参数由 AdamW 接管。
 - 普通二维矩阵直接使用 MuonSphere。零初始化二维矩阵先使用普通 Muon；
   谱范数达到 `cold_muon_sphere_threshold * R` 后，在
   `cold_muon_transition_steps` 步内把回缩半径从当前谱范数平滑移动到目标谱半径，
   避免从接近零突然放大到完整半径。
-- `muon_radius_mode=shape` 使用按矩阵形状定义的目标半径；
-  `muon_radius_mode=initial` 则用幂迭代测量并保持每个非零矩阵的初始化谱尺度，
-  零初始化矩阵仍使用 staged shape target。
+- MuonSphere 固定用幂迭代测量并保持每个非零矩阵的初始化谱尺度，不再保留
+  shape-radius 模式开关；零初始化矩阵没有非零初始谱半径，仍使用 staged shape
+  target，以免半径为零导致矩阵永久冻结。
 - CUDA 前向权重保持 BF16，但默认 `optimizer_fp32_master=true`：AdamW 保留 FP32
   主权重和 FP32 一、二阶矩，MuonSphere 保留 FP32 主矩阵和 FP32 momentum，
   每步只把更新后的权重量化回 BF16 前向副本。禁止把它关闭用于正式训练；直接
@@ -119,6 +122,9 @@ cd /home/shenziqian666/RTM
 `max_epochs=1` 防止数据流意外进入第二轮；`keep_last_checkpoints=3` 限制恢复
 checkpoint 的磁盘占用。当前实测配方和数据审计见
 [`docs/rtm1-xl-2b-training.md`](../../docs/rtm1-xl-2b-training.md)。
-初始化、initial-radius MuonSphere 与等参数 tapered/uniform FFN 的
-600-step 匹配对照见
+旧初始化、initial-radius MuonSphere 与 tapered/uniform FFN 的历史
+600-step 对照仅作为删减决策记录，见
 [`autoresearch/init-ablation-260728-1420/summary.md`](../../autoresearch/init-ablation-260728-1420/summary.md)。
+
+本次改造改变了参数形状语义与优化器状态：旧 checkpoint 即使权重键可部分对应，
+也不应自动续训。应使用新的 checkpoint 目录从头训练。

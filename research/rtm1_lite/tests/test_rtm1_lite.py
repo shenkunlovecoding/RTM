@@ -4,33 +4,12 @@ import torch
 
 from research.rtm1_lite.config import RTM1Config
 from research.rtm1_lite.losses import CausalLMLoss
-from research.rtm1_lite.model import ParcaeDepthPlan, RTM1Lite, cosine_widths
+from research.rtm1_lite.model import ParcaeDepthPlan, RTM1Lite
 from research.rtm1_lite.optim import FP32MasterAdamW, build_optimizer
 from research.rwkv7_reference.rwkv7_core import RWKV7TimeMix
 
 
-def test_taper_is_monotone_and_aligned() -> None:
-    widths = cosine_widths(8, 768, 1.5, 0.5)
-    assert widths == sorted(widths, reverse=True)
-    assert all(width % 32 == 0 for width in widths)
-
-
-def test_uniform_ffn_ablation_matches_tapered_parameter_count() -> None:
-    common = dict(
-        vocab_size=97,
-        n_embd=64,
-        head_size=64,
-        base_ffn=128,
-        ctx_len=16,
-        backend="torch",
-    )
-    tapered = RTM1Lite(RTM1Config(**common, ffn_width_style="tapered"))
-    uniform = RTM1Lite(RTM1Config(**common, ffn_width_style="uniform"))
-    assert sum(tapered.widths) == sum(uniform.widths)
-    assert tapered.parameter_report() == uniform.parameter_report()
-
-
-def test_official_global_rwkv_initialization_uses_global_depth() -> None:
+def test_official_initialization_uses_global_depth_and_uniform_ffn() -> None:
     config = RTM1Config(
         vocab_size=97,
         n_embd=64,
@@ -38,8 +17,6 @@ def test_official_global_rwkv_initialization_uses_global_depth() -> None:
         base_ffn=128,
         ctx_len=16,
         backend="torch",
-        rwkv_init_style="official_global",
-        ffn_width_style="uniform",
     )
     model = RTM1Lite(config)
     blocks = [
@@ -47,9 +24,11 @@ def test_official_global_rwkv_initialization_uses_global_depth() -> None:
         *model.loop_body.body[0].blocks,
         *model.coda.blocks,
     ]
-    assert [block.layer_id for block in blocks] == [0, 1, 0, 1, 2, 0, 1]
-    assert [block.att.init_layer_id for block in blocks] == list(range(7))
-    assert all(block.att.init_n_layer == 7 for block in blocks)
+    assert [block.layer_id for block in blocks] == list(range(7))
+    assert all(block.ffn.dim_ffn == config.base_ffn for block in blocks)
+    assert model.loop_body.body[1].ffn_in.out_features == config.base_ffn
+    assert hasattr(blocks[0], "ln0")
+    assert all(not hasattr(block, "ln0") for block in blocks[1:])
     for layer_id, block in enumerate(blocks):
         expected_ln_x = ((layer_id + 1) / 7) ** 0.7
         torch.testing.assert_close(
@@ -66,45 +45,12 @@ def test_official_global_rwkv_initialization_uses_global_depth() -> None:
         )
         assert torch.count_nonzero(block.att.output.weight) == 0
         assert torch.count_nonzero(block.ffn.value.weight) == 0
-
-
-def test_current_rwkv_initialization_keeps_segment_local_depth() -> None:
-    config = RTM1Config(
-        vocab_size=97,
-        n_embd=64,
-        head_size=64,
-        base_ffn=128,
-        ctx_len=16,
-        backend="torch",
-        rwkv_init_style="current",
+    assert float(model.emb.weight.detach().abs().max()) <= 1e-4
+    expected_head_gain = 0.5 * (config.vocab_size / config.n_embd) ** 0.5
+    torch.testing.assert_close(
+        torch.linalg.matrix_norm(model.lm_head.weight, ord=2),
+        torch.tensor(expected_head_gain),
     )
-    model = RTM1Lite(config)
-    blocks = [
-        *model.prelude.blocks,
-        *model.loop_body.body[0].blocks,
-        *model.coda.blocks,
-    ]
-    assert [block.layer_id for block in blocks] == [0, 1, 0, 1, 2, 0, 1]
-    assert [block.att.config.n_layer for block in blocks] == [2, 2, 3, 3, 3, 2, 2]
-    assert [block.att.init_layer_id for block in blocks] == [0, 1, 0, 1, 2, 0, 1]
-
-
-def test_official_global_post_init_preserves_rng_sequence() -> None:
-    common = dict(
-        vocab_size=97,
-        n_embd=64,
-        head_size=64,
-        base_ffn=128,
-        ctx_len=16,
-        backend="torch",
-    )
-    torch.manual_seed(123)
-    RTM1Lite(RTM1Config(**common, rwkv_init_style="current"))
-    current_next = torch.rand(8)
-    torch.manual_seed(123)
-    RTM1Lite(RTM1Config(**common, rwkv_init_style="official_global"))
-    official_next = torch.rand(8)
-    assert torch.equal(current_next, official_next)
 
 
 def test_rtm1_lite_forward_cpu() -> None:
@@ -114,13 +60,39 @@ def test_rtm1_lite_forward_cpu() -> None:
     logits = model(tokens, loop_steps=1)
     assert logits.shape == (2, config.ctx_len, config.vocab_size)
     assert torch.isfinite(logits).all()
-    assert model.lm_head.weight is model.emb.weight
-
-
-def test_untied_embedding_is_available() -> None:
-    config = RTM1Config(vocab_size=97, n_embd=64, head_size=64, base_ffn=128, ctx_len=16, backend="torch", tie_embeddings=False)
-    model = RTM1Lite(config)
     assert model.lm_head.weight is not model.emb.weight
+    assert model.lm_head.weight.data_ptr() != model.emb.weight.data_ptr()
+
+
+def test_v_first_is_shared_across_all_stacks_and_loop_iterations() -> None:
+    config = RTM1Config(
+        vocab_size=97,
+        n_embd=64,
+        head_size=64,
+        base_ffn=128,
+        ctx_len=8,
+        backend="torch",
+        loop_max=2,
+    )
+    model = RTM1Lite(config)
+    seen: list[tuple[int, int]] = []
+    handles = []
+    for module in model.modules():
+        if isinstance(module, RWKV7TimeMix):
+            handles.append(
+                module.register_forward_pre_hook(
+                    lambda current, args: seen.append(
+                        (current.layer_id, args[1].data_ptr())
+                    )
+                )
+            )
+    tokens = torch.randint(0, config.vocab_size, (2, config.ctx_len))
+    model(tokens, loop_steps=2)
+    for handle in handles:
+        handle.remove()
+    later_v_first = [pointer for layer_id, pointer in seen if layer_id > 0]
+    assert later_v_first
+    assert len(set(later_v_first)) == 1
 
 
 def test_native_timemix_uses_zero_output_initialization() -> None:
@@ -140,6 +112,8 @@ def test_native_timemix_uses_zero_output_initialization() -> None:
     assert len(time_mixers) == 7
     assert all(torch.count_nonzero(module.output.weight) == 0 for module in time_mixers)
     assert all(torch.count_nonzero(module.value.weight) > 0 for module in time_mixers)
+    assert not hasattr(time_mixers[0], "v0")
+    assert all(hasattr(module, "v0") for module in time_mixers[1:])
 
 
 def test_fp32_master_adamw_accumulates_sub_bf16_ulp_updates() -> None:
@@ -279,8 +253,6 @@ def test_initial_radius_muonsphere_does_not_reproject_nonzero_weights() -> None:
         ctx_len=16,
         backend="torch",
         optimizer="muonsphere",
-        rwkv_init_style="official_global",
-        muon_radius_mode="initial",
         muon_initial_radius_steps=16,
     )
     model = RTM1Lite(config)

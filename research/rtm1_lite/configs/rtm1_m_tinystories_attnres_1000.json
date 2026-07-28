@@ -14,8 +14,6 @@
   "attnres_enabled": true,
   "attnres_granularity": "macro",
   "attnres_rms_align": true,
-  "tie_embeddings": true,
-  "logit_rescale": true,
   "optimizer": "adamw",
   "adamw_lr": 5e-4,
   "attnres_lr": 1e-3,

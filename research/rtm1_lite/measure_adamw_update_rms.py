@@ -173,8 +173,6 @@ def main() -> None:
         "model_signature": {
             "n_embd": config.n_embd,
             "base_ffn": config.base_ffn,
-            "taper_front": config.taper_front,
-            "taper_back": config.taper_back,
             "parcae_mean_recurrence": config.parcae_mean_recurrence,
             "parcae_mean_backprop_depth": config.parcae_mean_backprop_depth,
             "muon_radius_scale": config.muon_radius_scale,

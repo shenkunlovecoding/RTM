@@ -11,8 +11,6 @@
   "loop_max": 4,
   "loop_start": 1,
   "loop_warmup_steps": 1000,
-  "tie_embeddings": true,
-  "logit_rescale": true,
   "optimizer": "adamw",
   "adamw_lr": 5e-4,
   "muon_lr": 5e-4,
