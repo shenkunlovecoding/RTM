@@ -67,7 +67,7 @@ def _generate(model, tokenizer, prompt: str, *, device, loop_steps: int, max_new
     return "".join(pieces).encode("utf-8", errors="replace").decode("utf-8", errors="replace")
 
 
-def _generate_incremental(model, tokenizer, prompt: str, *, device, loop_steps: int, max_new_tokens: int, temperature: float, top_k: int, seed: int) -> str:
+def _generate_incremental(model, tokenizer, prompt: str, *, device, loop_steps: int, max_new_tokens: int, temperature: float, top_k: int, seed: int, prefill_chunk_size: int | None = None) -> str:
     """Stateful generation with batched prefill and recurrent decode."""
     token_ids = tokenizer.encode(prompt)
     ids = torch.tensor(token_ids, dtype=torch.long, device=device).view(1, -1)
@@ -76,7 +76,8 @@ def _generate_incremental(model, tokenizer, prompt: str, *, device, loop_steps: 
     generator.manual_seed(seed)
     with torch.inference_mode():
         logits, state = model.prefill_incremental(
-            ids, state, loop_steps=loop_steps
+            ids, state, loop_steps=loop_steps,
+            chunk_size=prefill_chunk_size,
         )
         for _ in range(max_new_tokens):
             logits = logits.float()
@@ -116,6 +117,10 @@ def main() -> None:
     parser.add_argument("--temperature", type=float, default=0.0)
     parser.add_argument("--top-k", type=int, default=0)
     parser.add_argument("--incremental", action="store_true", help="use verified torch-backend RWKV/KV state cache")
+    parser.add_argument(
+        "--prefill-chunk-size", type=int, default=None,
+        help="maximum prompt tokens per stateful prefill chunk",
+    )
     args = parser.parse_args()
 
     config = load_config(args.config)
@@ -141,7 +146,7 @@ def main() -> None:
             for index, prompt in enumerate(prompts):
                 outputs.append({
                     "prompt": prompt,
-                    "text": (_generate_incremental if args.incremental else _generate)(model, tokenizer, prompt, device=device, loop_steps=steps, max_new_tokens=args.max_new_tokens, temperature=args.temperature, top_k=args.top_k, seed=1000 + index),
+                    "text": (_generate_incremental if args.incremental else _generate)(model, tokenizer, prompt, device=device, loop_steps=steps, max_new_tokens=args.max_new_tokens, temperature=args.temperature, top_k=args.top_k, seed=1000 + index, **({"prefill_chunk_size": args.prefill_chunk_size} if args.incremental else {})),
                 })
             checkpoint_results[f"loop_{steps}"] = {"checkpoint": str(checkpoint), "loop_steps": steps, "outputs": outputs}
         results[name] = checkpoint_results

@@ -841,13 +841,9 @@ class RTM1Lite(nn.Module):
         *,
         loop_steps: int | None = None,
         return_all_logits: bool = False,
+        chunk_size: int | None = None,
     ) -> tuple[torch.Tensor, dict]:
-        """Prefill an empty incremental state with one batched prompt.
-
-        Each RWKV layer advances the complete sequence in one stateful scan.
-        SL-FRPA likewise processes one causal prefill per Parcae loop, leaving
-        all recurrent state ready for ``forward_incremental`` decode.
-        """
+        """Append a batched prompt, optionally in bounded prefill chunks."""
         if self.config.attention_impl != "sl_frpa":
             raise RuntimeError(
                 "batched incremental prefill requires attention_impl='sl_frpa'"
@@ -863,21 +859,42 @@ class RTM1Lite(nn.Module):
             )
         if token_ids.shape[1] < 1:
             raise ValueError("prefill requires at least one token")
-        if state.get("position", 0) != 0:
-            raise ValueError("batched prefill requires an empty incremental state")
-
         steps = self._resolve_incremental_steps(state, loop_steps)
-        prompt_length = token_ids.shape[1]
+        if chunk_size is not None and chunk_size < 1:
+            raise ValueError(f"chunk_size must be positive, got {chunk_size}")
+        chunk_size = token_ids.shape[1] if chunk_size is None else chunk_size
+        outputs = []
+        for begin in range(0, token_ids.shape[1], chunk_size):
+            outputs.append(self._prefill_incremental_chunk(
+                token_ids[:, begin:begin + chunk_size],
+                state,
+                steps=steps,
+                return_all_logits=return_all_logits,
+            ))
+        if return_all_logits:
+            return torch.cat(outputs, dim=1), state
+        return outputs[-1], state
+
+    def _prefill_incremental_chunk(
+        self,
+        token_ids: torch.Tensor,
+        state: dict,
+        *,
+        steps: int,
+        return_all_logits: bool,
+    ) -> torch.Tensor:
+        start = state.get("position", 0)
+        end = start + token_ids.shape[1]
         for index in range(steps):
             cache = state["loop"][index]["attention"]
-            if cache.position != 0:
+            if cache.position != start:
                 raise ValueError(
-                    f"loop {index} attention cache is not empty: "
-                    f"position={cache.position}"
+                    f"loop {index} attention cache position mismatch: "
+                    f"position={cache.position}, expected={start}"
                 )
-            if prompt_length > cache.capacity:
+            if end > cache.capacity:
                 raise ValueError(
-                    f"prompt length {prompt_length} exceeds cache capacity "
+                    f"prefill end position {end} exceeds cache capacity "
                     f"{cache.capacity}"
                 )
 
@@ -910,9 +927,9 @@ class RTM1Lite(nn.Module):
             x, v_first, state["coda"]
         )
         x = self.norm(x)
-        state["position"] = prompt_length
+        state["position"] = end
         logits_input = x if return_all_logits else x[:, -1]
-        return self.lm_head(logits_input), state
+        return self.lm_head(logits_input)
 
     @torch.no_grad()
     def forward_incremental(
