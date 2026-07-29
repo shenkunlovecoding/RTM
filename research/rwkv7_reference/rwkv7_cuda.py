@@ -10,6 +10,9 @@ from torch.utils.cpp_extension import load
 
 _CUDA_DIR = Path(__file__).resolve().parent / "cuda"
 _LOADED = False
+_LOADED_CHUNK_LEN: int | None = None
+_CLAMPW_VARIANT = "baseline"
+_CLAMPW_REPLAY_BACKWARD = False
 
 
 def _src(*names: str) -> list[str]:
@@ -44,16 +47,40 @@ def _clear_stale_extension_lock(name: str, stale_seconds: float = 60.0) -> None:
         return
 
 
-def load_rwkv7_cuda(head_size: int = 64, chunk_len: int = 16, verbose: bool = False) -> None:
+def load_rwkv7_cuda(
+    head_size: int = 64,
+    chunk_len: int = 16,
+    verbose: bool = False,
+    clampw_variant: str = "baseline",
+    clampw_replay_backward: bool = False,
+) -> None:
     """Compile official RWKV-v7 train_temp fused kernels once."""
 
-    global _LOADED
-    if _LOADED:
-        return
+    global _CLAMPW_REPLAY_BACKWARD, _CLAMPW_VARIANT, _LOADED, _LOADED_CHUNK_LEN
     if not torch.cuda.is_available():
         raise RuntimeError("RWKV7 CUDA backend requested, but torch.cuda.is_available() is false")
     if head_size != 64:
         raise ValueError("official train_temp fused bf16 path currently assumes head_size == 64")
+    if chunk_len < 1:
+        raise ValueError("cuda_chunk_len must be positive")
+    if clampw_variant not in {"baseline", "high"}:
+        raise ValueError("cuda_clampw_variant must be 'baseline' or 'high'")
+    if clampw_replay_backward and chunk_len != 64:
+        raise ValueError("cuda_clampw_replay_backward currently requires cuda_chunk_len=64")
+    if clampw_replay_backward and clampw_variant != "baseline":
+        raise ValueError("cuda_clampw_replay_backward currently requires cuda_clampw_variant='baseline'")
+    if _LOADED:
+        if (
+            _LOADED_CHUNK_LEN != chunk_len
+            or _CLAMPW_VARIANT != clampw_variant
+            or _CLAMPW_REPLAY_BACKWARD != clampw_replay_backward
+        ):
+            raise RuntimeError(
+                "RWKV7 CUDA is already loaded with "
+                f"chunk_len={_LOADED_CHUNK_LEN}, clampw_variant={_CLAMPW_VARIANT}, "
+                f"clampw_replay_backward={_CLAMPW_REPLAY_BACKWARD}"
+            )
+        return
 
     for extension in (
         "rwkv7_clampw",
@@ -133,35 +160,113 @@ def load_rwkv7_cuda(head_size: int = 64, chunk_len: int = 16, verbose: bool = Fa
         verbose=verbose,
     )
     _register_autograd()
+    _LOADED_CHUNK_LEN = chunk_len
+    _CLAMPW_VARIANT = clampw_variant
+    _CLAMPW_REPLAY_BACKWARD = clampw_replay_backward
     _LOADED = True
+
+
+def _chunk_len() -> int:
+    if _LOADED_CHUNK_LEN is None:
+        raise RuntimeError("load_rwkv7_cuda must run before clampw")
+    return _LOADED_CHUNK_LEN
 
 
 class RWKV7ClampW(torch.autograd.Function):
     @staticmethod
     def forward(ctx, r, w, k, v, a, b):
         batch, timesteps, heads, head_size = r.shape
-        assert timesteps % 16 == 0
+        chunk_len = _chunk_len()
         assert all(i.dtype == torch.bfloat16 for i in [r, w, k, v, a, b])
         assert all(i.is_contiguous() for i in [r, w, k, v, a, b])
         y = torch.empty_like(v)
-        s = torch.empty(batch, heads, timesteps // 16, head_size, head_size, dtype=torch.float32, device=w.device)
+        checkpoint_count = (timesteps + chunk_len - 1) // chunk_len
+        s = torch.empty(batch, heads, checkpoint_count, head_size, head_size, dtype=torch.float32, device=w.device)
+        ctx.replay_backward = _CLAMPW_REPLAY_BACKWARD
+        if _CLAMPW_REPLAY_BACKWARD:
+            torch.ops.rwkv7_clampw.forward_replay(r, w, k, v, a, b, y, s)
+            ctx.save_for_backward(r, w, k, v, a, b, s)
+            return y
         sa = torch.empty(batch, timesteps, heads, head_size, dtype=torch.float32, device=w.device)
-        torch.ops.rwkv7_clampw.forward(r, w, k, v, a, b, y, s, sa)
+        op = (
+            torch.ops.rwkv7_clampw.forward_high
+            if _CLAMPW_VARIANT == "high"
+            else torch.ops.rwkv7_clampw.forward
+        )
+        op(r, w, k, v, a, b, y, s, sa)
         ctx.save_for_backward(r, w, k, v, a, b, s, sa)
         return y
 
     @staticmethod
     def backward(ctx, dy):
         assert dy.dtype == torch.bfloat16
+        if ctx.replay_backward:
+            r, w, k, v, a, b, s = ctx.saved_tensors
+            batch, _, heads, head_size = r.shape
+            chunk_len = _chunk_len()
+            micro_checkpoints = (chunk_len + 15) // 16
+            anchors = torch.empty(
+                batch,
+                heads,
+                micro_checkpoints,
+                head_size,
+                head_size,
+                dtype=torch.float32,
+                device=r.device,
+            )
+            sa_work = torch.empty(
+                batch,
+                heads,
+                chunk_len,
+                head_size,
+                dtype=torch.float32,
+                device=r.device,
+            )
+            dr, dw, dk, dv, da, db = [
+                torch.empty_like(x) for x in [r, w, k, v, a, b]
+            ]
+            torch.ops.rwkv7_clampw.backward_replay(
+                r,
+                w,
+                k,
+                v,
+                a,
+                b,
+                dy.contiguous(),
+                s,
+                anchors,
+                sa_work,
+                dr,
+                dw,
+                dk,
+                dv,
+                da,
+                db,
+            )
+            return dr, dw, dk, dv, da, db
         r, w, k, v, a, b, s, sa = ctx.saved_tensors
         dr, dw, dk, dv, da, db = [torch.empty_like(x) for x in [r, w, k, v, a, b]]
-        torch.ops.rwkv7_clampw.backward(r, w, k, v, a, b, dy.contiguous(), s, sa, dr, dw, dk, dv, da, db)
+        op = (
+            torch.ops.rwkv7_clampw.backward_high
+            if _CLAMPW_VARIANT == "high"
+            else torch.ops.rwkv7_clampw.backward
+        )
+        op(r, w, k, v, a, b, dy.contiguous(), s, sa, dr, dw, dk, dv, da, db)
         return dr, dw, dk, dv, da, db
 
 
 def clampw(r, w, k, v, a, b, head_size: int = 64):
     batch, timesteps, channels = r.shape
     tensors = [i.contiguous().view(batch, timesteps, channels // head_size, head_size) for i in [r, w, k, v, a, b]]
+    if not torch.is_grad_enabled():
+        y = torch.empty_like(tensors[3])
+        op = (
+            torch.ops.rwkv7_clampw.forward_nograd_high
+            if _CLAMPW_VARIANT == "high"
+            else torch.ops.rwkv7_clampw.forward_nograd
+        )
+        op(*tensors, y)
+        return y.view(batch, timesteps, channels)
     return RWKV7ClampW.apply(*tensors).view(batch, timesteps, channels)
 
 

@@ -12,10 +12,27 @@ class RTM1Config:
     head_size: int = 64
     attention_rope_fraction: float = 0.0
     attention_output_gate: bool = True
+    # RTM-1.1 attention replacement.  The default keeps RTM-1 checkpoints
+    # and configs on the original causal-attention path.
+    attention_impl: str = "causal"
+    sl_frpa_num_route_heads: int = 1
+    sl_frpa_num_payload_heads: int = 1
+    sl_frpa_route_dim: int = 8
+    sl_frpa_payload_dim: int = 8
+    sl_frpa_shared_dim: int = 208
+    sl_frpa_payload_bases_per_query: int = 1
+    sl_frpa_latent_norm: bool = True
+    sl_frpa_shared_active_init: bool = True
+    sl_frpa_calibrate_route_scale: bool = True
+    sl_frpa_position_encoding: str = "none"
+    sl_frpa_rope_dim: int = 0
+    sl_frpa_num_rope_heads: int = 1
     base_ffn: int = 768
     ctx_len: int = 512
     backend: str = "cuda"
     cuda_chunk_len: int = 16
+    cuda_clampw_variant: str = "baseline"
+    cuda_clampw_replay_backward: bool = False
     lora_rank_style: str = "simplified"
     value_residual_mode: str = "native"
     loop_max: int = 8
@@ -89,6 +106,8 @@ class RTM1Config:
     muon_msign_method: str = "polar_express"
     muon_correction_power_steps: int = 2
     muon_use_compile: bool = False
+    muon_kernel_backend: str = "torch"
+    muon_matmul_precision: str = "highest"
     muon_radius_scale: float = 2.0
     muon_module_lrs: dict[str, float] | None = None
     cold_muon_lr: float = 5e-4

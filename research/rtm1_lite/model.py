@@ -6,6 +6,7 @@ from dataclasses import dataclass
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+from frpa import SLFRPA, SLFRPAConfig
 
 from research.rwkv7_reference.rwkv7_core import RMSNorm, RWKV7Block, RWKV7Config
 
@@ -84,6 +85,12 @@ class CausalAttentionLayer(nn.Module):
             raise ValueError("attention rope fraction must produce a valid even rotary dimension")
         self.gate = nn.Linear(dim, dim, bias=False) if output_gate else None
 
+    def init_step_state(self, batch_size: int, device: torch.device, dtype: torch.dtype):
+        return {
+            "k": torch.empty(batch_size, self.heads, 0, self.head_dim, device=device, dtype=dtype),
+            "v": torch.empty(batch_size, self.heads, 0, self.head_dim, device=device, dtype=dtype),
+        }
+
     def _apply_rope(self, x: torch.Tensor, offset: int = 0) -> torch.Tensor:
         if self.rope_dim == 0:
             return x
@@ -130,6 +137,66 @@ class CausalAttentionLayer(nn.Module):
         return x + self.ffn_out(hidden), {"k": keys, "v": values}
 
 
+class SLFRPAAttentionLayer(nn.Module):
+    """RTM-1.1 attention block using the packaged SL-FRPA implementation.
+
+    SL-FRPA owns Q/K/V factorization and the output projection.  RTM keeps
+    the surrounding attention residual, optional output gate, and FFN
+    semantics unchanged.
+    """
+
+    def __init__(self, config: RTM1Config) -> None:
+        super().__init__()
+        self.norm_attn = RMSNorm(config.n_embd)
+        self.attention = SLFRPA(
+            SLFRPAConfig(
+                d_model=config.n_embd,
+                num_heads=config.n_embd // config.head_size,
+                num_route_heads=config.sl_frpa_num_route_heads,
+                num_payload_heads=config.sl_frpa_num_payload_heads,
+                route_dim=config.sl_frpa_route_dim,
+                payload_dim=config.sl_frpa_payload_dim,
+                shared_dim=config.sl_frpa_shared_dim,
+                payload_bases_per_query=config.sl_frpa_payload_bases_per_query,
+                position_encoding=config.sl_frpa_position_encoding,
+                rope_dim=config.sl_frpa_rope_dim,
+                num_rope_heads=config.sl_frpa_num_rope_heads,
+                max_seq_len=config.ctx_len,
+                latent_norm=config.sl_frpa_latent_norm,
+                shared_active_init=config.sl_frpa_shared_active_init,
+                calibrate_route_scale=config.sl_frpa_calibrate_route_scale,
+            )
+        )
+        self.output_gate = config.attention_output_gate
+        self.gate = nn.Linear(config.n_embd, config.n_embd, bias=False) if self.output_gate else None
+        self.norm_ffn = RMSNorm(config.n_embd)
+        self.ffn_in = nn.Linear(config.n_embd, config.base_ffn, bias=False)
+        self.ffn_out = nn.Linear(config.base_ffn, config.n_embd, bias=False)
+
+    def _finish(self, x: torch.Tensor, y: torch.Tensor) -> torch.Tensor:
+        if self.gate is not None:
+            y = y * torch.sigmoid(self.gate(self.norm_attn(x)))
+        x = x + y
+        hidden = F.silu(self.ffn_in(self.norm_ffn(x)))
+        return x + self.ffn_out(hidden)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        y = self.attention(self.norm_attn(x))
+        return self._finish(x, y)
+
+    def init_step_state(self, batch_size: int, device: torch.device, dtype: torch.dtype):
+        return self.attention.allocate_cache(
+            batch_size,
+            max_seq_len=self.attention.config.max_seq_len,
+            dtype=dtype,
+            device=device,
+        )
+
+    def forward_step(self, x: torch.Tensor, cache):
+        y, cache = self.attention.decode(self.norm_attn(x), cache)
+        return self._finish(x, y), cache
+
+
 class RWKVStack(nn.Module):
     def __init__(
         self,
@@ -150,6 +217,8 @@ class RWKVStack(nn.Module):
             lora_rank_style=config.lora_rank_style,
             backend=config.backend,
             cuda_chunk_len=config.cuda_chunk_len,
+            cuda_clampw_variant=config.cuda_clampw_variant,
+            cuda_clampw_replay_backward=config.cuda_clampw_replay_backward,
             norm_type="rmsnorm",
             value_residual_mode=config.value_residual_mode,
         )
@@ -330,19 +399,45 @@ class ParcaeLoop(nn.Module):
         decay: torch.Tensor,
         injected: torch.Tensor,
         active: torch.Tensor,
-        v_first: torch.Tensor,
-    ) -> tuple[torch.Tensor, torch.Tensor]:
+        v_first: torch.Tensor | list[torch.Tensor],
+    ) -> tuple[torch.Tensor, torch.Tensor | list[torch.Tensor]]:
         """Run one recurrence only for active batch rows."""
         if bool(active.all()):
             return self._step_prepared(state, decay, injected, v_first)
         indices = active.nonzero(as_tuple=False).flatten().to(device=state.device)
-        next_active, _ = self._step_prepared(
+        next_active, next_v_first = self._step_prepared(
             state.index_select(0, indices),
             decay,
             injected.index_select(0, indices),
-            v_first.index_select(0, indices),
+            self._index_rows(v_first, indices),
         )
-        return state.index_copy(0, indices, next_active), v_first
+        if isinstance(v_first, torch.Tensor):
+            # Native value residuals are established by the first global
+            # layer and remain shared across Parcae iterations.
+            return state.index_copy(0, indices, next_active), v_first
+        merged_v_first = [
+            previous.index_copy(0, indices, updated)
+            for previous, updated in zip(v_first, next_v_first, strict=True)
+        ]
+        return state.index_copy(0, indices, next_active), merged_v_first
+
+    @staticmethod
+    def _index_rows(
+        value: torch.Tensor | list[torch.Tensor],
+        indices: torch.Tensor,
+    ) -> torch.Tensor | list[torch.Tensor]:
+        if isinstance(value, torch.Tensor):
+            return value.index_select(0, indices)
+        return [item.index_select(0, indices) for item in value]
+
+    @staticmethod
+    def _restore_rows(
+        value: torch.Tensor | list[torch.Tensor],
+        inverse_order: torch.Tensor,
+    ) -> torch.Tensor | list[torch.Tensor]:
+        if isinstance(value, torch.Tensor):
+            return value.index_select(0, inverse_order)
+        return [item.index_select(0, inverse_order) for item in value]
 
     def forward(
         self,
@@ -367,6 +462,19 @@ class ParcaeLoop(nn.Module):
 
         no_grad_steps = steps.no_grad_steps.detach().cpu()
         with_grad_steps = steps.with_grad_steps.detach().cpu()
+        total_steps = no_grad_steps + with_grad_steps
+        # sample_loop_plan defines with_grad_steps=min(total_steps, depth),
+        # so descending total depth makes both phase masks contiguous prefixes.
+        sort_order = torch.argsort(total_steps, descending=True, stable=True)
+        inverse_order = torch.empty_like(sort_order)
+        inverse_order.scatter_(0, sort_order, torch.arange(sort_order.numel()))
+        if sort_order.numel() > 1:
+            sort_device = sort_order.to(device=injection.device)
+            state = state.index_select(0, sort_device)
+            injected = injected.index_select(0, sort_device)
+            v_first = self._index_rows(v_first, sort_device)
+            no_grad_steps = no_grad_steps.index_select(0, sort_order)
+            with_grad_steps = with_grad_steps.index_select(0, sort_order)
         self.last_active_sequence_steps = int((no_grad_steps + with_grad_steps).sum())
         self.last_full_batch_equivalent_steps = (
             self.last_active_sequence_steps / max(1, x.shape[0])
@@ -398,7 +506,11 @@ class ParcaeLoop(nn.Module):
                     )
                     mask = active.to(device=x.device).view(-1, 1, 1)
                     state = torch.where(mask, next_state, state)
-        return self.output_projection(state), v_first
+        inverse_device = inverse_order.to(device=state.device)
+        return (
+            self.output_projection(state).index_select(0, inverse_device),
+            self._restore_rows(v_first, inverse_device),
+        )
 
 
 class RTM1Lite(nn.Module):
@@ -419,13 +531,18 @@ class RTM1Lite(nn.Module):
             3,
             layer_offset=2,
         )
-        attention = CausalAttentionLayer(
-            config.n_embd,
-            config.n_embd // config.head_size,
-            config.base_ffn,
-            rope_fraction=config.attention_rope_fraction,
-            output_gate=config.attention_output_gate,
-        )
+        if config.attention_impl == "causal":
+            attention = CausalAttentionLayer(
+                config.n_embd,
+                config.n_embd // config.head_size,
+                config.base_ffn,
+                rope_fraction=config.attention_rope_fraction,
+                output_gate=config.attention_output_gate,
+            )
+        elif config.attention_impl == "sl_frpa":
+            attention = SLFRPAAttentionLayer(config)
+        else:
+            raise ValueError(f"unknown attention_impl: {config.attention_impl!r}")
         self.loop_body = ParcaeLoop(
             RWKVAttentionBody(body_rwkv, attention),
             config.n_embd,
@@ -665,10 +782,7 @@ class RTM1Lite(nn.Module):
         for _ in range(self.config.loop_max):
             loop_states.append({
                 "rwkv": self.loop_body.body[0].init_step_state(batch_size, device, dtype),
-                "attention": {
-                    "k": torch.empty(batch_size, self.config.n_embd // self.config.head_size, 0, self.config.head_size, device=device, dtype=dtype),
-                    "v": torch.empty(batch_size, self.config.n_embd // self.config.head_size, 0, self.config.head_size, device=device, dtype=dtype),
-                },
+                "attention": self.loop_body.body[1].init_step_state(batch_size, device, dtype),
             })
         return {
             "prelude": self.prelude.init_step_state(batch_size, device, dtype),

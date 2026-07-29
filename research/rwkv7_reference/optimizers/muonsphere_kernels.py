@@ -73,7 +73,23 @@ def matrix_sign(
 
     for a, b, c in coeffs:
         yy_t = y @ y.transpose(-2, -1)
-        y = a * y + (b * yy_t + c * (yy_t @ yy_t)) @ y
+        # baddbmm maps both polynomial stages to cuBLAS GEMM epilogues.  This
+        # preserves the same Newton-Schulz polynomial while avoiding four
+        # standalone pointwise CUDA launches per iteration.
+        polynomial = torch.baddbmm(
+            yy_t,
+            yy_t,
+            yy_t,
+            beta=b,
+            alpha=c,
+        )
+        y = torch.baddbmm(
+            y,
+            polynomial,
+            y,
+            beta=a,
+            alpha=1.0,
+        )
 
     if transposed:
         y = y.transpose(-2, -1)

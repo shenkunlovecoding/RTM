@@ -21,6 +21,11 @@ from .muonsphere_kernels import (
     muonsphere_group_step_with_sigma,
     ordinary_muon_group_step,
 )
+from .muonsphere_triton import (
+    is_triton_available,
+    triton_muonsphere_group_step_with_sigma,
+    triton_ordinary_muon_group_step,
+)
 from .matrix_groups import AtomicMatrixSpec, iter_atomic_matrix_specs, view_atomic_matrix
 
 ROOT_SOLVER_CONTINUOUS_FEATURES = [
@@ -86,10 +91,20 @@ class SpectralOptimizerBase(Optimizer):
         include_names: tuple[str, ...] = (),
         exclude_names: tuple[str, ...] = ("embed", "emb", "lm_head", "norm", "bias"),
         use_fp32_master: bool = True,
+        kernel_backend: str = "torch",
+        matmul_precision: str = "highest",
         eps: float = 1e-7,
     ) -> None:
         if spectral_update_interval < 1:
             raise ValueError("spectral_update_interval must be >= 1")
+        if kernel_backend not in {"torch", "triton"}:
+            raise ValueError("kernel_backend must be 'torch' or 'triton'")
+        if kernel_backend == "triton" and not is_triton_available():
+            raise RuntimeError("kernel_backend='triton' requires the triton package")
+        if matmul_precision not in {"highest", "high", "medium"}:
+            raise ValueError(
+                "matmul_precision must be 'highest', 'high', or 'medium'"
+            )
         named_params = self._coerce_named_parameters(params)
         defaults = {
             "lr": lr,
@@ -109,6 +124,8 @@ class SpectralOptimizerBase(Optimizer):
             "fallback_eps": fallback_eps,
             "fallback_weight_decay": fallback_weight_decay,
             "use_fp32_master": use_fp32_master,
+            "kernel_backend": kernel_backend,
+            "matmul_precision": matmul_precision,
             "eps": eps,
         }
         super().__init__([p for _, p in named_params], defaults)
@@ -244,10 +261,33 @@ class SpectralOptimizerBase(Optimizer):
         master_view.copy_(value.to(dtype=master_view.dtype))
         view_atomic_matrix(spec).copy_(master_view.to(dtype=spec.param.dtype))
 
+    @torch.no_grad()
+    def _store_spectral_state(
+        self,
+        spec: AtomicMatrixSpec,
+        momentum: torch.Tensor,
+        u: torch.Tensor,
+        v: torch.Tensor,
+        sigma: torch.Tensor,
+    ) -> None:
+        """Update persistent spectral state without allocating clones each step."""
+        state = self.state[spec.param]
+        state[f"{spec.name}:momentum"].copy_(momentum)
+        state[f"{spec.name}:u"].copy_(u)
+        state[f"{spec.name}:v"].copy_(v)
+        state[f"{spec.name}:sigma"].copy_(sigma)
+
     def load_state_dict(self, state_dict: dict) -> None:
         # torch.optim.Optimizer normally casts floating state tensors to the
-        # model-parameter dtype. Preserve the FP32 master and momentum tensors
-        # explicitly when the forward weights are BF16.
+        # model-parameter dtype. Preserve optimizer-math tensors explicitly
+        # when the forward weights are BF16.
+        runtime_options = [
+            {
+                "kernel_backend": group["kernel_backend"],
+                "matmul_precision": group["matmul_precision"],
+            }
+            for group in self.param_groups
+        ]
         retained_state: list[tuple[torch.nn.Parameter, dict[str, torch.Tensor]]] = []
         for saved_group, current_group in zip(
             state_dict["param_groups"],
@@ -264,18 +304,38 @@ class SpectralOptimizerBase(Optimizer):
                     key: value.detach().clone()
                     for key, value in saved.items()
                     if isinstance(value, torch.Tensor)
-                    and (key == "fp32_master_weight" or key.endswith(":momentum"))
+                    and (
+                        key == "fp32_master_weight"
+                        or key.endswith(
+                            (
+                                ":momentum",
+                                ":u",
+                                ":v",
+                                ":sigma",
+                                ":transition_radius",
+                            )
+                        )
+                    )
                 }
                 retained_state.append((parameter, retained))
         super().load_state_dict(state_dict)
+        for group, options in zip(
+            self.param_groups,
+            runtime_options,
+            strict=True,
+        ):
+            # Kernel selection is a property of the current runtime, not of
+            # the mathematical checkpoint.  This also keeps old checkpoints
+            # that predate these fields loadable.
+            group.update(options)
         for parameter, retained in retained_state:
             current = self.state[parameter]
             for key, value in retained.items():
-                target_dtype = (
-                    torch.float32
-                    if self.defaults["use_fp32_master"]
-                    else parameter.dtype
-                )
+                target_dtype = torch.float32
+                if key.endswith(":momentum") and not self.defaults[
+                    "use_fp32_master"
+                ]:
+                    target_dtype = parameter.dtype
                 current[key] = value.to(device=parameter.device, dtype=target_dtype)
 
     @staticmethod
@@ -348,6 +408,19 @@ class SpectralOptimizerBase(Optimizer):
 
     @torch.no_grad()
     def step(self, closure=None):
+        """Run one optimizer step under an optimizer-local GEMM precision mode."""
+        target_precision = self.param_groups[0]["matmul_precision"]
+        previous_precision = torch.get_float32_matmul_precision()
+        if target_precision != previous_precision:
+            torch.set_float32_matmul_precision(target_precision)
+        try:
+            return self._step_impl(closure)
+        finally:
+            if target_precision != previous_precision:
+                torch.set_float32_matmul_precision(previous_precision)
+
+    @torch.no_grad()
+    def _step_impl(self, closure=None):
         loss = None
         if closure is not None:
             with torch.enable_grad():
@@ -386,7 +459,11 @@ class SpectralOptimizerBase(Optimizer):
                 self._stats_counts["num_retractions"] += active_count
                 self._stats_counts["num_power_iters"] += active_count * group["correction_power_steps"]
                 self._stats_counts["num_msign_calls"] += active_count
-                step_fn = muonsphere_group_step_with_sigma
+                step_fn = (
+                    triton_muonsphere_group_step_with_sigma
+                    if group["kernel_backend"] == "triton"
+                    else muonsphere_group_step_with_sigma
+                )
                 kwargs = {
                     "power_steps": group["correction_power_steps"],
                     "msign_method": group["msign_method"],
@@ -394,7 +471,7 @@ class SpectralOptimizerBase(Optimizer):
                     "eps": group["eps"],
                     "nesterov": group["nesterov"],
                 }
-                if group["use_compile"]:
+                if group["use_compile"] and group["kernel_backend"] == "torch":
                     step_fn = compiled_muonsphere_group_step_with_sigma(**kwargs)
                     kwargs = {}
                 next_weights, next_momenta, next_u, next_v, next_sigma = step_fn(
@@ -697,7 +774,7 @@ class StagedMuonSphere(MuonSphere):
         return result
 
     @torch.no_grad()
-    def step(self, closure=None):
+    def _step_impl(self, closure=None):
         loss = None
         if closure is not None:
             with torch.enable_grad():
@@ -706,6 +783,8 @@ class StagedMuonSphere(MuonSphere):
         group = self.param_groups[0]
         group["spectral_step"] += 1
         beta = torch.tensor(group["momentum"], dtype=torch.float32)
+        pending_cold_specs: list[AtomicMatrixSpec] = []
+        pending_cold_sigmas: list[torch.Tensor] = []
         for key, specs in self._specs_by_shape.items():
             active = [spec for spec in specs if spec.param.grad is not None]
             if not active:
@@ -725,7 +804,12 @@ class StagedMuonSphere(MuonSphere):
                     device=weights.device,
                     dtype=torch.float32,
                 )
-                next_w, next_m, next_u, next_v, next_sigma = ordinary_muon_group_step(
+                ordinary_step_fn = (
+                    triton_ordinary_muon_group_step
+                    if group["kernel_backend"] == "triton"
+                    else ordinary_muon_group_step
+                )
+                next_w, next_m, next_u, next_v, next_sigma = ordinary_step_fn(
                     weights,
                     buffers["grads"][:count],
                     buffers["momenta"][:count],
@@ -745,28 +829,17 @@ class StagedMuonSphere(MuonSphere):
                 self._stats_counts["num_cold_muon_updates"] += count
                 self._stats_counts["num_msign_calls"] += count
                 self._stats_counts["num_power_iters"] += count * group["correction_power_steps"]
-                thresholds = torch.tensor(
-                    [self._sphere_threshold * spec.radius for spec in cold_specs],
-                    device=next_sigma.device,
-                    dtype=torch.float32,
-                )
-                crossed_threshold = (next_sigma >= thresholds).detach().cpu().tolist()
                 for index, spec in enumerate(cold_specs):
                     self._store_weight(spec, next_w[index])
-                    state = self.state[spec.param]
-                    state[f"{spec.name}:momentum"].copy_(next_m[index])
-                    state[f"{spec.name}:u"] = next_u[index].detach().clone()
-                    state[f"{spec.name}:v"] = next_v[index].detach().clone()
-                    state[f"{spec.name}:sigma"] = next_sigma[index].detach().clone()
-                    if crossed_threshold[index]:
-                        self._set_phase(spec, 1)
-                        self._transition_radius_cache[spec.name] = float(next_sigma[index])
-                        self._transition_step_cache[spec.name] = 0
-                        state[f"{spec.name}:transition_radius"] = next_sigma[index].detach().clone()
-                        state[f"{spec.name}:transition_step"] = torch.zeros(
-                            (), device=spec.param.device, dtype=torch.int64
-                        )
-                        self._stats_counts["num_sphere_transitions"] += 1
+                    self._store_spectral_state(
+                        spec,
+                        next_m[index],
+                        next_u[index],
+                        next_v[index],
+                        next_sigma[index],
+                    )
+                pending_cold_specs.extend(cold_specs)
+                pending_cold_sigmas.append(next_sigma.detach())
 
             if sphere_specs:
                 buffers, count = self._fill_common_batch(key, sphere_specs, include_tangent_error=False)
@@ -784,7 +857,12 @@ class StagedMuonSphere(MuonSphere):
                     device=weights.device,
                     dtype=torch.float32,
                 )
-                next_w, next_m, next_u, next_v, next_sigma = muonsphere_group_step_with_sigma(
+                sphere_step_fn = (
+                    triton_muonsphere_group_step_with_sigma
+                    if group["kernel_backend"] == "triton"
+                    else muonsphere_group_step_with_sigma
+                )
+                next_w, next_m, next_u, next_v, next_sigma = sphere_step_fn(
                     weights,
                     buffers["grads"][:count],
                     buffers["momenta"][:count],
@@ -805,10 +883,35 @@ class StagedMuonSphere(MuonSphere):
                 self._record_sigma_stats(next_sigma, radii)
                 for index, spec in enumerate(sphere_specs):
                     self._store_weight(spec, next_w[index])
-                    state = self.state[spec.param]
-                    state[f"{spec.name}:momentum"].copy_(next_m[index])
-                    state[f"{spec.name}:u"] = next_u[index].detach().clone()
-                    state[f"{spec.name}:v"] = next_v[index].detach().clone()
-                    state[f"{spec.name}:sigma"] = next_sigma[index].detach().clone()
+                    self._store_spectral_state(
+                        spec,
+                        next_m[index],
+                        next_u[index],
+                        next_v[index],
+                        next_sigma[index],
+                    )
                     self._advance_transition(spec)
+        if pending_cold_specs:
+            # Cold matrices belong to disjoint shape groups, so their phase
+            # decisions have no same-step dependencies.  Transfer all sigma
+            # scalars together to avoid one host synchronization per shape.
+            sigma_values = torch.cat(pending_cold_sigmas).cpu().tolist()
+            for spec, sigma_value in zip(
+                pending_cold_specs,
+                sigma_values,
+                strict=True,
+            ):
+                if sigma_value < self._sphere_threshold * spec.radius:
+                    continue
+                self._set_phase(spec, 1)
+                self._transition_radius_cache[spec.name] = sigma_value
+                self._transition_step_cache[spec.name] = 0
+                state = self.state[spec.param]
+                state[f"{spec.name}:transition_radius"] = state[
+                    f"{spec.name}:sigma"
+                ].detach().clone()
+                state[f"{spec.name}:transition_step"] = torch.zeros(
+                    (), device=spec.param.device, dtype=torch.int64
+                )
+                self._stats_counts["num_sphere_transitions"] += 1
         return loss

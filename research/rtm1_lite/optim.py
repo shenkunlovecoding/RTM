@@ -342,6 +342,8 @@ def build_optimizer(model: torch.nn.Module, config) -> DualOptimizer:
         correction_power_steps=getattr(config, "muon_correction_power_steps", 2),
         msign_method=getattr(config, "muon_msign_method", "polar_express"),
         use_compile=config.muon_use_compile,
+        kernel_backend=getattr(config, "muon_kernel_backend", "torch"),
+        matmul_precision=getattr(config, "muon_matmul_precision", "highest"),
         adamw_fallback=False,
         split_qkv=True,
         qkv_num_heads=qkv_num_heads,

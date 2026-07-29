@@ -1,8 +1,15 @@
 from __future__ import annotations
 
+import pytest
 import torch
 
 from research.rwkv7_reference.optimizers import MuonSphere, SSO, StagedMuonSphere
+from research.rwkv7_reference.optimizers.muonsphere_kernels import (
+    muonsphere_group_step_with_sigma,
+)
+from research.rwkv7_reference.optimizers.muonsphere_triton import (
+    triton_muonsphere_group_step_with_sigma,
+)
 from research.rwkv7_reference.rwkv7_core import RWKV7, RWKV7Config, make_sso_optimizer
 
 
@@ -178,3 +185,121 @@ def test_bf16_muonsphere_keeps_fp32_master_and_momentum() -> None:
         value for key, value in restored_state.items() if key.endswith(":momentum")
     )
     assert restored_momentum.dtype == torch.float32
+    for suffix in (":u", ":v", ":sigma"):
+        spectral_value = next(
+            value for key, value in restored_state.items() if key.endswith(suffix)
+        )
+        assert spectral_value.dtype == torch.float32
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA is required")
+@pytest.mark.parametrize(("dout", "din"), [(32, 48), (48, 32)])
+def test_triton_muonsphere_group_matches_torch(dout: int, din: int) -> None:
+    torch.manual_seed(7)
+    shape = (3, dout, din)
+    weight = torch.randn(shape, device="cuda", dtype=torch.float32)
+    grad = torch.randn_like(weight)
+    momentum = torch.randn_like(weight)
+    u = torch.nn.functional.normalize(
+        torch.randn(3, dout, device="cuda"),
+        dim=-1,
+    )
+    v = torch.nn.functional.normalize(
+        torch.randn(3, din, device="cuda"),
+        dim=-1,
+    )
+    radii = torch.rand(3, device="cuda") + 0.5
+    learning_rate = torch.tensor([5e-4, 4e-4, 3e-4], device="cuda")
+    beta = torch.tensor(0.95, device="cuda")
+    kwargs = {
+        "power_steps": 2,
+        "msign_method": "simple",
+        "msign_steps": 1,
+        "eps": 1e-7,
+        "nesterov": True,
+    }
+
+    expected = muonsphere_group_step_with_sigma(
+        weight,
+        grad,
+        momentum,
+        u,
+        v,
+        radii,
+        learning_rate,
+        beta,
+        **kwargs,
+    )
+    actual = triton_muonsphere_group_step_with_sigma(
+        weight,
+        grad,
+        momentum,
+        u,
+        v,
+        radii,
+        learning_rate,
+        beta,
+        **kwargs,
+    )
+
+    for actual_tensor, expected_tensor in zip(actual, expected, strict=True):
+        torch.testing.assert_close(
+            actual_tensor,
+            expected_tensor,
+            rtol=1e-6,
+            atol=3e-7,
+        )
+
+
+def test_muonsphere_restores_global_matmul_precision() -> None:
+    previous = torch.get_float32_matmul_precision()
+    layer = torch.nn.Linear(8, 8, bias=False)
+    optimizer = MuonSphere(
+        layer.named_parameters(),
+        use_compile=False,
+        split_qkv=False,
+        split_gate_up=False,
+        power_steps=1,
+        msign_method="simple",
+        exclude_names=(),
+        adamw_fallback=False,
+        matmul_precision="high",
+    )
+    layer(torch.randn(2, 8)).square().mean().backward()
+    optimizer.step()
+    assert torch.get_float32_matmul_precision() == previous
+
+
+def test_runtime_kernel_options_survive_old_checkpoint_load() -> None:
+    source_layer = torch.nn.Linear(8, 8, bias=False)
+    source = MuonSphere(
+        source_layer.named_parameters(),
+        use_compile=False,
+        split_qkv=False,
+        split_gate_up=False,
+        power_steps=1,
+        msign_method="simple",
+        exclude_names=(),
+        adamw_fallback=False,
+    )
+    state = source.state_dict()
+    for group in state["param_groups"]:
+        group.pop("kernel_backend")
+        group.pop("matmul_precision")
+
+    restored_layer = torch.nn.Linear(8, 8, bias=False)
+    restored = MuonSphere(
+        restored_layer.named_parameters(),
+        use_compile=False,
+        split_qkv=False,
+        split_gate_up=False,
+        power_steps=1,
+        msign_method="simple",
+        exclude_names=(),
+        adamw_fallback=False,
+        kernel_backend="torch",
+        matmul_precision="high",
+    )
+    restored.load_state_dict(state)
+    assert restored.param_groups[0]["kernel_backend"] == "torch"
+    assert restored.param_groups[0]["matmul_precision"] == "high"

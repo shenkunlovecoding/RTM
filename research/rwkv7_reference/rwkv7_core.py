@@ -33,6 +33,8 @@ class RWKV7Config:
     lora_rank_style: str = "official"
     backend: str = "torch"
     cuda_chunk_len: int = 16
+    cuda_clampw_variant: str = "baseline"
+    cuda_clampw_replay_backward: bool = False
     norm_type: str = "layernorm"
     value_residual_mode: str = "native"
     engram: EngramConfig | None = None
@@ -46,6 +48,12 @@ class RWKV7Config:
         assert self.dim_ffn is not None
         if self.backend not in {"torch", "cuda"}:
             raise ValueError(f"unknown backend: {self.backend}")
+        if self.cuda_clampw_variant not in {"baseline", "high"}:
+            raise ValueError("cuda_clampw_variant must be 'baseline' or 'high'")
+        if self.cuda_clampw_replay_backward and self.cuda_chunk_len != 64:
+            raise ValueError("cuda_clampw_replay_backward currently requires cuda_chunk_len=64")
+        if self.cuda_clampw_replay_backward and self.cuda_clampw_variant != "baseline":
+            raise ValueError("cuda_clampw_replay_backward currently requires cuda_clampw_variant='baseline'")
         if self.norm_type not in {"layernorm", "rmsnorm"}:
             raise ValueError(f"unknown norm_type: {self.norm_type}")
         if self.value_residual_mode not in {"native", "attnres"}:
@@ -230,7 +238,12 @@ class RWKV7TimeMix(nn.Module):
         if use_cuda:
             _check_cuda_inputs(x, self.config)
             cuda = _cuda_backend()
-            cuda.load_rwkv7_cuda(head_size=self.head_size, chunk_len=self.config.cuda_chunk_len)
+            cuda.load_rwkv7_cuda(
+                head_size=self.head_size,
+                chunk_len=self.config.cuda_chunk_len,
+                clampw_variant=self.config.cuda_clampw_variant,
+                clampw_replay_backward=self.config.cuda_clampw_replay_backward,
+            )
             xr, xw, xk, xv, xa, xg = cuda.mix6(
                 x,
                 self.x_r.view(-1),
@@ -428,7 +441,12 @@ class RWKV7ChannelMix(nn.Module):
         if self.config.backend == "cuda":
             _check_cuda_inputs(x, self.config)
             cuda = _cuda_backend()
-            cuda.load_rwkv7_cuda(head_size=self.config.head_size, chunk_len=self.config.cuda_chunk_len)
+            cuda.load_rwkv7_cuda(
+                head_size=self.config.head_size,
+                chunk_len=self.config.cuda_chunk_len,
+                clampw_variant=self.config.cuda_clampw_variant,
+                clampw_replay_backward=self.config.cuda_clampw_replay_backward,
+            )
             return cuda.cmix(x, self.x_k.view(-1), self.key.weight, self.value.weight)
         xx = self.time_shift(x) - x
         k = x + xx * self.x_k
@@ -898,5 +916,3 @@ def _check_cuda_inputs(x: torch.Tensor, config: RWKV7Config) -> None:
         raise RuntimeError("official train_temp fused CUDA kernels require bfloat16 tensors")
     if config.head_size != 64:
         raise RuntimeError("official train_temp fused CUDA kernels require head_size=64 in this minimal backend")
-    if x.shape[1] % config.cuda_chunk_len != 0:
-        raise RuntimeError(f"sequence length must be divisible by cuda_chunk_len={config.cuda_chunk_len}")

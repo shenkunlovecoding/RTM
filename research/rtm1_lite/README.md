@@ -84,9 +84,34 @@ cd /home/shenziqian666/RTM
 
 配置中的 `data_path` 指向 UTF-8 文本文件；仓库附有仅用于 smoke 的
 `data/tiny.txt`。tokenizer 使用 `pyrwkv_tokenizer.RWKVTokenizer`。
-CUDA kernel 要求 CUDA、bf16、`head_size=64`，并要求序列长度能被 `cuda_chunk_len` 整除。
+CUDA kernel 要求 CUDA、bf16、`head_size=64`。ClampW checkpoint 使用
+`ceil(sequence_length / cuda_chunk_len)`，最后不足一个 chunk 的尾块会在序列末尾
+额外保存终态，不再要求序列长度整除 `cuda_chunk_len`。
+`cuda_clampw_variant=baseline` 使用已验证的 64-thread kernel；`high` 是 128-thread
+N=64 实验核，已完成数值对照但当前真实形状较慢，保留用于后续调优。
+`cuda_clampw_replay_backward=true` 当前仅支持 baseline + chunk64：训练 forward
+不保存完整 `sa`，backward 重放大 chunk 并每16步建立临时 FP32 anchor。关闭时
+完全保留原有 `s+sa` checkpoint 与逆递推路径。
 
 CPU 结构验证可以把配置中的 `backend` 改为 `torch`；这只是功能测试路径，不是目标训练路径。
+
+## RTM-1.1-XL：SL-FRPA 注意力
+
+RTM-1.1 保留 RTM-1 的默认 `attention_impl="causal"`，新增
+`attention_impl="sl_frpa"` 的独立配置路径。SL-FRPA 包负责注意力的
+route/payload latent 投影、因果前向和增量 decode；RTM 继续保留原有的注意力
+残差、可选 output gate 和 FFN。当前 XL smoke 配置为
+`configs/rtm1_xl_sl_frpa_smoke.json`，不会复用旧注意力 checkpoint。
+
+先在 RTM 环境安装本地包：
+
+```bash
+/home/shenziqian666/miniconda3/envs/RTM/bin/python -m pip install -e \
+  /home/shenziqian666/work/WildWest/FRPA
+```
+
+SL-FRPA 的 RTM-1.1 默认形状为 `R1×8 + P1×8 + S208`，关闭 RoPE、不分配
+RoPE cache；同时启用 active shared initialization 和 route-score calibration。
 
 安装精确 fused loss 可选依赖：
 

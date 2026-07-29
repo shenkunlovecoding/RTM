@@ -69,6 +69,14 @@ Parquet batch、初始谱尺度 MuonSphere、BF16 和 CCE compile 重新短测�
 11.1334；初始值接近 `ln(65536)=11.0904`，数值正常。CCE 路径保持精确
 full-softmax 目标。
 
+后续 ClampW 尾块和 checkpoint 间隔 matched 对照表明，在平均循环深度约 4.16
+的 100-step 真实训练中，普通 chunk 32 达到约 40,275 token/s、峰值分配约
+12,576 MiB；普通 chunk 48 后期梯度爆炸，chunk 64 出现 NaN。新增的
+chunk64 + replay16 路径达到约 39,186 token/s、11,715 MiB，loss 与 chunk32
+几乎逐点重合且梯度全程有限。正式配置采用 replay16，以约2.7%的吞吐代价换取
+约861 MiB 显存和更接近 chunk16 的梯度。完整数据见
+[`rtm1-lite-training-optimization.md`](rtm1-lite-training-optimization.md)。
+
 ## 3. 单轮预算与训练器行为
 
 每步处理 `7 × 2048 = 14,336` token。134,317 步处理
@@ -99,7 +107,7 @@ source /home/shenziqian666/miniconda3/etc/profile.d/conda.sh
 conda activate /home/shenziqian666/miniconda3/envs/RTM
 
 python -m research.rtm1_lite.train \
-  --config research/rtm1_lite/configs/rtm1_xl_corpus_1epoch_muonsphere_fp32_master.json
+  --config research/rtm1_lite/configs/rtm1_xl_corpus_1epoch_muonsphere.json
 ```
 
 进程中断后重新执行同一命令即可从 `latest.pt` 恢复。正式输出目录是

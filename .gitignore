@@ -6,7 +6,11 @@ __pycache__/
 *.log
 *.pt
 *.pth
-
+*.pdf
 data/
 out/
 tmp/
+papers/
+papers_md/
+autoresearch/
+*.Identifier

@@ -36,14 +36,10 @@ def _generate(model, tokenizer, prompt: str, *, device, loop_steps: int, max_new
     with torch.inference_mode():
         for _ in range(max_new_tokens):
             context = ids[:, -model.config.ctx_len :]
-            chunk_len = model.config.cuda_chunk_len
-            padding = (-context.size(1)) % chunk_len
-            if padding:
-                context = torch.nn.functional.pad(context, (0, padding))
             logits = model.forward_last_logits(
                 context,
                 loop_steps=loop_steps,
-                valid_position=context.size(1) - padding - 1,
+                valid_position=context.size(1) - 1,
             ).float()
             if temperature <= 0:
                 next_token = logits.argmax(dim=-1, keepdim=True)

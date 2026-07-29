@@ -4,7 +4,7 @@ import torch
 
 from research.rtm1_lite.config import RTM1Config
 from research.rtm1_lite.losses import CausalLMLoss
-from research.rtm1_lite.model import ParcaeDepthPlan, RTM1Lite
+from research.rtm1_lite.model import ParcaeDepthPlan, ParcaeLoop, RTM1Lite
 from research.rtm1_lite.optim import FP32MasterAdamW, build_optimizer
 from research.rwkv7_reference.rwkv7_core import RWKV7TimeMix
 
@@ -62,6 +62,72 @@ def test_rtm1_lite_forward_cpu() -> None:
     assert torch.isfinite(logits).all()
     assert model.lm_head.weight is not model.emb.weight
     assert model.lm_head.weight.data_ptr() != model.emb.weight.data_ptr()
+
+
+def test_rtm1_1_sl_frpa_forward_and_incremental_cpu() -> None:
+    config = RTM1Config(
+        vocab_size=97,
+        n_embd=64,
+        head_size=64,
+        base_ffn=128,
+        ctx_len=16,
+        backend="torch",
+        loop_max=1,
+        attention_impl="sl_frpa",
+        sl_frpa_num_route_heads=1,
+        sl_frpa_num_payload_heads=1,
+        sl_frpa_route_dim=16,
+        sl_frpa_payload_dim=16,
+    )
+    model = RTM1Lite(config).eval()
+    tokens = torch.randint(0, config.vocab_size, (1, 4))
+    logits = model(tokens, loop_steps=1)
+    state = model.init_incremental_state(1)
+    incremental, _ = model.forward_incremental(tokens[:, 0], state, loop_steps=1)
+    assert logits.shape == (1, 4, config.vocab_size)
+    assert incremental.shape == (1, config.vocab_size)
+    assert torch.isfinite(logits).all()
+    assert torch.isfinite(incremental).all()
+
+
+def test_rtm1_1_sl_frpa_kv_cache_grows_and_resets() -> None:
+    config = RTM1Config(
+        vocab_size=97,
+        n_embd=64,
+        head_size=64,
+        base_ffn=128,
+        ctx_len=8,
+        backend="torch",
+        loop_max=1,
+        attention_impl="sl_frpa",
+        sl_frpa_num_route_heads=1,
+        sl_frpa_num_payload_heads=1,
+        sl_frpa_route_dim=16,
+        sl_frpa_payload_dim=16,
+    )
+    model = RTM1Lite(config).eval()
+    state = model.init_incremental_state(1)
+    cache = state["loop"][0]["attention"]
+    assert cache.position == 0
+    assert cache.capacity == config.ctx_len
+    assert cache.route.shape[2] == config.ctx_len
+    original_cache = cache
+
+    for expected_position in (1, 2, 3):
+        _, state = model.forward_incremental(
+            torch.randint(0, config.vocab_size, (1,)),
+            state,
+            loop_steps=1,
+        )
+        cache = state["loop"][0]["attention"]
+        assert cache.position == expected_position
+        assert cache.capacity == config.ctx_len
+
+    reset_state = model.init_incremental_state(1)
+    reset_cache = reset_state["loop"][0]["attention"]
+    assert reset_cache.position == 0
+    assert reset_cache.capacity == config.ctx_len
+    assert original_cache.position == 3
 
 
 def test_v_first_is_shared_across_all_stacks_and_loop_iterations() -> None:
@@ -311,6 +377,88 @@ def test_active_subbatch_matches_full_batch_masking() -> None:
             atol=2e-5,
             msg=lambda message: f"{active_name}: {message}",
         )
+
+
+def test_parcae_sorts_depths_to_contiguous_active_prefix_and_restores_rows() -> None:
+    torch.manual_seed(123)
+    loop = ParcaeLoop(
+        torch.nn.Identity(),
+        dim=4,
+        decay_target=0.5,
+        state_init="zero",
+        state_init_std=None,
+        active_subbatch=True,
+    )
+    tokens = torch.arange(32, dtype=torch.float32).view(4, 2, 4)
+    v_first = torch.randn_like(tokens)
+    plan = ParcaeDepthPlan(
+        no_grad_steps=torch.tensor([0, 1, 3, 2]),
+        with_grad_steps=torch.tensor([1, 2, 2, 1]),
+    )
+    seen: list[tuple[int, torch.Tensor]] = []
+
+    def fake_step(
+        self: ParcaeLoop,
+        state: torch.Tensor,
+        decay: torch.Tensor,
+        injected: torch.Tensor,
+        current_v_first: torch.Tensor | list[torch.Tensor],
+    ) -> tuple[torch.Tensor, torch.Tensor | list[torch.Tensor]]:
+        seen.append((state.shape[0], injected[:, 0, 0].detach().clone()))
+        return self.injection.apply_prepared(state, decay, injected), current_v_first
+
+    loop._step_prepared = fake_step.__get__(loop, ParcaeLoop)
+    output, returned_v_first = loop(tokens, plan, v_first)
+
+    # total depths [1, 3, 5, 3] become original-row order [2, 1, 3, 0].
+    assert [batch for batch, _ in seen] == [3, 2, 1, 4, 2]
+    with torch.no_grad():
+        prepared = loop.injection.prepare(loop.pre_norm(tokens))[1]
+    torch.testing.assert_close(
+        seen[0][1], prepared.index_select(0, torch.tensor([2, 1, 3]))[:, 0, 0]
+    )
+
+    with torch.no_grad():
+        decay, prepared = loop.injection.prepare(loop.pre_norm(tokens))
+        expected = torch.zeros_like(tokens)
+        for row, steps in enumerate(plan.total_steps.tolist()):
+            for _ in range(steps):
+                expected[row] = expected[row] * decay.view(1, 1, -1) + prepared[row]
+    torch.testing.assert_close(output, expected, rtol=1e-5, atol=1e-6)
+    torch.testing.assert_close(returned_v_first, v_first)
+
+
+def test_parcae_sort_preserves_attention_residual_v_first_list() -> None:
+    common = dict(
+        vocab_size=64,
+        n_embd=64,
+        head_size=64,
+        base_ffn=128,
+        ctx_len=8,
+        backend="torch",
+        parcae_state_init="zero",
+        attention_output_gate=False,
+        value_residual_mode="attnres",
+    )
+    active = RTM1Lite(RTM1Config(**common, parcae_active_subbatch=True))
+    full = RTM1Lite(RTM1Config(**common, parcae_active_subbatch=False))
+    full.load_state_dict(active.state_dict())
+    tokens = torch.randint(0, 64, (4, 8))
+    plan = ParcaeDepthPlan(
+        no_grad_steps=torch.tensor([0, 1, 3, 2]),
+        with_grad_steps=torch.tensor([1, 2, 2, 1]),
+    )
+
+    active_out = active(tokens, loop_steps=plan)
+    full_out = full(tokens, loop_steps=plan)
+    torch.testing.assert_close(active_out, full_out, rtol=2e-5, atol=2e-5)
+    active_out.float().square().mean().backward()
+    full_out.float().square().mean().backward()
+    for active_param, full_param in zip(active.parameters(), full.parameters(), strict=True):
+        if active_param.grad is None or full_param.grad is None:
+            assert active_param.grad is None and full_param.grad is None
+            continue
+        torch.testing.assert_close(active_param.grad, full_param.grad, rtol=2e-4, atol=2e-5)
 
 
 def test_diagnostics_are_only_collected_on_request() -> None:
