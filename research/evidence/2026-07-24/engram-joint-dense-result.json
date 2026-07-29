@@ -1,0 +1,98 @@
+{
+  "args": {
+    "aux_readout_weight": 0.0,
+    "backbone_lr": 3e-05,
+    "backend": "cuda",
+    "batch_size": 4,
+    "ctx_len": 256,
+    "data_dir": "../out/wikitext_rwkv",
+    "engram_dim": 128,
+    "engram_hash_heads": 2,
+    "engram_layers": "2",
+    "engram_orders": "2,3",
+    "engram_table_size": 65521,
+    "engram_warmup_tokens": 0,
+    "eval_batch_size": 8,
+    "eval_sequences": 256,
+    "grad_accum": 1,
+    "grad_clip": 1.0,
+    "log_every": 600,
+    "max_tokens": 2416360,
+    "memory_lr": 0.0015,
+    "model_path": "../rwkv7-g1d-0.1b-20260129-ctx8192.pth",
+    "out": "../autoresearch/engram-joint-260724/round05-dense-full-epoch",
+    "path_lr": 0.0003,
+    "save_checkpoint": true,
+    "seed": 42,
+    "train_scope": "full",
+    "variant": "dense",
+    "weight_decay": 0.01
+  },
+  "available_train_sequences": 9438,
+  "baseline_val_nll": 3.455273263156414,
+  "data_manifest": {
+    "dataset": "Salesforce/wikitext",
+    "document_rule": "encode every non-empty parquet text row followed by one newline",
+    "format": "rwkv_wikitext_tokens_v1",
+    "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "splits": {
+      "test": {
+        "file": "test.bin",
+        "rows": 2891,
+        "sha256": "a3334a39eef629cca907704dc283d48728b01e9e16b4155a35f4cf2662270348",
+        "source_files": [
+          {
+            "path": "/home/shenziqian666/.cache/huggingface/hub/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-2-raw-v1/test-00000-of-00001.parquet",
+            "sha256": "5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91"
+          }
+        ],
+        "tokens": 286598
+      },
+      "train": {
+        "file": "train.bin",
+        "rows": 23767,
+        "sha256": "5b228c740f8c0b7fee6bffd1eb34024a6633c4ae65ef8ab20b21696dcd7d25c2",
+        "source_files": [
+          {
+            "path": "/home/shenziqian666/.cache/huggingface/hub/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-2-raw-v1/train-00000-of-00001.parquet",
+            "sha256": "e83889baabc497075506f91975be5fac0d45c5290b6b20582c8cd1e853d0c9f7"
+          }
+        ],
+        "tokens": 2416360
+      },
+      "validation": {
+        "file": "validation.bin",
+        "rows": 2461,
+        "sha256": "8759d11e893f0ccf420d7be49251f09114dc30da22a3a761075e7e9898902224",
+        "source_files": [
+          {
+            "path": "/home/shenziqian666/.cache/huggingface/hub/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-2-raw-v1/validation-00000-of-00001.parquet",
+            "sha256": "204929b7ff9d6184953f867dedb860e40aa69c078fc1e54b3baaa8fb28511c4c"
+          }
+        ],
+        "tokens": 250907
+      }
+    },
+    "subset": "wikitext-2-raw-v1",
+    "tokenizer": "pyrwkv_tokenizer.RWKVTokenizer",
+    "tokenizer_version": "0.9.1"
+  },
+  "elapsed_seconds": 109.20560669898987,
+  "engram_use_gap": 0.0,
+  "format": "rwkv7_engram_retrofit_result_v1",
+  "model_sha256": "e10d7b1930c2644c5c6b194444774d6d82ec8212a78763493149de09aac7d83f",
+  "peak_cuda_memory_bytes": 2872233472,
+  "seed": 42,
+  "step_zero_max_logit_delta": 0.0,
+  "tokens_seen": 2416128,
+  "total_parameters": 191084544,
+  "train_scope": "full",
+  "train_sequence_coverage": 1.0,
+  "train_sequences_seen": 9438,
+  "trainable_parameters": 191084544,
+  "updates": 2360,
+  "val_nll": 3.1980125233531,
+  "val_nll_engram_off": 3.1980125233531,
+  "val_ppl": 24.48382078669483,
+  "variant": "dense"
+}

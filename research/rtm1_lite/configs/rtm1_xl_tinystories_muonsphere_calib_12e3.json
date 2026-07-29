@@ -1,0 +1,7 @@
+{
+  "vocab_size": 65536, "n_embd": 768, "head_size": 64, "attention_rope_fraction": 0.0, "attention_output_gate": true, "base_ffn": 2304, "ctx_len": 256, "backend": "cuda", "cuda_chunk_len": 16,
+  "loop_max": 4, "loop_start": 1, "loop_warmup_steps": 1000, "parcae_mean_recurrence": 4, "parcae_mean_backprop_depth": 2, "parcae_sampling_scheme": "poisson-truncated-full", "parcae_per_sequence": true, "parcae_state_init": "like-init", "parcae_decay_target": 0.4472135954999579, "parcae_curriculum_steps": 500, "parcae_curriculum_schedule": "linear",
+  "attnres_enabled": false, "oe_enabled": false, "optimizer": "muonsphere", "adamw_lr": 0.0003, "muon_lr": 0.0003, "cold_muon_lr": 0.0003, "muon_radius_scale": 2.0, "cold_muon_sphere_threshold": 0.05, "cold_muon_transition_steps": 256, "weight_decay": 0.1,
+  "batch_size": 16, "grad_accum": 1, "max_steps": 500, "lr_warmup_steps": 100, "log_every": 25, "eval_every": 250, "eval_steps": 25, "eval_split": "validation", "data_path": "", "data_source": "huggingface", "tokenizer": "WorldTokenizer", "seed": 42, "dataset_name": "noanabeshima/TinyStoriesV2", "dataset_split": "train",
+  "checkpoint_dir": "out/rtm1_xl_tinystories_muonsphere_calib_12e3", "save_every": 250, "auto_resume": true, "wsm_enabled": false, "log_file": "train.log", "progress_bar": true
+}

@@ -1,0 +1,649 @@
+question	answer	write	source_part	direction	destination_part	transport_energy_fraction	readout_contribution
+What is the capital of France?	Paris	whole_question	kv	natural	kv	0.15525467517647387	0.060336124151945114
+What is the capital of France?	Paris	whole_question	kv	natural	att_x	0.0814240893743405	-0.0004734768299385905
+What is the capital of France?	Paris	whole_question	kv	natural	ffn_x	0.7633212354491856	-0.0014772203285247087
+What is the capital of France?	Paris	whole_question	kv	random	kv	0.07198931209280891	-0.13060328364372253
+What is the capital of France?	Paris	whole_question	kv	random	att_x	0.09823975542580872	-0.07537893950939178
+What is the capital of France?	Paris	whole_question	kv	random	ffn_x	0.8297709324813823	-0.0407554917037487
+What is the capital of France?	Paris	whole_question	att_x	natural	kv	0.07397093726686996	-0.002621727529913187
+What is the capital of France?	Paris	whole_question	att_x	natural	att_x	0.09742834697057277	0.0008299953769892454
+What is the capital of France?	Paris	whole_question	att_x	natural	ffn_x	0.8286007157625572	0.0005596150876954198
+What is the capital of France?	Paris	whole_question	att_x	random	kv	0.07756398717483956	0.027012910693883896
+What is the capital of France?	Paris	whole_question	att_x	random	att_x	0.09578837060700128	0.00335387559607625
+What is the capital of France?	Paris	whole_question	att_x	random	ffn_x	0.8266476422181591	0.006788835860788822
+What is the capital of France?	Paris	whole_question	ffn_x	natural	kv	0.060716150781189665	0.001914716325700283
+What is the capital of France?	Paris	whole_question	ffn_x	natural	att_x	0.10004600863189608	-8.842488750815392e-05
+What is the capital of France?	Paris	whole_question	ffn_x	natural	ffn_x	0.8392378405869142	-5.288129614200443e-05
+What is the capital of France?	Paris	whole_question	ffn_x	random	kv	0.0689886483446314	0.0013177469372749329
+What is the capital of France?	Paris	whole_question	ffn_x	random	att_x	0.09665929331921203	0.00015735052875243127
+What is the capital of France?	Paris	whole_question	ffn_x	random	ffn_x	0.8343520583361566	-0.0009804703295230865
+What is the capital of France?	Paris	question_final_token	kv	natural	kv	0.20615439883623884	-0.002946603111922741
+What is the capital of France?	Paris	question_final_token	kv	natural	att_x	0.07499402625287732	0.0004913582233712077
+What is the capital of France?	Paris	question_final_token	kv	natural	ffn_x	0.7188515749108838	-0.00013887030945625156
+What is the capital of France?	Paris	question_final_token	kv	random	kv	0.056701955748273275	-0.15034416317939758
+What is the capital of France?	Paris	question_final_token	kv	random	att_x	0.09717727593383206	-0.002141149714589119
+What is the capital of France?	Paris	question_final_token	kv	random	ffn_x	0.8461207683178946	-0.020126372575759888
+What is the capital of France?	Paris	question_final_token	att_x	natural	kv	0.06289448149743553	-0.0071375309489667416
+What is the capital of France?	Paris	question_final_token	att_x	natural	att_x	0.10125890446167815	-0.0003899875155184418
+What is the capital of France?	Paris	question_final_token	att_x	natural	ffn_x	0.8358466140408863	-0.0008841337403282523
+What is the capital of France?	Paris	question_final_token	att_x	random	kv	0.0905860525698396	-0.05011521279811859
+What is the capital of France?	Paris	question_final_token	att_x	random	att_x	0.0876720711645665	0.0023396392352879047
+What is the capital of France?	Paris	question_final_token	att_x	random	ffn_x	0.8217418762655939	-0.005571736954152584
+What is the capital of France?	Paris	question_final_token	ffn_x	natural	kv	0.05833810590938936	0.001316659850999713
+What is the capital of France?	Paris	question_final_token	ffn_x	natural	att_x	0.09865512515362113	7.091203588061035e-05
+What is the capital of France?	Paris	question_final_token	ffn_x	natural	ffn_x	0.8430067689369896	-3.0771305318921804e-05
+What is the capital of France?	Paris	question_final_token	ffn_x	random	kv	0.0759950655716306	-0.00463592354208231
+What is the capital of France?	Paris	question_final_token	ffn_x	random	att_x	0.09315649490033773	-1.6893318388611078e-06
+What is the capital of France?	Paris	question_final_token	ffn_x	random	ffn_x	0.8308484395280317	0.0004436984600033611
+What is the capital of Germany?	Berlin	whole_question	kv	natural	kv	0.1531106964434458	0.0676765888929367
+What is the capital of Germany?	Berlin	whole_question	kv	natural	att_x	0.0815905467095475	-0.0022339285351336002
+What is the capital of Germany?	Berlin	whole_question	kv	natural	ffn_x	0.7652987568470067	-0.001614498207345605
+What is the capital of Germany?	Berlin	whole_question	kv	random	kv	0.05961199013956836	0.05523664504289627
+What is the capital of Germany?	Berlin	whole_question	kv	random	att_x	0.0994879977168055	0.03178032860159874
+What is the capital of Germany?	Berlin	whole_question	kv	random	ffn_x	0.8409000121436261	-0.008667299523949623
+What is the capital of Germany?	Berlin	whole_question	att_x	natural	kv	0.07639442952509781	-0.012193417176604271
+What is the capital of Germany?	Berlin	whole_question	att_x	natural	att_x	0.09679004510444622	0.00015773004270158708
+What is the capital of Germany?	Berlin	whole_question	att_x	natural	ffn_x	0.826815525370456	0.0002409761364106089
+What is the capital of Germany?	Berlin	whole_question	att_x	random	kv	0.06894849319435768	0.05659943446516991
+What is the capital of Germany?	Berlin	whole_question	att_x	random	att_x	0.09764896763013173	-0.00128005794249475
+What is the capital of Germany?	Berlin	whole_question	att_x	random	ffn_x	0.8334025391755105	0.005684042815119028
+What is the capital of Germany?	Berlin	whole_question	ffn_x	natural	kv	0.06294430090081513	0.0032569533213973045
+What is the capital of Germany?	Berlin	whole_question	ffn_x	natural	att_x	0.09959570551803944	-0.00029913667822256684
+What is the capital of Germany?	Berlin	whole_question	ffn_x	natural	ffn_x	0.8374599935811454	0.0005411086603999138
+What is the capital of Germany?	Berlin	whole_question	ffn_x	random	kv	0.06542112194527308	-0.0024499427527189255
+What is the capital of Germany?	Berlin	whole_question	ffn_x	random	att_x	0.09949170880240289	0.002662625629454851
+What is the capital of Germany?	Berlin	whole_question	ffn_x	random	ffn_x	0.8350871692523241	-0.000314638513373211
+What is the capital of Germany?	Berlin	question_final_token	kv	natural	kv	0.2426358067845317	-0.007779679261147976
+What is the capital of Germany?	Berlin	question_final_token	kv	natural	att_x	0.07173164473896257	-0.0005246553337201476
+What is the capital of Germany?	Berlin	question_final_token	kv	natural	ffn_x	0.6856325484765057	-0.0008760356577113271
+What is the capital of Germany?	Berlin	question_final_token	kv	random	kv	0.09173703767129684	-0.05512835085391998
+What is the capital of Germany?	Berlin	question_final_token	kv	random	att_x	0.09070217837056088	0.010976692661643028
+What is the capital of Germany?	Berlin	question_final_token	kv	random	ffn_x	0.8175607839581422	0.01129998080432415
+What is the capital of Germany?	Berlin	question_final_token	att_x	natural	kv	0.06336728968874775	-0.005545299034565687
+What is the capital of Germany?	Berlin	question_final_token	att_x	natural	att_x	0.10116566485399439	-0.0013085710816085339
+What is the capital of Germany?	Berlin	question_final_token	att_x	natural	ffn_x	0.8354670454572578	-4.0945131331682205e-05
+What is the capital of Germany?	Berlin	question_final_token	att_x	random	kv	0.05616397287862932	-0.08723904192447662
+What is the capital of Germany?	Berlin	question_final_token	att_x	random	att_x	0.09397234337287448	0.004210767801851034
+What is the capital of Germany?	Berlin	question_final_token	att_x	random	ffn_x	0.8498636837484962	-0.004767885431647301
+What is the capital of Germany?	Berlin	question_final_token	ffn_x	natural	kv	0.05450955668605771	0.001625976525247097
+What is the capital of Germany?	Berlin	question_final_token	ffn_x	natural	att_x	0.0981203616491447	0.00029282597824931145
+What is the capital of Germany?	Berlin	question_final_token	ffn_x	natural	ffn_x	0.8473700816647975	0.00035677035339176655
+What is the capital of Germany?	Berlin	question_final_token	ffn_x	random	kv	0.07859744968335465	0.0020193748641759157
+What is the capital of Germany?	Berlin	question_final_token	ffn_x	random	att_x	0.09154855627635558	-0.0003417885454837233
+What is the capital of Germany?	Berlin	question_final_token	ffn_x	random	ffn_x	0.8298539940402898	0.00010738684795796871
+What is the capital of Italy?	Rome	whole_question	kv	natural	kv	0.1622138465613725	0.019386213272809982
+What is the capital of Italy?	Rome	whole_question	kv	natural	att_x	0.08116924281358198	-0.00016331416554749012
+What is the capital of Italy?	Rome	whole_question	kv	natural	ffn_x	0.7566169106250455	-0.0001822353806346655
+What is the capital of Italy?	Rome	whole_question	kv	random	kv	0.062220047475616644	-0.06554672122001648
+What is the capital of Italy?	Rome	whole_question	kv	random	att_x	0.09437027509567131	-0.01384967751801014
+What is the capital of Italy?	Rome	whole_question	kv	random	ffn_x	0.8434096774287121	-0.01296188309788704
+What is the capital of Italy?	Rome	whole_question	att_x	natural	kv	0.08011426667645243	-0.0011638186406344175
+What is the capital of Italy?	Rome	whole_question	att_x	natural	att_x	0.09631637072245741	2.5296161766164005e-05
+What is the capital of Italy?	Rome	whole_question	att_x	natural	ffn_x	0.8235693626010901	0.00016804764163680375
+What is the capital of Italy?	Rome	whole_question	att_x	random	kv	0.09425003441862198	-0.00015955790877342224
+What is the capital of Italy?	Rome	whole_question	att_x	random	att_x	0.08558235769865412	0.0009837336838245392
+What is the capital of Italy?	Rome	whole_question	att_x	random	ffn_x	0.8201676078827239	-0.0015233337180688977
+What is the capital of Italy?	Rome	whole_question	ffn_x	natural	kv	0.06413759708958376	-0.00020615934045054018
+What is the capital of Italy?	Rome	whole_question	ffn_x	natural	att_x	0.09944961296824192	1.8864717276301235e-05
+What is the capital of Italy?	Rome	whole_question	ffn_x	natural	ffn_x	0.8364127899421743	-5.7044951972784474e-05
+What is the capital of Italy?	Rome	whole_question	ffn_x	random	kv	0.0588285735653274	0.0008101140847429633
+What is the capital of Italy?	Rome	whole_question	ffn_x	random	att_x	0.09661970174752535	0.0001596521178726107
+What is the capital of Italy?	Rome	whole_question	ffn_x	random	ffn_x	0.8445517246871472	-0.00014346951502375305
+What is the capital of Italy?	Rome	question_final_token	kv	natural	kv	0.22980147278626073	0.0068398755975067616
+What is the capital of Italy?	Rome	question_final_token	kv	natural	att_x	0.07250843809714047	-0.00013864351785741746
+What is the capital of Italy?	Rome	question_final_token	kv	natural	ffn_x	0.6976900891165988	-3.0077004339545965e-05
+What is the capital of Italy?	Rome	question_final_token	kv	random	kv	0.054892305552021015	0.06775860488414764
+What is the capital of Italy?	Rome	question_final_token	kv	random	att_x	0.10060748253281936	-0.024025864899158478
+What is the capital of Italy?	Rome	question_final_token	kv	random	ffn_x	0.8445002119151597	0.023823540657758713
+What is the capital of Italy?	Rome	question_final_token	att_x	natural	kv	0.06608180770177505	-0.004355120938271284
+What is the capital of Italy?	Rome	question_final_token	att_x	natural	att_x	0.10015533047471382	-2.1823710994794965e-05
+What is the capital of Italy?	Rome	question_final_token	att_x	natural	ffn_x	0.8337628618235111	-0.000130052023450844
+What is the capital of Italy?	Rome	question_final_token	att_x	random	kv	0.08375110405172201	-0.015850290656089783
+What is the capital of Italy?	Rome	question_final_token	att_x	random	att_x	0.09568785919495676	7.72668281570077e-05
+What is the capital of Italy?	Rome	question_final_token	att_x	random	ffn_x	0.8205610367533213	-0.006298614200204611
+What is the capital of Italy?	Rome	question_final_token	ffn_x	natural	kv	0.05572249980770387	0.0006448531057685614
+What is the capital of Italy?	Rome	question_final_token	ffn_x	natural	att_x	0.09857670348552842	5.082628922536969e-05
+What is the capital of Italy?	Rome	question_final_token	ffn_x	natural	ffn_x	0.8457007967067677	4.7866567911114544e-05
+What is the capital of Italy?	Rome	question_final_token	ffn_x	random	kv	0.0696607690862885	0.0022512772120535374
+What is the capital of Italy?	Rome	question_final_token	ffn_x	random	att_x	0.09723692300466233	-0.0001161172694992274
+What is the capital of Italy?	Rome	question_final_token	ffn_x	random	ffn_x	0.8331023079090492	0.00012779326061718166
+What is the capital of Japan?	Tokyo	whole_question	kv	natural	kv	0.15753903598110797	0.030900824815034866
+What is the capital of Japan?	Tokyo	whole_question	kv	natural	att_x	0.08092916645061236	0.00015597343735862523
+What is the capital of Japan?	Tokyo	whole_question	kv	natural	ffn_x	0.7615317975682797	-0.000531277502886951
+What is the capital of Japan?	Tokyo	whole_question	kv	random	kv	0.07551494019796645	0.07300914824008942
+What is the capital of Japan?	Tokyo	whole_question	kv	random	att_x	0.08736651469765	-0.00015993742272257805
+What is the capital of Japan?	Tokyo	whole_question	kv	random	ffn_x	0.8371185451043835	-0.008305629715323448
+What is the capital of Japan?	Tokyo	whole_question	att_x	natural	kv	0.07930020320643678	-0.0017998273251578212
+What is the capital of Japan?	Tokyo	whole_question	att_x	natural	att_x	0.0973316474436805	0.0005930929910391569
+What is the capital of Japan?	Tokyo	whole_question	att_x	natural	ffn_x	0.8233681493498827	-0.00011878697841893882
+What is the capital of Japan?	Tokyo	whole_question	att_x	random	kv	0.06794797281090939	-0.06824944913387299
+What is the capital of Japan?	Tokyo	whole_question	att_x	random	att_x	0.09206604957767779	0.0009066595230251551
+What is the capital of Japan?	Tokyo	whole_question	att_x	random	ffn_x	0.8399859776114128	0.0016636746004223824
+What is the capital of Japan?	Tokyo	whole_question	ffn_x	natural	kv	0.061281500979574625	0.0028966953977942467
+What is the capital of Japan?	Tokyo	whole_question	ffn_x	natural	att_x	0.09955454329740364	8.557817636756226e-05
+What is the capital of Japan?	Tokyo	whole_question	ffn_x	natural	ffn_x	0.8391639557230217	6.385046435752884e-05
+What is the capital of Japan?	Tokyo	whole_question	ffn_x	random	kv	0.07238216308368993	0.0007033045985735953
+What is the capital of Japan?	Tokyo	whole_question	ffn_x	random	att_x	0.09457683385578605	-0.00012399876140989363
+What is the capital of Japan?	Tokyo	whole_question	ffn_x	random	ffn_x	0.833041003060524	-0.0007793745025992393
+What is the capital of Japan?	Tokyo	question_final_token	kv	natural	kv	0.2411057513063839	0.000677851028740406
+What is the capital of Japan?	Tokyo	question_final_token	kv	natural	att_x	0.0709141892172326	8.471209730487317e-05
+What is the capital of Japan?	Tokyo	question_final_token	kv	natural	ffn_x	0.6879800594763835	-0.0006848308257758617
+What is the capital of Japan?	Tokyo	question_final_token	kv	random	kv	0.0536826533656366	0.17811590433120728
+What is the capital of Japan?	Tokyo	question_final_token	kv	random	att_x	0.09720052730555734	-0.0026481440290808678
+What is the capital of Japan?	Tokyo	question_final_token	kv	random	ffn_x	0.8491168193288061	0.0007521910592913628
+What is the capital of Japan?	Tokyo	question_final_token	att_x	natural	kv	0.06434958172452321	-0.008113027550280094
+What is the capital of Japan?	Tokyo	question_final_token	att_x	natural	att_x	0.10067040849197831	0.00013773737009614706
+What is the capital of Japan?	Tokyo	question_final_token	att_x	natural	ffn_x	0.8349800097834985	2.3142347345128655e-05
+What is the capital of Japan?	Tokyo	question_final_token	att_x	random	kv	0.09484060918183485	0.03308414667844772
+What is the capital of Japan?	Tokyo	question_final_token	att_x	random	att_x	0.0939909813049871	0.0006084195338189602
+What is the capital of Japan?	Tokyo	question_final_token	att_x	random	ffn_x	0.811168409513178	0.011153715662658215
+What is the capital of Japan?	Tokyo	question_final_token	ffn_x	natural	kv	0.05038286910323618	0.0012834758963435888
+What is the capital of Japan?	Tokyo	question_final_token	ffn_x	natural	att_x	0.09775888988997065	0.000334074575221166
+What is the capital of Japan?	Tokyo	question_final_token	ffn_x	natural	ffn_x	0.8518582410067932	3.437673512962647e-05
+What is the capital of Japan?	Tokyo	question_final_token	ffn_x	random	kv	0.06526927550754115	-0.008937738835811615
+What is the capital of Japan?	Tokyo	question_final_token	ffn_x	random	att_x	0.09913657375530856	0.00045780438813380897
+What is the capital of Japan?	Tokyo	question_final_token	ffn_x	random	ffn_x	0.8355941507371503	-0.0009372626664116979
+What is the capital of China?	Beijing	whole_question	kv	natural	kv	0.15356611456543098	0.0038490798324346542
+What is the capital of China?	Beijing	whole_question	kv	natural	att_x	0.08126441489913883	0.00014795176684856415
+What is the capital of China?	Beijing	whole_question	kv	natural	ffn_x	0.7651694705354302	0.00010435737203806639
+What is the capital of China?	Beijing	whole_question	kv	random	kv	0.05847223270344082	0.08549041301012039
+What is the capital of China?	Beijing	whole_question	kv	random	att_x	0.09553189959796857	0.009210857562720776
+What is the capital of China?	Beijing	whole_question	kv	random	ffn_x	0.8459958676985906	0.012414554134011269
+What is the capital of China?	Beijing	whole_question	att_x	natural	kv	0.07576357446468304	-0.003325840225443244
+What is the capital of China?	Beijing	whole_question	att_x	natural	att_x	0.09791146718195295	0.0002618822327349335
+What is the capital of China?	Beijing	whole_question	att_x	natural	ffn_x	0.826324958353364	-0.0003927323268726468
+What is the capital of China?	Beijing	whole_question	att_x	random	kv	0.06472815924948135	0.0038293914403766394
+What is the capital of China?	Beijing	whole_question	att_x	random	att_x	0.09736494725640173	-0.00016317173140123487
+What is the capital of China?	Beijing	whole_question	att_x	random	ffn_x	0.837906893494117	-0.0005346644320525229
+What is the capital of China?	Beijing	whole_question	ffn_x	natural	kv	0.061756083892209476	0.0015827047172933817
+What is the capital of China?	Beijing	whole_question	ffn_x	natural	att_x	0.09958338438208039	7.244747393997386e-06
+What is the capital of China?	Beijing	whole_question	ffn_x	natural	ffn_x	0.8386605317257101	0.00020133047655690461
+What is the capital of China?	Beijing	whole_question	ffn_x	random	kv	0.08038563942247604	0.004814510699361563
+What is the capital of China?	Beijing	whole_question	ffn_x	random	att_x	0.09666051613941444	3.0071649234741926e-05
+What is the capital of China?	Beijing	whole_question	ffn_x	random	ffn_x	0.8229538444381095	0.0008012400940060616
+What is the capital of China?	Beijing	question_final_token	kv	natural	kv	0.2215966633499347	-0.0038311120588332415
+What is the capital of China?	Beijing	question_final_token	kv	natural	att_x	0.07443716715532755	8.091309427982196e-05
+What is the capital of China?	Beijing	question_final_token	kv	natural	ffn_x	0.7039661694947378	-0.0001579399104230106
+What is the capital of China?	Beijing	question_final_token	kv	random	kv	0.06658428988987147	-0.19402721524238586
+What is the capital of China?	Beijing	question_final_token	kv	random	att_x	0.10011630759713977	-0.00041555380448699
+What is the capital of China?	Beijing	question_final_token	kv	random	ffn_x	0.8332994025129887	-0.011488612741231918
+What is the capital of China?	Beijing	question_final_token	att_x	natural	kv	0.05887564477276273	0.002217280212789774
+What is the capital of China?	Beijing	question_final_token	att_x	natural	att_x	0.10037499560544337	-0.0001226563472300768
+What is the capital of China?	Beijing	question_final_token	att_x	natural	ffn_x	0.8407493596217939	0.0012375942897051573
+What is the capital of China?	Beijing	question_final_token	att_x	random	kv	0.061990586590853755	0.01358659379184246
+What is the capital of China?	Beijing	question_final_token	att_x	random	att_x	0.09228472289321825	0.0036773942410945892
+What is the capital of China?	Beijing	question_final_token	att_x	random	ffn_x	0.845724690515928	-0.0010193896014243364
+What is the capital of China?	Beijing	question_final_token	ffn_x	natural	kv	0.04892204075564888	0.0001663961447775364
+What is the capital of China?	Beijing	question_final_token	ffn_x	natural	att_x	0.09851880272305837	0.00011752237332984805
+What is the capital of China?	Beijing	question_final_token	ffn_x	natural	ffn_x	0.8525591565212928	-4.7243804147001356e-05
+What is the capital of China?	Beijing	question_final_token	ffn_x	random	kv	0.08016723207706569	-0.00010339781874790788
+What is the capital of China?	Beijing	question_final_token	ffn_x	random	att_x	0.09112232387425816	-0.00025321677094325423
+What is the capital of China?	Beijing	question_final_token	ffn_x	random	ffn_x	0.8287104440486761	7.963428652146831e-05
+What is the capital of Russia?	Moscow	whole_question	kv	natural	kv	0.15478583297262238	0.09406781196594238
+What is the capital of Russia?	Moscow	whole_question	kv	natural	att_x	0.08182962004632639	-0.0018858822295442224
+What is the capital of Russia?	Moscow	whole_question	kv	natural	ffn_x	0.7633845469810512	-0.0019066943787038326
+What is the capital of Russia?	Moscow	whole_question	kv	random	kv	0.070672015759357	0.18644306063652039
+What is the capital of Russia?	Moscow	whole_question	kv	random	att_x	0.0944621410080502	-0.03784143179655075
+What is the capital of Russia?	Moscow	whole_question	kv	random	ffn_x	0.8348658432325928	-0.020975351333618164
+What is the capital of Russia?	Moscow	whole_question	att_x	natural	kv	0.07486297065524379	-0.009157315827906132
+What is the capital of Russia?	Moscow	whole_question	att_x	natural	att_x	0.09707291771408924	0.00024934453540481627
+What is the capital of Russia?	Moscow	whole_question	att_x	natural	ffn_x	0.828064111630667	0.0004212443018332124
+What is the capital of Russia?	Moscow	whole_question	att_x	random	kv	0.0931329738196966	0.06120443716645241
+What is the capital of Russia?	Moscow	whole_question	att_x	random	att_x	0.09260924778335565	-0.0053925057873129845
+What is the capital of Russia?	Moscow	whole_question	att_x	random	ffn_x	0.8142577783969478	0.006324703339487314
+What is the capital of Russia?	Moscow	whole_question	ffn_x	natural	kv	0.06293898322169873	0.004241222515702248
+What is the capital of Russia?	Moscow	whole_question	ffn_x	natural	att_x	0.09949191064008736	-9.957094152923673e-05
+What is the capital of Russia?	Moscow	whole_question	ffn_x	natural	ffn_x	0.8375691061382139	0.00035381564521230757
+What is the capital of Russia?	Moscow	whole_question	ffn_x	random	kv	0.06691882899230063	-0.0038970012683421373
+What is the capital of Russia?	Moscow	whole_question	ffn_x	random	att_x	0.09876898747419133	0.0002892124466598034
+What is the capital of Russia?	Moscow	whole_question	ffn_x	random	ffn_x	0.834312183533508	0.0002012231561820954
+What is the capital of Russia?	Moscow	question_final_token	kv	natural	kv	0.23140536801718514	-0.00027707451954483986
+What is the capital of Russia?	Moscow	question_final_token	kv	natural	att_x	0.07464202449004097	0.0005918121314607561
+What is the capital of Russia?	Moscow	question_final_token	kv	natural	ffn_x	0.6939526074927739	-0.0014718567254021764
+What is the capital of Russia?	Moscow	question_final_token	kv	random	kv	0.08055941488659547	0.14170169830322266
+What is the capital of Russia?	Moscow	question_final_token	kv	random	att_x	0.09262695394567996	0.08807610720396042
+What is the capital of Russia?	Moscow	question_final_token	kv	random	ffn_x	0.8268136311677245	0.01935461163520813
+What is the capital of Russia?	Moscow	question_final_token	att_x	natural	kv	0.06336907291608344	0.0005002114921808243
+What is the capital of Russia?	Moscow	question_final_token	att_x	natural	att_x	0.10063131547622454	-0.0017382416408509016
+What is the capital of Russia?	Moscow	question_final_token	att_x	natural	ffn_x	0.835999611607692	0.0005123648443259299
+What is the capital of Russia?	Moscow	question_final_token	att_x	random	kv	0.06298029996040197	0.05067821592092514
+What is the capital of Russia?	Moscow	question_final_token	att_x	random	att_x	0.0959470911342185	0.0006217444315552711
+What is the capital of Russia?	Moscow	question_final_token	att_x	random	ffn_x	0.8410726089053795	0.0028513185679912567
+What is the capital of Russia?	Moscow	question_final_token	ffn_x	natural	kv	0.05385839531415767	0.0007083977106958628
+What is the capital of Russia?	Moscow	question_final_token	ffn_x	natural	att_x	0.09849823097312714	0.0006226658006198704
+What is the capital of Russia?	Moscow	question_final_token	ffn_x	natural	ffn_x	0.8476433737127151	2.2691587219014764e-05
+What is the capital of Russia?	Moscow	question_final_token	ffn_x	random	kv	0.04827304308401435	-0.008694211021065712
+What is the capital of Russia?	Moscow	question_final_token	ffn_x	random	att_x	0.09788625007544427	-0.0014020781964063644
+What is the capital of Russia?	Moscow	question_final_token	ffn_x	random	ffn_x	0.8538407068405414	-0.00028326406027190387
+What is the capital of Canada?	Ottawa	whole_question	kv	natural	kv	0.1528714039057427	0.027619898319244385
+What is the capital of Canada?	Ottawa	whole_question	kv	natural	att_x	0.08165826193100499	-0.00036586448550224304
+What is the capital of Canada?	Ottawa	whole_question	kv	natural	ffn_x	0.7654703341632523	-0.0006443171296268702
+What is the capital of Canada?	Ottawa	whole_question	kv	random	kv	0.057117001925279784	0.025073174387216568
+What is the capital of Canada?	Ottawa	whole_question	kv	random	att_x	0.09382280886286594	0.004904480651021004
+What is the capital of Canada?	Ottawa	whole_question	kv	random	ffn_x	0.8490601892118543	0.021246053278446198
+What is the capital of Canada?	Ottawa	whole_question	att_x	natural	kv	0.07957029103132708	-0.0036110873334109783
+What is the capital of Canada?	Ottawa	whole_question	att_x	natural	att_x	0.09707916738650672	0.0005804780521430075
+What is the capital of Canada?	Ottawa	whole_question	att_x	natural	ffn_x	0.8233505415821661	-0.00012801092816516757
+What is the capital of Canada?	Ottawa	whole_question	att_x	random	kv	0.08510586361108098	-0.02520093321800232
+What is the capital of Canada?	Ottawa	whole_question	att_x	random	att_x	0.0911297158578557	-0.0010284880409017205
+What is the capital of Canada?	Ottawa	whole_question	att_x	random	ffn_x	0.8237644205310634	-0.002318400191143155
+What is the capital of Canada?	Ottawa	whole_question	ffn_x	natural	kv	0.062513312971171	0.002703131176531315
+What is the capital of Canada?	Ottawa	whole_question	ffn_x	natural	att_x	0.09957811547878193	-0.00018367277516517788
+What is the capital of Canada?	Ottawa	whole_question	ffn_x	natural	ffn_x	0.837908571550047	3.786752495216206e-05
+What is the capital of Canada?	Ottawa	whole_question	ffn_x	random	kv	0.061344933700866876	0.004895708058029413
+What is the capital of Canada?	Ottawa	whole_question	ffn_x	random	att_x	0.0928793683751017	0.0002166258927900344
+What is the capital of Canada?	Ottawa	whole_question	ffn_x	random	ffn_x	0.8457756979240314	0.00020363280782476068
+What is the capital of Canada?	Ottawa	question_final_token	kv	natural	kv	0.19067069483462545	-0.0033191198017448187
+What is the capital of Canada?	Ottawa	question_final_token	kv	natural	att_x	0.07846258990083706	0.0002197486173827201
+What is the capital of Canada?	Ottawa	question_final_token	kv	natural	ffn_x	0.7308667152645375	-0.0003709309676196426
+What is the capital of Canada?	Ottawa	question_final_token	kv	random	kv	0.04994829298381947	0.018670007586479187
+What is the capital of Canada?	Ottawa	question_final_token	kv	random	att_x	0.0986241323628677	-0.009696971625089645
+What is the capital of Canada?	Ottawa	question_final_token	kv	random	ffn_x	0.8514275746533129	-0.03375263884663582
+What is the capital of Canada?	Ottawa	question_final_token	att_x	natural	kv	0.06254123072277411	-0.0017121487762778997
+What is the capital of Canada?	Ottawa	question_final_token	att_x	natural	att_x	0.096693174535502	0.0003104549250565469
+What is the capital of Canada?	Ottawa	question_final_token	att_x	natural	ffn_x	0.8407655947417239	-0.000554165686480701
+What is the capital of Canada?	Ottawa	question_final_token	att_x	random	kv	0.07019069313663148	-0.008623571135103703
+What is the capital of Canada?	Ottawa	question_final_token	att_x	random	att_x	0.09715815439285448	0.0016808826476335526
+What is the capital of Canada?	Ottawa	question_final_token	att_x	random	ffn_x	0.832651152470514	0.0020568487234413624
+What is the capital of Canada?	Ottawa	question_final_token	ffn_x	natural	kv	0.051189010320566546	0.001815943862311542
+What is the capital of Canada?	Ottawa	question_final_token	ffn_x	natural	att_x	0.09787854926194922	6.467110506491736e-05
+What is the capital of Canada?	Ottawa	question_final_token	ffn_x	natural	ffn_x	0.8509324404174843	-2.162661257898435e-05
+What is the capital of Canada?	Ottawa	question_final_token	ffn_x	random	kv	0.07131211386922738	0.0007686968892812729
+What is the capital of Canada?	Ottawa	question_final_token	ffn_x	random	att_x	0.09651057796411168	-0.0013595563359558582
+What is the capital of Canada?	Ottawa	question_final_token	ffn_x	random	ffn_x	0.8321773081666609	0.0004518236964941025
+What is the capital of Spain?	Madrid	whole_question	kv	natural	kv	0.15862596957590147	0.0489591583609581
+What is the capital of Spain?	Madrid	whole_question	kv	natural	att_x	0.08075618352332105	-0.0009241635561920702
+What is the capital of Spain?	Madrid	whole_question	kv	natural	ffn_x	0.7606178469007775	-0.0020870997104793787
+What is the capital of Spain?	Madrid	whole_question	kv	random	kv	0.07601296313636575	-0.09309197962284088
+What is the capital of Spain?	Madrid	whole_question	kv	random	att_x	0.09327797741184299	0.020331043750047684
+What is the capital of Spain?	Madrid	whole_question	kv	random	ffn_x	0.8307090594517913	0.039562664926052094
+What is the capital of Spain?	Madrid	whole_question	att_x	natural	kv	0.0776155172537977	0.002606458030641079
+What is the capital of Spain?	Madrid	whole_question	att_x	natural	att_x	0.0965599368332086	0.0009471338125877082
+What is the capital of Spain?	Madrid	whole_question	att_x	natural	ffn_x	0.8258245459129937	-1.562474062666297e-05
+What is the capital of Spain?	Madrid	whole_question	att_x	random	kv	0.06310216330413741	-0.0023111440241336823
+What is the capital of Spain?	Madrid	whole_question	att_x	random	att_x	0.09497393062996898	0.0037695292849093676
+What is the capital of Spain?	Madrid	whole_question	att_x	random	ffn_x	0.8419239060658936	-0.00478186272084713
+What is the capital of Spain?	Madrid	whole_question	ffn_x	natural	kv	0.0645538435519417	0.003677650820463896
+What is the capital of Spain?	Madrid	whole_question	ffn_x	natural	att_x	0.09924526466884942	0.0003995305160060525
+What is the capital of Spain?	Madrid	whole_question	ffn_x	natural	ffn_x	0.8362008917792089	9.561642218613997e-05
+What is the capital of Spain?	Madrid	whole_question	ffn_x	random	kv	0.0625686273680169	0.0011544369626790285
+What is the capital of Spain?	Madrid	whole_question	ffn_x	random	att_x	0.09410856699261472	0.001040806993842125
+What is the capital of Spain?	Madrid	whole_question	ffn_x	random	ffn_x	0.8433228056393683	0.00022636924404650927
+What is the capital of Spain?	Madrid	question_final_token	kv	natural	kv	0.23939526284543156	-0.0018423176370561123
+What is the capital of Spain?	Madrid	question_final_token	kv	natural	att_x	0.07102865833255184	-0.00028599664801731706
+What is the capital of Spain?	Madrid	question_final_token	kv	natural	ffn_x	0.6895760788220165	-0.0009926207130774856
+What is the capital of Spain?	Madrid	question_final_token	kv	random	kv	0.06724521379177167	-0.16908568143844604
+What is the capital of Spain?	Madrid	question_final_token	kv	random	att_x	0.09887442480744639	-0.02026013284921646
+What is the capital of Spain?	Madrid	question_final_token	kv	random	ffn_x	0.8338803614007819	-0.03128696605563164
+What is the capital of Spain?	Madrid	question_final_token	att_x	natural	kv	0.06298238365663611	0.0029510376043617725
+What is the capital of Spain?	Madrid	question_final_token	att_x	natural	att_x	0.09895927341815923	0.00021107273641973734
+What is the capital of Spain?	Madrid	question_final_token	att_x	natural	ffn_x	0.8380583429252046	0.00038310326635837555
+What is the capital of Spain?	Madrid	question_final_token	att_x	random	kv	0.06564341607884705	-0.05957016348838806
+What is the capital of Spain?	Madrid	question_final_token	att_x	random	att_x	0.0929900132785572	0.001859059906564653
+What is the capital of Spain?	Madrid	question_final_token	att_x	random	ffn_x	0.8413665706425958	-0.013092764653265476
+What is the capital of Spain?	Madrid	question_final_token	ffn_x	natural	kv	0.0605417654780599	0.0028610548470169306
+What is the capital of Spain?	Madrid	question_final_token	ffn_x	natural	att_x	0.09520321251909826	0.0006538236630149186
+What is the capital of Spain?	Madrid	question_final_token	ffn_x	natural	ffn_x	0.8442550220028419	-2.0388539269333705e-05
+What is the capital of Spain?	Madrid	question_final_token	ffn_x	random	kv	0.0855926504368713	-0.0031545828096568584
+What is the capital of Spain?	Madrid	question_final_token	ffn_x	random	att_x	0.09672844978768053	-0.0006620078347623348
+What is the capital of Spain?	Madrid	question_final_token	ffn_x	random	ffn_x	0.8176788997754482	0.0004515523905865848
+What is the capital of Greece?	Athens	whole_question	kv	natural	kv	0.15467283398574447	0.05817452818155289
+What is the capital of Greece?	Athens	whole_question	kv	natural	att_x	0.08143066152135181	-0.0022819070145487785
+What is the capital of Greece?	Athens	whole_question	kv	natural	ffn_x	0.7638965044929037	-0.0012393287615850568
+What is the capital of Greece?	Athens	whole_question	kv	random	kv	0.07634051201345987	-0.2207435518503189
+What is the capital of Greece?	Athens	whole_question	kv	random	att_x	0.09801143442800132	0.07972782850265503
+What is the capital of Greece?	Athens	whole_question	kv	random	ffn_x	0.8256480535585388	-0.07657799124717712
+What is the capital of Greece?	Athens	whole_question	att_x	natural	kv	0.08058264248222405	-0.004096617456525564
+What is the capital of Greece?	Athens	whole_question	att_x	natural	att_x	0.09466120015702637	0.00044317287392914295
+What is the capital of Greece?	Athens	whole_question	att_x	natural	ffn_x	0.8247561573607496	0.00014031263708602637
+What is the capital of Greece?	Athens	whole_question	att_x	random	kv	0.0522838162522516	-0.01854470744729042
+What is the capital of Greece?	Athens	whole_question	att_x	random	att_x	0.09232522938995469	0.003215750679373741
+What is the capital of Greece?	Athens	whole_question	att_x	random	ffn_x	0.8553909543577938	-0.0024691750295460224
+What is the capital of Greece?	Athens	whole_question	ffn_x	natural	kv	0.06340700268641397	0.005749908275902271
+What is the capital of Greece?	Athens	whole_question	ffn_x	natural	att_x	0.09967238508804835	-0.00028259726241230965
+What is the capital of Greece?	Athens	whole_question	ffn_x	natural	ffn_x	0.8369206122255377	0.0005450038006529212
+What is the capital of Greece?	Athens	whole_question	ffn_x	random	kv	0.06550246364859497	0.003882782766595483
+What is the capital of Greece?	Athens	whole_question	ffn_x	random	att_x	0.09480114935746138	-0.0007031096029095352
+What is the capital of Greece?	Athens	whole_question	ffn_x	random	ffn_x	0.8396963869939437	0.0001069893769454211
+What is the capital of Greece?	Athens	question_final_token	kv	natural	kv	0.22060060738133427	-0.011813361197710037
+What is the capital of Greece?	Athens	question_final_token	kv	natural	att_x	0.07345555204155606	-0.0006129848770797253
+What is the capital of Greece?	Athens	question_final_token	kv	natural	ffn_x	0.7059438405771097	-0.0004601880500558764
+What is the capital of Greece?	Athens	question_final_token	kv	random	kv	0.055656683279715076	0.44757282733917236
+What is the capital of Greece?	Athens	question_final_token	kv	random	att_x	0.09751464778313305	-0.01977725885808468
+What is the capital of Greece?	Athens	question_final_token	kv	random	ffn_x	0.8468286689371519	0.036477718502283096
+What is the capital of Greece?	Athens	question_final_token	att_x	natural	kv	0.061409870996843204	-0.002966354601085186
+What is the capital of Greece?	Athens	question_final_token	att_x	natural	att_x	0.09643015944000698	0.00020511721959337592
+What is the capital of Greece?	Athens	question_final_token	att_x	natural	ffn_x	0.8421599695631499	0.0008254809072241187
+What is the capital of Greece?	Athens	question_final_token	att_x	random	kv	0.05991112248372764	-0.01225976925343275
+What is the capital of Greece?	Athens	question_final_token	att_x	random	att_x	0.09578392668485326	-0.007059670984745026
+What is the capital of Greece?	Athens	question_final_token	att_x	random	ffn_x	0.8443049508314191	-0.0019254572689533234
+What is the capital of Greece?	Athens	question_final_token	ffn_x	natural	kv	0.051641217040877936	0.004759715870022774
+What is the capital of Greece?	Athens	question_final_token	ffn_x	natural	att_x	0.09721022733468027	0.0006863874150440097
+What is the capital of Greece?	Athens	question_final_token	ffn_x	natural	ffn_x	0.8511485556244418	0.00036049148184247315
+What is the capital of Greece?	Athens	question_final_token	ffn_x	random	kv	0.07210701542924575	-0.0048358202911913395
+What is the capital of Greece?	Athens	question_final_token	ffn_x	random	att_x	0.091179545938257	0.0005336937610991299
+What is the capital of Greece?	Athens	question_final_token	ffn_x	random	ffn_x	0.8367134386324973	4.6936569560784847e-05
+Who wrote Hamlet?	Shakespeare	whole_question	kv	natural	kv	0.1725693609434125	0.019437041133642197
+Who wrote Hamlet?	Shakespeare	whole_question	kv	natural	att_x	0.08363986590006614	-0.0008821736555546522
+Who wrote Hamlet?	Shakespeare	whole_question	kv	natural	ffn_x	0.7437907731565214	0.0009207343682646751
+Who wrote Hamlet?	Shakespeare	whole_question	kv	random	kv	0.06076369559053021	-0.04364625737071037
+Who wrote Hamlet?	Shakespeare	whole_question	kv	random	att_x	0.09665631129258302	0.018087923526763916
+Who wrote Hamlet?	Shakespeare	whole_question	kv	random	ffn_x	0.8425799931168868	-0.01584707573056221
+Who wrote Hamlet?	Shakespeare	whole_question	att_x	natural	kv	0.06689620348655574	0.004240069538354874
+Who wrote Hamlet?	Shakespeare	whole_question	att_x	natural	att_x	0.09839679664689571	-0.0005956102395430207
+Who wrote Hamlet?	Shakespeare	whole_question	att_x	natural	ffn_x	0.8347069998665485	0.0005899291718378663
+Who wrote Hamlet?	Shakespeare	whole_question	att_x	random	kv	0.07393212762307202	-0.013025742024183273
+Who wrote Hamlet?	Shakespeare	whole_question	att_x	random	att_x	0.09443898262680074	-0.003162416396662593
+Who wrote Hamlet?	Shakespeare	whole_question	att_x	random	ffn_x	0.8316288897501273	0.0033068100456148386
+Who wrote Hamlet?	Shakespeare	whole_question	ffn_x	natural	kv	0.05911194834043482	0.0005107132019475102
+Who wrote Hamlet?	Shakespeare	whole_question	ffn_x	natural	att_x	0.10035263625314994	0.00025932188145816326
+Who wrote Hamlet?	Shakespeare	whole_question	ffn_x	natural	ffn_x	0.8405354154064153	0.00019535358296707273
+Who wrote Hamlet?	Shakespeare	whole_question	ffn_x	random	kv	0.0626588939545758	-0.0014303427888080478
+Who wrote Hamlet?	Shakespeare	whole_question	ffn_x	random	att_x	0.092879211915006	-0.0005134571110829711
+Who wrote Hamlet?	Shakespeare	whole_question	ffn_x	random	ffn_x	0.8444618941304182	-0.0010898298351094127
+Who wrote Hamlet?	Shakespeare	question_final_token	kv	natural	kv	0.25210628074710323	0.005683193914592266
+Who wrote Hamlet?	Shakespeare	question_final_token	kv	natural	att_x	0.07343831169325458	-0.0005699577741324902
+Who wrote Hamlet?	Shakespeare	question_final_token	kv	natural	ffn_x	0.6744554075596422	0.00010281582945026457
+Who wrote Hamlet?	Shakespeare	question_final_token	kv	random	kv	0.06391681817528837	-0.012151289731264114
+Who wrote Hamlet?	Shakespeare	question_final_token	kv	random	att_x	0.09938377786665868	-0.010190753266215324
+Who wrote Hamlet?	Shakespeare	question_final_token	kv	random	ffn_x	0.836699403958053	0.01752045378088951
+Who wrote Hamlet?	Shakespeare	question_final_token	att_x	natural	kv	0.05962634124127389	0.005977051332592964
+Who wrote Hamlet?	Shakespeare	question_final_token	att_x	natural	att_x	0.10290345821018206	0.0010337522253394127
+Who wrote Hamlet?	Shakespeare	question_final_token	att_x	natural	ffn_x	0.837470200548544	0.0017017584759742022
+Who wrote Hamlet?	Shakespeare	question_final_token	att_x	random	kv	0.10114535721923225	-0.023704249411821365
+Who wrote Hamlet?	Shakespeare	question_final_token	att_x	random	att_x	0.09404787333100123	-0.004368175286799669
+Who wrote Hamlet?	Shakespeare	question_final_token	att_x	random	ffn_x	0.8048067694497665	-0.0037634465843439102
+Who wrote Hamlet?	Shakespeare	question_final_token	ffn_x	natural	kv	0.058371605939612804	0.0014387787086889148
+Who wrote Hamlet?	Shakespeare	question_final_token	ffn_x	natural	att_x	0.09836799527657432	0.0002974034287035465
+Who wrote Hamlet?	Shakespeare	question_final_token	ffn_x	natural	ffn_x	0.8432603987838129	0.00028943020151928067
+Who wrote Hamlet?	Shakespeare	question_final_token	ffn_x	random	kv	0.06207244821821335	-0.003080430207774043
+Who wrote Hamlet?	Shakespeare	question_final_token	ffn_x	random	att_x	0.09028399830457723	0.00024711870355531573
+Who wrote Hamlet?	Shakespeare	question_final_token	ffn_x	random	ffn_x	0.8476435534772094	-0.00040906324284151196
+What is the largest planet in the Solar System?	Jupiter	whole_question	kv	natural	kv	0.23151710386877966	0.01565421186387539
+What is the largest planet in the Solar System?	Jupiter	whole_question	kv	natural	att_x	0.07567136107868015	-0.0006202224758453667
+What is the largest planet in the Solar System?	Jupiter	whole_question	kv	natural	ffn_x	0.6928115350525402	0.0003768788883462548
+What is the largest planet in the Solar System?	Jupiter	whole_question	kv	random	kv	0.05947427567488602	-0.18930581212043762
+What is the largest planet in the Solar System?	Jupiter	whole_question	kv	random	att_x	0.09845867635180414	0.012638311833143234
+What is the largest planet in the Solar System?	Jupiter	whole_question	kv	random	ffn_x	0.8420670479733099	-0.01550043560564518
+What is the largest planet in the Solar System?	Jupiter	whole_question	att_x	natural	kv	0.08478178133782009	-0.00021804275456815958
+What is the largest planet in the Solar System?	Jupiter	whole_question	att_x	natural	att_x	0.09480010314455625	-0.0007596268551424146
+What is the largest planet in the Solar System?	Jupiter	whole_question	att_x	natural	ffn_x	0.8204181155176237	0.0006920091109350324
+What is the largest planet in the Solar System?	Jupiter	whole_question	att_x	random	kv	0.08554045848675221	0.008940291590988636
+What is the largest planet in the Solar System?	Jupiter	whole_question	att_x	random	att_x	0.09356138554288189	-0.004834962077438831
+What is the largest planet in the Solar System?	Jupiter	whole_question	att_x	random	ffn_x	0.8208981559703659	-0.0032639948185533285
+What is the largest planet in the Solar System?	Jupiter	whole_question	ffn_x	natural	kv	0.051920905913842554	0.0010544578544795513
+What is the largest planet in the Solar System?	Jupiter	whole_question	ffn_x	natural	att_x	0.09650710481222229	-0.0001550945162307471
+What is the largest planet in the Solar System?	Jupiter	whole_question	ffn_x	natural	ffn_x	0.8515719892739352	0.0003251976449973881
+What is the largest planet in the Solar System?	Jupiter	whole_question	ffn_x	random	kv	0.0724575127009606	0.00146571546792984
+What is the largest planet in the Solar System?	Jupiter	whole_question	ffn_x	random	att_x	0.09393666931002695	1.0091869626194239e-05
+What is the largest planet in the Solar System?	Jupiter	whole_question	ffn_x	random	ffn_x	0.8336058179890125	5.224885535426438e-05
+What is the largest planet in the Solar System?	Jupiter	question_final_token	kv	natural	kv	0.32669075579048745	0.0006531340768560767
+What is the largest planet in the Solar System?	Jupiter	question_final_token	kv	natural	att_x	0.06189628427176275	6.527372170239687e-05
+What is the largest planet in the Solar System?	Jupiter	question_final_token	kv	natural	ffn_x	0.6114129599377498	-4.771088424604386e-05
+What is the largest planet in the Solar System?	Jupiter	question_final_token	kv	random	kv	0.05533891416404806	0.07699163258075714
+What is the largest planet in the Solar System?	Jupiter	question_final_token	kv	random	att_x	0.09338172221107555	-0.018299631774425507
+What is the largest planet in the Solar System?	Jupiter	question_final_token	kv	random	ffn_x	0.8512793636248764	0.007296523079276085
+What is the largest planet in the Solar System?	Jupiter	question_final_token	att_x	natural	kv	0.0609622907546197	-0.003016994334757328
+What is the largest planet in the Solar System?	Jupiter	question_final_token	att_x	natural	att_x	0.10018621038905365	-0.001907565165311098
+What is the largest planet in the Solar System?	Jupiter	question_final_token	att_x	natural	ffn_x	0.8388514988563267	0.002119633136317134
+What is the largest planet in the Solar System?	Jupiter	question_final_token	att_x	random	kv	0.05521432569140709	0.02070557326078415
+What is the largest planet in the Solar System?	Jupiter	question_final_token	att_x	random	att_x	0.09434991145246914	0.0008951402269303799
+What is the largest planet in the Solar System?	Jupiter	question_final_token	att_x	random	ffn_x	0.8504357628561238	0.005495044402778149
+What is the largest planet in the Solar System?	Jupiter	question_final_token	ffn_x	natural	kv	0.04883013918239452	0.0011195049155503511
+What is the largest planet in the Solar System?	Jupiter	question_final_token	ffn_x	natural	att_x	0.0962139842063075	-5.927664460614324e-06
+What is the largest planet in the Solar System?	Jupiter	question_final_token	ffn_x	natural	ffn_x	0.854955876611298	0.000366714783012867
+What is the largest planet in the Solar System?	Jupiter	question_final_token	ffn_x	random	kv	0.0554521989957714	0.0026877967175096273
+What is the largest planet in the Solar System?	Jupiter	question_final_token	ffn_x	random	att_x	0.09350060915402648	-0.0013982538366690278
+What is the largest planet in the Solar System?	Jupiter	question_final_token	ffn_x	random	ffn_x	0.8510471918502021	0.0005600963486358523
+What planet is closest to the Sun?	Mercury	whole_question	kv	natural	kv	0.21882134794362346	0.0154194887727499
+What planet is closest to the Sun?	Mercury	whole_question	kv	natural	att_x	0.07636384309916214	0.0003712578327395022
+What planet is closest to the Sun?	Mercury	whole_question	kv	natural	ffn_x	0.7048148089572144	-0.0010119040962308645
+What planet is closest to the Sun?	Mercury	whole_question	kv	random	kv	0.06266837294829146	-0.13720595836639404
+What planet is closest to the Sun?	Mercury	whole_question	kv	random	att_x	0.09822041766495909	0.005710364785045385
+What planet is closest to the Sun?	Mercury	whole_question	kv	random	ffn_x	0.8391112093867494	0.006194036453962326
+What planet is closest to the Sun?	Mercury	whole_question	att_x	natural	kv	0.08984363340182872	-0.009214628487825394
+What planet is closest to the Sun?	Mercury	whole_question	att_x	natural	att_x	0.09147750395057692	0.0003367573954164982
+What planet is closest to the Sun?	Mercury	whole_question	att_x	natural	ffn_x	0.8186788626475944	-0.0007859880570322275
+What planet is closest to the Sun?	Mercury	whole_question	att_x	random	kv	0.07169779495607734	0.07666216790676117
+What planet is closest to the Sun?	Mercury	whole_question	att_x	random	att_x	0.0944145157704485	-0.006014031358063221
+What planet is closest to the Sun?	Mercury	whole_question	att_x	random	ffn_x	0.8338876892734741	-0.009588874876499176
+What planet is closest to the Sun?	Mercury	whole_question	ffn_x	natural	kv	0.062151080369775485	0.002934384159743786
+What planet is closest to the Sun?	Mercury	whole_question	ffn_x	natural	att_x	0.09808904302280232	-0.0005543532315641642
+What planet is closest to the Sun?	Mercury	whole_question	ffn_x	natural	ffn_x	0.8397598766074222	-0.0002459200331941247
+What planet is closest to the Sun?	Mercury	whole_question	ffn_x	random	kv	0.09281006265572393	0.004720356781035662
+What planet is closest to the Sun?	Mercury	whole_question	ffn_x	random	att_x	0.09087569958825696	0.00021762258256785572
+What planet is closest to the Sun?	Mercury	whole_question	ffn_x	random	ffn_x	0.8163142377560191	0.001122754067182541
+What planet is closest to the Sun?	Mercury	question_final_token	kv	natural	kv	0.18252653011063702	-0.007414898369461298
+What planet is closest to the Sun?	Mercury	question_final_token	kv	natural	att_x	0.08290200143565209	-0.0002909923787228763
+What planet is closest to the Sun?	Mercury	question_final_token	kv	natural	ffn_x	0.7345714684537109	-0.000323938817018643
+What planet is closest to the Sun?	Mercury	question_final_token	kv	random	kv	0.05292420219296555	-0.061540812253952026
+What planet is closest to the Sun?	Mercury	question_final_token	kv	random	att_x	0.09775766155771491	-0.015740927308797836
+What planet is closest to the Sun?	Mercury	question_final_token	kv	random	ffn_x	0.8493181362493195	-0.016589105129241943
+What planet is closest to the Sun?	Mercury	question_final_token	att_x	natural	kv	0.06275665947301129	0.0022165614645928144
+What planet is closest to the Sun?	Mercury	question_final_token	att_x	natural	att_x	0.10170321727190561	-0.0019394573755562305
+What planet is closest to the Sun?	Mercury	question_final_token	att_x	natural	ffn_x	0.8355401232550831	-0.0019018431194126606
+What planet is closest to the Sun?	Mercury	question_final_token	att_x	random	kv	0.061305808051195794	0.008275819011032581
+What planet is closest to the Sun?	Mercury	question_final_token	att_x	random	att_x	0.09536404913325935	0.0053769685328006744
+What planet is closest to the Sun?	Mercury	question_final_token	att_x	random	ffn_x	0.8433301428155449	0.009254430420696735
+What planet is closest to the Sun?	Mercury	question_final_token	ffn_x	natural	kv	0.0550464784063446	0.00173443672247231
+What planet is closest to the Sun?	Mercury	question_final_token	ffn_x	natural	att_x	0.09822073226227503	-0.0003357282548677176
+What planet is closest to the Sun?	Mercury	question_final_token	ffn_x	natural	ffn_x	0.8467327893313804	-0.0005786000401712954
+What planet is closest to the Sun?	Mercury	question_final_token	ffn_x	random	kv	0.0659303928906128	-0.0024729871656745672
+What planet is closest to the Sun?	Mercury	question_final_token	ffn_x	random	att_x	0.09921086442027843	0.0005083765718154609
+What planet is closest to the Sun?	Mercury	question_final_token	ffn_x	random	ffn_x	0.8348587426891088	-0.0002310375275555998
+What is the chemical symbol for gold?	Au	whole_question	kv	natural	kv	0.2051718406912617	0.055743779987096786
+What is the chemical symbol for gold?	Au	whole_question	kv	natural	att_x	0.07714813900645572	0.00023818103363737464
+What is the chemical symbol for gold?	Au	whole_question	kv	natural	ffn_x	0.7176800203022826	-0.001385192503221333
+What is the chemical symbol for gold?	Au	whole_question	kv	random	kv	0.06349564702096319	0.39442864060401917
+What is the chemical symbol for gold?	Au	whole_question	kv	random	att_x	0.09754171870724816	-0.019958076998591423
+What is the chemical symbol for gold?	Au	whole_question	kv	random	ffn_x	0.8389626342717886	0.027064267545938492
+What is the chemical symbol for gold?	Au	whole_question	att_x	natural	kv	0.07923738486514682	0.0009237326448783278
+What is the chemical symbol for gold?	Au	whole_question	att_x	natural	att_x	0.09557350463243743	0.00042705953819677234
+What is the chemical symbol for gold?	Au	whole_question	att_x	natural	ffn_x	0.8251891105024157	0.0015144995413720608
+What is the chemical symbol for gold?	Au	whole_question	att_x	random	kv	0.0670487493481822	-0.00972062535583973
+What is the chemical symbol for gold?	Au	whole_question	att_x	random	att_x	0.09645231924182071	0.0010360642336308956
+What is the chemical symbol for gold?	Au	whole_question	att_x	random	ffn_x	0.8364989314099971	0.002559647662565112
+What is the chemical symbol for gold?	Au	whole_question	ffn_x	natural	kv	0.05175926177780149	0.005512026138603687
+What is the chemical symbol for gold?	Au	whole_question	ffn_x	natural	att_x	0.0972924432305209	5.154927202966064e-05
+What is the chemical symbol for gold?	Au	whole_question	ffn_x	natural	ffn_x	0.8509482949916776	8.657338912598789e-05
+What is the chemical symbol for gold?	Au	whole_question	ffn_x	random	kv	0.09235787375143566	-0.0005611954838968813
+What is the chemical symbol for gold?	Au	whole_question	ffn_x	random	att_x	0.09370616851415504	-0.0003882956225425005
+What is the chemical symbol for gold?	Au	whole_question	ffn_x	random	ffn_x	0.8139359577344093	-0.0004481240175664425
+What is the chemical symbol for gold?	Au	question_final_token	kv	natural	kv	0.31111621119028826	0.0005736048333346844
+What is the chemical symbol for gold?	Au	question_final_token	kv	natural	att_x	0.06372753756994802	3.0461982532870024e-05
+What is the chemical symbol for gold?	Au	question_final_token	kv	natural	ffn_x	0.6251562512397637	-0.0007618162781000137
+What is the chemical symbol for gold?	Au	question_final_token	kv	random	kv	0.052893630290965915	0.14732280373573303
+What is the chemical symbol for gold?	Au	question_final_token	kv	random	att_x	0.09659282370614469	0.01772470399737358
+What is the chemical symbol for gold?	Au	question_final_token	kv	random	ffn_x	0.8505135460028894	0.05558940768241882
+What is the chemical symbol for gold?	Au	question_final_token	att_x	natural	kv	0.052083731708322305	0.009814860299229622
+What is the chemical symbol for gold?	Au	question_final_token	att_x	natural	att_x	0.1007800692822839	0.000377345597371459
+What is the chemical symbol for gold?	Au	question_final_token	att_x	natural	ffn_x	0.8471361990093937	0.0031823446042835712
+What is the chemical symbol for gold?	Au	question_final_token	att_x	random	kv	0.05564375615390022	-0.030385639518499374
+What is the chemical symbol for gold?	Au	question_final_token	att_x	random	att_x	0.09604687281784924	0.00612637959420681
+What is the chemical symbol for gold?	Au	question_final_token	att_x	random	ffn_x	0.8483093710282505	-0.004907360300421715
+What is the chemical symbol for gold?	Au	question_final_token	ffn_x	natural	kv	0.04800413231839789	0.005129572004079819
+What is the chemical symbol for gold?	Au	question_final_token	ffn_x	natural	att_x	0.09593100659408668	0.0005310861160978675
+What is the chemical symbol for gold?	Au	question_final_token	ffn_x	natural	ffn_x	0.8560648610875154	0.00016792118549346924
+What is the chemical symbol for gold?	Au	question_final_token	ffn_x	random	kv	0.06276614390693618	0.009529152885079384
+What is the chemical symbol for gold?	Au	question_final_token	ffn_x	random	att_x	0.09758452399405282	0.0005340528441593051
+What is the chemical symbol for gold?	Au	question_final_token	ffn_x	random	ffn_x	0.839649332099011	0.0006536965956911445
+What is the chemical symbol for oxygen?	O	whole_question	kv	natural	kv	0.21528185361561145	0.06643162667751312
+What is the chemical symbol for oxygen?	O	whole_question	kv	natural	att_x	0.07517430457606236	-0.00038937872159294784
+What is the chemical symbol for oxygen?	O	whole_question	kv	natural	ffn_x	0.7095438418083262	-0.0009635264286771417
+What is the chemical symbol for oxygen?	O	whole_question	kv	random	kv	0.06396536184008608	0.36752867698669434
+What is the chemical symbol for oxygen?	O	whole_question	kv	random	att_x	0.09642708830504079	-0.03257084637880325
+What is the chemical symbol for oxygen?	O	whole_question	kv	random	ffn_x	0.8396075498548731	0.019096245989203453
+What is the chemical symbol for oxygen?	O	whole_question	att_x	natural	kv	0.07873053526834034	-0.006514322012662888
+What is the chemical symbol for oxygen?	O	whole_question	att_x	natural	att_x	0.09442219750033079	0.0014629247598350048
+What is the chemical symbol for oxygen?	O	whole_question	att_x	natural	ffn_x	0.8268472672313288	0.00014879548689350486
+What is the chemical symbol for oxygen?	O	whole_question	att_x	random	kv	0.06974848624150116	-0.021048225462436676
+What is the chemical symbol for oxygen?	O	whole_question	att_x	random	att_x	0.0952500898579238	-0.0064155650325119495
+What is the chemical symbol for oxygen?	O	whole_question	att_x	random	ffn_x	0.8350014239005751	-0.001987780909985304
+What is the chemical symbol for oxygen?	O	whole_question	ffn_x	natural	kv	0.04988258681994608	0.003315031062811613
+What is the chemical symbol for oxygen?	O	whole_question	ffn_x	natural	att_x	0.09630713282456989	-0.0001450726413168013
+What is the chemical symbol for oxygen?	O	whole_question	ffn_x	natural	ffn_x	0.853810280355484	-0.00017922573897521943
+What is the chemical symbol for oxygen?	O	whole_question	ffn_x	random	kv	0.05400233537054416	0.0046224575489759445
+What is the chemical symbol for oxygen?	O	whole_question	ffn_x	random	att_x	0.09313919365426802	0.0005724705988541245
+What is the chemical symbol for oxygen?	O	whole_question	ffn_x	random	ffn_x	0.8528584709751879	0.0006524765631183982
+What is the chemical symbol for oxygen?	O	question_final_token	kv	natural	kv	0.2938543510809351	0.010555720888078213
+What is the chemical symbol for oxygen?	O	question_final_token	kv	natural	att_x	0.06669187191739429	3.044816548936069e-05
+What is the chemical symbol for oxygen?	O	question_final_token	kv	natural	ffn_x	0.6394537770016706	3.454771649558097e-05
+What is the chemical symbol for oxygen?	O	question_final_token	kv	random	kv	0.06192755130228762	-0.10072192549705505
+What is the chemical symbol for oxygen?	O	question_final_token	kv	random	att_x	0.09753787200203294	-0.08546191453933716
+What is the chemical symbol for oxygen?	O	question_final_token	kv	random	ffn_x	0.8405345766956794	-0.06786869466304779
+What is the chemical symbol for oxygen?	O	question_final_token	att_x	natural	kv	0.052326072296488425	0.0027704741805791855
+What is the chemical symbol for oxygen?	O	question_final_token	att_x	natural	att_x	0.10044619097163582	0.0018244583625346422
+What is the chemical symbol for oxygen?	O	question_final_token	att_x	natural	ffn_x	0.8472277367318758	0.0014983587898314
+What is the chemical symbol for oxygen?	O	question_final_token	att_x	random	kv	0.05633044575637491	-0.0320296511054039
+What is the chemical symbol for oxygen?	O	question_final_token	att_x	random	att_x	0.0972271468257337	-0.01406142208725214
+What is the chemical symbol for oxygen?	O	question_final_token	att_x	random	ffn_x	0.8464424074178913	-0.01284434087574482
+What is the chemical symbol for oxygen?	O	question_final_token	ffn_x	natural	kv	0.05036332224390779	0.0015554872807115316
+What is the chemical symbol for oxygen?	O	question_final_token	ffn_x	natural	att_x	0.09611657260212073	0.0009100469760596752
+What is the chemical symbol for oxygen?	O	question_final_token	ffn_x	natural	ffn_x	0.8535201051539715	0.00022934924345463514
+What is the chemical symbol for oxygen?	O	question_final_token	ffn_x	random	kv	0.048535111730767855	0.0016551725566387177
+What is the chemical symbol for oxygen?	O	question_final_token	ffn_x	random	att_x	0.09216113673423854	-0.00033718120539560914
+What is the chemical symbol for oxygen?	O	question_final_token	ffn_x	random	ffn_x	0.8593037515349936	-0.0005079652182757854
+Which ocean lies between Africa and Australia?	Indian	whole_question	kv	natural	kv	0.22030667494756387	0.0005229129455983639
+Which ocean lies between Africa and Australia?	Indian	whole_question	kv	natural	att_x	0.07531296542164623	-0.0013764583272859454
+Which ocean lies between Africa and Australia?	Indian	whole_question	kv	natural	ffn_x	0.7043803596307899	-0.0007920728530734777
+Which ocean lies between Africa and Australia?	Indian	whole_question	kv	random	kv	0.0728855220399182	-0.2602769732475281
+Which ocean lies between Africa and Australia?	Indian	whole_question	kv	random	att_x	0.0923941205643651	-0.025633400306105614
+Which ocean lies between Africa and Australia?	Indian	whole_question	kv	random	ffn_x	0.8347203573957167	-0.0037451349198818207
+Which ocean lies between Africa and Australia?	Indian	whole_question	att_x	natural	kv	0.07757829250752563	-0.0015211432473734021
+Which ocean lies between Africa and Australia?	Indian	whole_question	att_x	natural	att_x	0.09355384747405361	-0.0003605168894864619
+Which ocean lies between Africa and Australia?	Indian	whole_question	att_x	natural	ffn_x	0.8288678600184207	-0.0002650280948728323
+Which ocean lies between Africa and Australia?	Indian	whole_question	att_x	random	kv	0.06852391801351969	0.0031466539949178696
+Which ocean lies between Africa and Australia?	Indian	whole_question	att_x	random	att_x	0.09707042407629973	0.015057004988193512
+Which ocean lies between Africa and Australia?	Indian	whole_question	att_x	random	ffn_x	0.8344056579101806	0.008630264550447464
+Which ocean lies between Africa and Australia?	Indian	whole_question	ffn_x	natural	kv	0.05112051182659319	-0.0008441164391115308
+Which ocean lies between Africa and Australia?	Indian	whole_question	ffn_x	natural	att_x	0.09684251545428978	0.0003602316719479859
+Which ocean lies between Africa and Australia?	Indian	whole_question	ffn_x	natural	ffn_x	0.852036972719117	6.37531338725239e-05
+Which ocean lies between Africa and Australia?	Indian	whole_question	ffn_x	random	kv	0.0728812160630044	0.0013663165736943483
+Which ocean lies between Africa and Australia?	Indian	whole_question	ffn_x	random	att_x	0.0980869373096949	6.50100118946284e-05
+Which ocean lies between Africa and Australia?	Indian	whole_question	ffn_x	random	ffn_x	0.8290318466273007	0.0001427710085408762
+Which ocean lies between Africa and Australia?	Indian	question_final_token	kv	natural	kv	0.2474526393040695	-0.004216219298541546
+Which ocean lies between Africa and Australia?	Indian	question_final_token	kv	natural	att_x	0.07325969971041205	0.00016897589375730604
+Which ocean lies between Africa and Australia?	Indian	question_final_token	kv	natural	ffn_x	0.6792876609855185	6.47812121314928e-05
+Which ocean lies between Africa and Australia?	Indian	question_final_token	kv	random	kv	0.06647436373181552	0.031190991401672363
+Which ocean lies between Africa and Australia?	Indian	question_final_token	kv	random	att_x	0.09430567092740547	0.015602264553308487
+Which ocean lies between Africa and Australia?	Indian	question_final_token	kv	random	ffn_x	0.839219965340779	-0.004388037137687206
+Which ocean lies between Africa and Australia?	Indian	question_final_token	att_x	natural	kv	0.06336293989494748	-0.003469216637313366
+Which ocean lies between Africa and Australia?	Indian	question_final_token	att_x	natural	att_x	0.09673689729481791	-0.0013863096246495843
+Which ocean lies between Africa and Australia?	Indian	question_final_token	att_x	natural	ffn_x	0.8399001628102346	-0.0009611453860998154
+Which ocean lies between Africa and Australia?	Indian	question_final_token	att_x	random	kv	0.06276410363317032	0.067783884704113
+Which ocean lies between Africa and Australia?	Indian	question_final_token	att_x	random	att_x	0.09197318597906988	0.0035953298211097717
+Which ocean lies between Africa and Australia?	Indian	question_final_token	att_x	random	ffn_x	0.8452627103877598	0.009340876713395119
+Which ocean lies between Africa and Australia?	Indian	question_final_token	ffn_x	natural	kv	0.05100163961941919	-0.0008163051679730415
+Which ocean lies between Africa and Australia?	Indian	question_final_token	ffn_x	natural	att_x	0.0985564004942643	-9.117112495005131e-05
+Which ocean lies between Africa and Australia?	Indian	question_final_token	ffn_x	natural	ffn_x	0.8504419598863165	-7.094178727129474e-05
+Which ocean lies between Africa and Australia?	Indian	question_final_token	ffn_x	random	kv	0.08199069314505185	0.0016367229400202632
+Which ocean lies between Africa and Australia?	Indian	question_final_token	ffn_x	random	att_x	0.09666718886733286	0.00010684120934456587
+Which ocean lies between Africa and Australia?	Indian	question_final_token	ffn_x	random	ffn_x	0.8213421179876153	0.00018791416368912905
+What language is primarily spoken in Brazil?	Portuguese	whole_question	kv	natural	kv	0.1461136963478397	0.05271700769662857
+What language is primarily spoken in Brazil?	Portuguese	whole_question	kv	natural	att_x	0.08356104891912705	-0.0010417398298159242
+What language is primarily spoken in Brazil?	Portuguese	whole_question	kv	natural	ffn_x	0.7703252547330333	-0.0010261005954816937
+What language is primarily spoken in Brazil?	Portuguese	whole_question	kv	random	kv	0.06769614231562453	-0.00673627108335495
+What language is primarily spoken in Brazil?	Portuguese	whole_question	kv	random	att_x	0.09500676966756896	-0.012405423447489738
+What language is primarily spoken in Brazil?	Portuguese	whole_question	kv	random	ffn_x	0.8372970880168065	-0.024799685925245285
+What language is primarily spoken in Brazil?	Portuguese	whole_question	att_x	natural	kv	0.06838485676164587	-0.0005780288483947515
+What language is primarily spoken in Brazil?	Portuguese	whole_question	att_x	natural	att_x	0.09470790189990289	0.0010216545779258013
+What language is primarily spoken in Brazil?	Portuguese	whole_question	att_x	natural	ffn_x	0.8369072413384513	-0.0006438291165977716
+What language is primarily spoken in Brazil?	Portuguese	whole_question	att_x	random	kv	0.07834191445088155	-0.031062183901667595
+What language is primarily spoken in Brazil?	Portuguese	whole_question	att_x	random	att_x	0.09656313958270081	0.004461545031517744
+What language is primarily spoken in Brazil?	Portuguese	whole_question	att_x	random	ffn_x	0.8250949459664176	-0.006109414156526327
+What language is primarily spoken in Brazil?	Portuguese	whole_question	ffn_x	natural	kv	0.06188524875533884	0.006209620274603367
+What language is primarily spoken in Brazil?	Portuguese	whole_question	ffn_x	natural	att_x	0.09512570550789236	9.825275628827512e-05
+What language is primarily spoken in Brazil?	Portuguese	whole_question	ffn_x	natural	ffn_x	0.8429890457367688	0.0003172277065459639
+What language is primarily spoken in Brazil?	Portuguese	whole_question	ffn_x	random	kv	0.06593232097673393	0.0010347501374781132
+What language is primarily spoken in Brazil?	Portuguese	whole_question	ffn_x	random	att_x	0.09617356798448229	-0.001845087157562375
+What language is primarily spoken in Brazil?	Portuguese	whole_question	ffn_x	random	ffn_x	0.8378941110387838	-7.226699381135404e-05
+What language is primarily spoken in Brazil?	Portuguese	question_final_token	kv	natural	kv	0.26244380736405837	0.0008203171892091632
+What language is primarily spoken in Brazil?	Portuguese	question_final_token	kv	natural	att_x	0.06792222265406765	0.0013580967206507921
+What language is primarily spoken in Brazil?	Portuguese	question_final_token	kv	natural	ffn_x	0.669633969981874	-0.0005812960444018245
+What language is primarily spoken in Brazil?	Portuguese	question_final_token	kv	random	kv	0.049211424576652826	0.16535285115242004
+What language is primarily spoken in Brazil?	Portuguese	question_final_token	kv	random	att_x	0.09596588974188723	0.013396522030234337
+What language is primarily spoken in Brazil?	Portuguese	question_final_token	kv	random	ffn_x	0.8548226856814599	0.024923410266637802
+What language is primarily spoken in Brazil?	Portuguese	question_final_token	att_x	natural	kv	0.06586928751278985	0.0011570374481379986
+What language is primarily spoken in Brazil?	Portuguese	question_final_token	att_x	natural	att_x	0.09822884159280286	0.0008143800660036504
+What language is primarily spoken in Brazil?	Portuguese	question_final_token	att_x	natural	ffn_x	0.8359018708944073	0.0005936320521868765
+What language is primarily spoken in Brazil?	Portuguese	question_final_token	att_x	random	kv	0.0716183150073031	0.03035871312022209
+What language is primarily spoken in Brazil?	Portuguese	question_final_token	att_x	random	att_x	0.0947762330387919	-0.0017105037113651633
+What language is primarily spoken in Brazil?	Portuguese	question_final_token	att_x	random	ffn_x	0.833605451953905	0.004838250577449799
+What language is primarily spoken in Brazil?	Portuguese	question_final_token	ffn_x	natural	kv	0.05605170345164727	0.005055234767496586
+What language is primarily spoken in Brazil?	Portuguese	question_final_token	ffn_x	natural	att_x	0.09465936847565128	0.0009831867646425962
+What language is primarily spoken in Brazil?	Portuguese	question_final_token	ffn_x	natural	ffn_x	0.8492889280727015	0.0002659904712345451
+What language is primarily spoken in Brazil?	Portuguese	question_final_token	ffn_x	random	kv	0.06645949558907135	-0.0026764622889459133
+What language is primarily spoken in Brazil?	Portuguese	question_final_token	ffn_x	random	att_x	0.0947720293136298	-9.070616215467453e-06
+What language is primarily spoken in Brazil?	Portuguese	question_final_token	ffn_x	random	ffn_x	0.8387684750972989	-0.0006287718424573541
+What is the currency of Japan?	yen	whole_question	kv	natural	kv	0.1899244014168223	0.038374513387680054
+What is the currency of Japan?	yen	whole_question	kv	natural	att_x	0.07811346554008296	-0.001313565531745553
+What is the currency of Japan?	yen	whole_question	kv	natural	ffn_x	0.7319621330430948	-0.0006158891483210027
+What is the currency of Japan?	yen	whole_question	kv	random	kv	0.06917017301986378	-0.07338258624076843
+What is the currency of Japan?	yen	whole_question	kv	random	att_x	0.0973900523577006	-0.04621221497654915
+What is the currency of Japan?	yen	whole_question	kv	random	ffn_x	0.8334397746224357	-0.02506587840616703
+What is the currency of Japan?	yen	whole_question	att_x	natural	kv	0.08425247775784163	-0.0008055642829276621
+What is the currency of Japan?	yen	whole_question	att_x	natural	att_x	0.09626030107715544	0.0009407947072759271
+What is the currency of Japan?	yen	whole_question	att_x	natural	ffn_x	0.8194872211650029	-0.0012322855181992054
+What is the currency of Japan?	yen	whole_question	att_x	random	kv	0.07674969623387587	-0.022438468411564827
+What is the currency of Japan?	yen	whole_question	att_x	random	att_x	0.09589182288753105	-0.0006554154679179192
+What is the currency of Japan?	yen	whole_question	att_x	random	ffn_x	0.8273584808785931	-0.0033373781479895115
+What is the currency of Japan?	yen	whole_question	ffn_x	natural	kv	0.05549194455428303	0.005193798802793026
+What is the currency of Japan?	yen	whole_question	ffn_x	natural	att_x	0.09899035511363909	0.00023159300326369703
+What is the currency of Japan?	yen	whole_question	ffn_x	natural	ffn_x	0.8455177003320778	0.00011300340702291578
+What is the currency of Japan?	yen	whole_question	ffn_x	random	kv	0.0839305441971501	-0.00027213094290345907
+What is the currency of Japan?	yen	whole_question	ffn_x	random	att_x	0.09717237384056839	0.0004147995787207037
+What is the currency of Japan?	yen	whole_question	ffn_x	random	ffn_x	0.8188970819622815	1.3656012015417218e-05
+What is the currency of Japan?	yen	question_final_token	kv	natural	kv	0.27420668776839563	-0.0021853172220289707
+What is the currency of Japan?	yen	question_final_token	kv	natural	att_x	0.06770739957997898	-0.0003395089879631996
+What is the currency of Japan?	yen	question_final_token	kv	natural	ffn_x	0.6580859126516254	-0.00041673160740174353
+What is the currency of Japan?	yen	question_final_token	kv	random	kv	0.05688112468260198	0.06684331595897675
+What is the currency of Japan?	yen	question_final_token	kv	random	att_x	0.09710558384126079	0.014236667193472385
+What is the currency of Japan?	yen	question_final_token	kv	random	ffn_x	0.8460132914761372	0.03419695794582367
+What is the currency of Japan?	yen	question_final_token	att_x	natural	kv	0.06375650231581016	0.003833179594948888
+What is the currency of Japan?	yen	question_final_token	att_x	natural	att_x	0.09992503709479358	0.0015482561429962516
+What is the currency of Japan?	yen	question_final_token	att_x	natural	ffn_x	0.8363184605893963	-0.0008708518580533564
+What is the currency of Japan?	yen	question_final_token	att_x	random	kv	0.06124421872992401	0.08642847836017609
+What is the currency of Japan?	yen	question_final_token	att_x	random	att_x	0.09440633761455945	-0.0014631771482527256
+What is the currency of Japan?	yen	question_final_token	att_x	random	ffn_x	0.8443494436555166	0.005415691994130611
+What is the currency of Japan?	yen	question_final_token	ffn_x	natural	kv	0.049520555266112425	0.0032356949523091316
+What is the currency of Japan?	yen	question_final_token	ffn_x	natural	att_x	0.09773066991664038	0.0004880009510088712
+What is the currency of Japan?	yen	question_final_token	ffn_x	natural	ffn_x	0.8527487748172472	-0.00012515828711912036
+What is the currency of Japan?	yen	question_final_token	ffn_x	random	kv	0.06975245039701575	0.005093283951282501
+What is the currency of Japan?	yen	question_final_token	ffn_x	random	att_x	0.09464558226574228	0.0005111338687129319
+What is the currency of Japan?	yen	question_final_token	ffn_x	random	ffn_x	0.835601967337242	0.0018752403557300568
+What animal is traditionally called the king of the jungle?	lion	whole_question	kv	natural	kv	0.2078056475953813	-0.0022835677955299616
+What animal is traditionally called the king of the jungle?	lion	whole_question	kv	natural	att_x	0.08063308007932567	0.00025673722848296165
+What animal is traditionally called the king of the jungle?	lion	whole_question	kv	natural	ffn_x	0.711561272325293	-0.0009125500801019371
+What animal is traditionally called the king of the jungle?	lion	whole_question	kv	random	kv	0.06658599548315199	0.007594626396894455
+What animal is traditionally called the king of the jungle?	lion	whole_question	kv	random	att_x	0.08940407306054977	-0.004811715334653854
+What animal is traditionally called the king of the jungle?	lion	whole_question	kv	random	ffn_x	0.8440099314562982	0.013127820566296577
+What animal is traditionally called the king of the jungle?	lion	whole_question	att_x	natural	kv	0.0805781196301068	0.003891345113515854
+What animal is traditionally called the king of the jungle?	lion	whole_question	att_x	natural	att_x	0.09791836067994587	-0.00032735904096625745
+What animal is traditionally called the king of the jungle?	lion	whole_question	att_x	natural	ffn_x	0.8215035196899473	-0.00041469658026471734
+What animal is traditionally called the king of the jungle?	lion	whole_question	att_x	random	kv	0.061872168434564424	-0.004076418466866016
+What animal is traditionally called the king of the jungle?	lion	whole_question	att_x	random	att_x	0.09701117705536577	0.004585491959005594
+What animal is traditionally called the king of the jungle?	lion	whole_question	att_x	random	ffn_x	0.8411166545100698	0.003880114294588566
+What animal is traditionally called the king of the jungle?	lion	whole_question	ffn_x	natural	kv	0.06743705660615629	0.00040900439489632845
+What animal is traditionally called the king of the jungle?	lion	whole_question	ffn_x	natural	att_x	0.09756142288738419	-0.0002684616483747959
+What animal is traditionally called the king of the jungle?	lion	whole_question	ffn_x	natural	ffn_x	0.8350015205064595	-0.00028071386623196304
+What animal is traditionally called the king of the jungle?	lion	whole_question	ffn_x	random	kv	0.09044821596819914	-0.0003587022074498236
+What animal is traditionally called the king of the jungle?	lion	whole_question	ffn_x	random	att_x	0.09017340500203566	0.00035021023359149694
+What animal is traditionally called the king of the jungle?	lion	whole_question	ffn_x	random	ffn_x	0.8193783790297652	9.464058530284092e-05
+What animal is traditionally called the king of the jungle?	lion	question_final_token	kv	natural	kv	0.3578723590043814	-0.0005448206793516874
+What animal is traditionally called the king of the jungle?	lion	question_final_token	kv	natural	att_x	0.056285466978006474	-2.2711872588843107e-05
+What animal is traditionally called the king of the jungle?	lion	question_final_token	kv	natural	ffn_x	0.5858421740176122	-0.00013990214210934937
+What animal is traditionally called the king of the jungle?	lion	question_final_token	kv	random	kv	0.08583755718329515	-0.07770884037017822
+What animal is traditionally called the king of the jungle?	lion	question_final_token	kv	random	att_x	0.09163342500806314	-0.007880093529820442
+What animal is traditionally called the king of the jungle?	lion	question_final_token	kv	random	ffn_x	0.8225290178086417	-0.01214003935456276
+What animal is traditionally called the king of the jungle?	lion	question_final_token	att_x	natural	kv	0.066504062216529	-0.001555052469484508
+What animal is traditionally called the king of the jungle?	lion	question_final_token	att_x	natural	att_x	0.09577008328568515	-0.0017479666275903583
+What animal is traditionally called the king of the jungle?	lion	question_final_token	att_x	natural	ffn_x	0.8377258544977858	-0.0004407769301906228
+What animal is traditionally called the king of the jungle?	lion	question_final_token	att_x	random	kv	0.06270920773416289	-0.0082013588398695
+What animal is traditionally called the king of the jungle?	lion	question_final_token	att_x	random	att_x	0.09272636323590949	0.0014258301816880703
+What animal is traditionally called the king of the jungle?	lion	question_final_token	att_x	random	ffn_x	0.8445644290299276	-0.0013990660663694143
+What animal is traditionally called the king of the jungle?	lion	question_final_token	ffn_x	natural	kv	0.06737153715707311	0.0013398653827607632
+What animal is traditionally called the king of the jungle?	lion	question_final_token	ffn_x	natural	att_x	0.09616518119376967	-0.00030636496376246214
+What animal is traditionally called the king of the jungle?	lion	question_final_token	ffn_x	natural	ffn_x	0.8364632816491572	-0.00029912791796959937
+What animal is traditionally called the king of the jungle?	lion	question_final_token	ffn_x	random	kv	0.09320411891450711	0.0013864708598703146
+What animal is traditionally called the king of the jungle?	lion	question_final_token	ffn_x	random	att_x	0.0891847887524288	-0.0008668130030855536
+What animal is traditionally called the king of the jungle?	lion	question_final_token	ffn_x	random	ffn_x	0.8176110923330641	-0.0004531763552222401

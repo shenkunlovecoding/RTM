@@ -1,0 +1,31 @@
+{
+  "checkpoint": "../autoresearch/engram-retrofit-260724/round15-full-epoch/checkpoint.pth",
+  "format": "rwkv7_engram_interventions_v1",
+  "interpretation": {
+    "content_gap": "causal effect of matching learned rows after preserving table distribution",
+    "use_gap": "causal effect of the entire Engram pathway"
+  },
+  "results": {
+    "test": {
+      "content_gap": 0.2102295272052288,
+      "off_nll": 3.4245465081185102,
+      "off_ppl": 30.708715540138392,
+      "on_nll": 3.1337225679308176,
+      "on_ppl": 22.95928817020289,
+      "row_shuffle_nll": 3.3439520951360464,
+      "row_shuffle_ppl": 28.330872047469594,
+      "use_gap": 0.29082394018769264
+    },
+    "validation": {
+      "content_gap": 0.20729204267263412,
+      "off_nll": 3.455273263156414,
+      "off_ppl": 31.666940908280285,
+      "on_nll": 3.1642839834094048,
+      "on_ppl": 23.671788570013952,
+      "row_shuffle_nll": 3.371576026082039,
+      "row_shuffle_ppl": 29.124391707315937,
+      "use_gap": 0.2909892797470093
+    }
+  },
+  "seed": 20260724
+}

@@ -1,0 +1,159 @@
+{
+  "split": {
+    "train_answers": [
+      "Paris",
+      "Rome",
+      "Beijing",
+      "Ottawa",
+      "Athens",
+      "Jupiter",
+      "Au",
+      "Indian",
+      "yen"
+    ],
+    "test_answers": [
+      "Berlin",
+      "Tokyo",
+      "Moscow",
+      "Madrid",
+      "Shakespeare",
+      "Mercury",
+      "O",
+      "Portuguese",
+      "lion"
+    ]
+  },
+  "basis": {
+    "kv": {
+      "reachable": {
+        "dimension": 32,
+        "write_energy": 0.9788583517074585,
+        "train_read_energy": 5.5868230930400387e-08,
+        "balanced_overlap": 0.12072039395570755
+      },
+      "concept": {
+        "dimension": 9,
+        "write_energy": 8.692124708886695e-08,
+        "train_read_energy": 0.999946117401123,
+        "balanced_overlap": 0.07984908670186996
+      },
+      "augmented": {
+        "dimension": 41,
+        "write_energy": 0.9788583517074585,
+        "train_read_energy": 0.9999459385871887,
+        "balanced_overlap": 7.091117470992003e-09
+      }
+    },
+    "att_x": {
+      "reachable": {
+        "dimension": 32,
+        "write_energy": 0.9752094745635986,
+        "train_read_energy": 7.129809819161892e-05,
+        "balanced_overlap": 0.1170940101146698
+      },
+      "concept": {
+        "dimension": 9,
+        "write_energy": 0.0006057728896848857,
+        "train_read_energy": 1.0000007152557373,
+        "balanced_overlap": 0.012856516987085342
+      },
+      "augmented": {
+        "dimension": 41,
+        "write_energy": 0.9752160310745239,
+        "train_read_energy": 1.0000003576278687,
+        "balanced_overlap": 7.986043783603236e-06
+      }
+    },
+    "ffn_x": {
+      "reachable": {
+        "dimension": 32,
+        "write_energy": 0.8892249464988708,
+        "train_read_energy": 0.0002777976915240288,
+        "balanced_overlap": 0.018965570256114006
+      },
+      "concept": {
+        "dimension": 9,
+        "write_energy": 6.427467451430857e-05,
+        "train_read_energy": 0.9999997615814209,
+        "balanced_overlap": 0.12646688520908356
+      },
+      "augmented": {
+        "dimension": 41,
+        "write_energy": 0.8892489075660706,
+        "train_read_energy": 1.0000001192092896,
+        "balanced_overlap": 9.140962902165484e-06
+      }
+    }
+  },
+  "heldout": {
+    "kv": {
+      "reachable": {
+        "median_gradient_projection": 5.425037841177982e-08,
+        "median_abs_predicted_slope": 0.06303347647190094,
+        "median_linear_ratio": 0.9999969601631165,
+        "median_random_token_projection": 6.120662021658063e-08,
+        "median_factual_write_projection": 0.052217308431863785
+      },
+      "concept": {
+        "median_gradient_projection": 0.8697727918624878,
+        "median_abs_predicted_slope": 304.8782653808594,
+        "median_linear_ratio": 0.999867856502533,
+        "median_random_token_projection": 0.6328856945037842,
+        "median_factual_write_projection": 1.0896586388753349e-07
+      },
+      "augmented": {
+        "median_gradient_projection": 0.8697719573974609,
+        "median_abs_predicted_slope": 304.8782653808594,
+        "median_linear_ratio": 0.9998559951782227,
+        "median_random_token_projection": 0.6328858733177185,
+        "median_factual_write_projection": 0.052217449992895126
+      }
+    },
+    "att_x": {
+      "reachable": {
+        "median_gradient_projection": 7.800762250553817e-05,
+        "median_abs_predicted_slope": 0.05160509794950485,
+        "median_linear_ratio": 1.0000160932540894,
+        "median_random_token_projection": 0.00012240295473020524,
+        "median_factual_write_projection": 0.0474228709936142
+      },
+      "concept": {
+        "median_gradient_projection": 0.9658867716789246,
+        "median_abs_predicted_slope": 5.803014755249023,
+        "median_linear_ratio": 0.9994984269142151,
+        "median_random_token_projection": 0.7883804440498352,
+        "median_factual_write_projection": 0.0001566631835885346
+      },
+      "augmented": {
+        "median_gradient_projection": 0.9659186601638794,
+        "median_abs_predicted_slope": 5.80307149887085,
+        "median_linear_ratio": 0.9995341300964355,
+        "median_random_token_projection": 0.7885382175445557,
+        "median_factual_write_projection": 0.047555893659591675
+      }
+    },
+    "ffn_x": {
+      "reachable": {
+        "median_gradient_projection": 0.0002171044034184888,
+        "median_abs_predicted_slope": 0.01939007267355919,
+        "median_linear_ratio": 1.000044822692871,
+        "median_random_token_projection": 0.00030265498207882047,
+        "median_factual_write_projection": 0.10204307734966278
+      },
+      "concept": {
+        "median_gradient_projection": 0.8158409595489502,
+        "median_abs_predicted_slope": 1.1172970533370972,
+        "median_linear_ratio": 0.9999752044677734,
+        "median_random_token_projection": 0.5843453407287598,
+        "median_factual_write_projection": 0.00016393455734942108
+      },
+      "augmented": {
+        "median_gradient_projection": 0.815883219242096,
+        "median_abs_predicted_slope": 1.1173328161239624,
+        "median_linear_ratio": 1.0000109672546387,
+        "median_random_token_projection": 0.5844977498054504,
+        "median_factual_write_projection": 0.10219401866197586
+      }
+    }
+  }
+}
