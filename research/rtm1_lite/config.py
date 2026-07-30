@@ -100,6 +100,10 @@ class RTM1Config:
     corpus_validation_rows: int = 2048
     corpus_eod_token: int = 0
     corpus_seed: int = 20260728
+    # Legacy defaults preserve exact replay for existing checkpoints. New
+    # training recipes should opt into shard_interleave + stratified_random.
+    corpus_stream_order: str = "legacy_sequential"
+    corpus_validation_strategy: str = "legacy_tail"
     max_epochs: int = 0
     measurement_steps: int = 50
     target_muon_update_rms: float = 0.3

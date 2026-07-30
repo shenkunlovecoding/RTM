@@ -7,6 +7,8 @@ import torch
 from research.rtm1_lite.train import (
     _cache_eval_batches,
     _learning_rate_scale,
+    _load_model_checkpoint_weights,
+    _merge_checkpoints,
     _prune_training_checkpoints,
     _reset_training_rng,
     _save_training_checkpoint,
@@ -24,6 +26,33 @@ def test_training_checkpoint_serializes_once_and_links_latest(tmp_path) -> None:
     assert latest.exists()
     assert torch.load(latest, weights_only=False)["step"] == 7
     assert os.stat(step_path).st_ino == os.stat(latest).st_ino
+
+
+def test_wsm_merge_and_model_only_load(tmp_path) -> None:
+    first = tmp_path / "step_00000001.pt"
+    second = tmp_path / "step_00000002.pt"
+    output = tmp_path / "wsm.pt"
+    torch.save(
+        {"step": 1, "model": {"weight": torch.tensor([[1.0]])}},
+        first,
+    )
+    torch.save(
+        {"step": 2, "model": {"weight": torch.tensor([[3.0]])}},
+        second,
+    )
+
+    _merge_checkpoints([first, second], output, "mean")
+    state = torch.load(output, weights_only=False)
+
+    assert state["step"] == 2
+    assert state["merge_method"] == "mean"
+    assert "optimizer" not in state
+    assert state["model"]["weight"].item() == 2.0
+
+    model = torch.nn.Linear(1, 1, bias=False)
+    loaded_step = _load_model_checkpoint_weights(model, output)
+    assert loaded_step == 2
+    assert model.weight.item() == 2.0
 
 
 def test_eval_batches_are_cached_once() -> None:

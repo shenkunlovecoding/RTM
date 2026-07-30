@@ -136,6 +136,13 @@ def _merge_checkpoints(paths: list[Path], output: Path, method: str) -> None:
     _save_checkpoint(output, {"step": latest_state["step"], "model": merged, "merge_method": method, "source_checkpoints": [str(path) for path in paths]})
 
 
+def _load_model_checkpoint_weights(model, path: Path) -> int:
+    """Strictly load model-only weights without touching optimizer state."""
+    state = torch.load(path, map_location="cpu", weights_only=False)
+    model.load_state_dict(state["model"], strict=True)
+    return int(state["step"])
+
+
 def _cache_eval_batches(loader, count: int, pin_memory: bool) -> list[tuple[torch.Tensor, torch.Tensor]]:
     batches: list[tuple[torch.Tensor, torch.Tensor]] = []
     for inputs, targets in loader:
@@ -248,9 +255,15 @@ def main() -> None:
             "eod_token": config.corpus_eod_token,
             "seed": config.corpus_seed,
             "corpus_token_counts": config.corpus_token_counts,
+            "stream_order": config.corpus_stream_order,
+            "validation_strategy": config.corpus_validation_strategy,
         }
         dataset = LocalParquetChunks(split="train", **common)
-        eval_dataset = LocalParquetChunks(split="validation", **common)
+        eval_dataset = LocalParquetChunks(
+            split="validation",
+            validation_plan=dataset.validation_plan,
+            **common,
+        )
     elif config.data_source in {"huggingface", "local_parquet"}:
         data_files = config.dataset_files if config.data_source == "local_parquet" else None
         dataset = HFDatasetChunks(config.dataset_name, config.dataset_split, config.tokenizer, config.ctx_len, data_files)
@@ -531,6 +544,31 @@ def main() -> None:
         merged_path = checkpoint_dir / config.wsm_merge_output
         _merge_checkpoints(candidates, merged_path, config.wsm_merge_method)
         logger.info("wsm_merged=%s checkpoints=%d method=%s", merged_path, len(candidates), config.wsm_merge_method)
+        if config.eval_every > 0:
+            merged_step = _load_model_checkpoint_weights(model, merged_path)
+            wsm_loss, wsm_ppl, wsm_batches = _evaluate(
+                model,
+                eval_batches,
+                config,
+                device,
+                dtype,
+                loss_fn,
+                config.eval_steps,
+            )
+            logger.info(
+                "wsm_eval=%s",
+                json.dumps(
+                    {
+                        "step": merged_step,
+                        "checkpoint": str(merged_path),
+                        "eval_loss": wsm_loss,
+                        "eval_ppl": wsm_ppl,
+                        "eval_loop_steps": config.loop_max,
+                        "eval_batches": wsm_batches,
+                    },
+                    ensure_ascii=False,
+                ),
+            )
 
 
 if __name__ == "__main__":
