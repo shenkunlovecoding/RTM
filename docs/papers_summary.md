@@ -1,6 +1,6 @@
 # Papers Summary: Deep Learning Architecture & Reasoning
 
-> 35 papers on Transformer architectures, recurrent depth, latent reasoning, training dynamics, and model efficiency.
+> 38 papers on Transformer architectures, recurrent depth, latent reasoning, training dynamics, and model efficiency.
 > Full text for each paper: `papers_md/<filename>.md`
 
 ---
@@ -244,6 +244,18 @@
 
 ### Over-Tokenized Transformer
 - *Covered in Section 4 — see above.*
+### AsymKV: Homogeneous Keys, Heterogeneous Values
+- **File:** `2506.05410v1.md`
+- **Key Contribution:** Training-free KV-cache compression that merges locally homogeneous keys while preserving heterogeneous values through a lossless value representation.
+- **Evidence boundary:** The reported LongBench and memory results are author experiments; transfer to RTM-style recurrent state is not established.
+### OmniKV: Dynamic Context Selection
+- **File:** `ICLR-2025-omnikv-dynamic-context-selection-for-efficient-long-context-llms-Paper-Conference.md`
+- **Key Contribution:** Training-free, token-dropping-free KV-cache management that exploits cross-layer similarity of important tokens and supports offloading.
+- **Evidence boundary:** The reported speedup and context-length extension depend on the paper's inference stack and hardware setup.
+### Credal Transformer
+- **File:** `2510.12137v1.md`
+- **Key Contribution:** Replaces point-valued attention with a credal set to represent epistemic uncertainty and target hallucination mitigation.
+- **Evidence boundary:** This is an architectural proposal; its uncertainty and hallucination claims require independent reproduction.
 
 ---
 

@@ -9,7 +9,7 @@ Spectral Sphere Optimizer 统一称为 **ExactSSO**。
 
 ## 从哪里开始
 
-- [技术地图与证据报告](small-wide-long-context-technology-report.md)：31 篇论文的
+- [技术地图与证据报告](small-wide-long-context-technology-report.md)：34 篇论文的
   主报告和当前研究问题。
 - [愿景文档](pure-reasoning-engine.md)：早期设计假说；以主报告的证据边界为准。
 - [本地历史实验](docs/history-experiment.md)：2026-07-24 的 RWKV-7 探针、负结果
@@ -20,7 +20,8 @@ Spectral Sphere Optimizer 统一称为 **ExactSSO**。
   请以主报告为准。
 - [xHC 导入原文](xHC.md)：外部文章快照，不代表仓库已完成本地复现。
 
-原始论文在 `papers/`，转换后的 Markdown 和图片在 `papers_md/`。
+原始论文在 `papers/`，转换后的 Markdown 和图片在 `papers_md/`。新增论文的转换稿
+包括 AsymKV、Credal Transformer 和 OmniKV。
 
 ## 可运行研究代码
 
