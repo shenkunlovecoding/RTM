@@ -102,7 +102,7 @@ chunk64 + replay16 路径达到约 39,186 token/s、11,715 MiB，loss 与 chunk3
 ## 4. 启动命令
 
 ```bash
-cd /home/shenziqian666/RTM
+cd /home/shenziqian666/work/WildWest/RTM-research
 source /home/shenziqian666/miniconda3/etc/profile.d/conda.sh
 conda activate /home/shenziqian666/miniconda3/envs/RTM
 

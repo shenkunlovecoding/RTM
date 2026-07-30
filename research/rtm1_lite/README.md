@@ -69,7 +69,7 @@ Embedding
 训练入口只接收一个配置文件路径，不把模型超参数散落在命令行：
 
 ```bash
-cd /home/shenziqian666/RTM
+cd /home/shenziqian666/work/WildWest/RTM-research
 
 # MuonSphere 配方先执行一次分模块 update-RMS 标定。
 /home/shenziqian666/miniconda3/envs/RTM/bin/python \
@@ -128,7 +128,7 @@ RoPE cache；同时启用 active shared initialization 和 route-score calibrati
 仓库当前的本地 Parquet 语料使用专用配置：
 
 ```bash
-cd /home/shenziqian666/RTM
+cd /home/shenziqian666/work/WildWest/RTM-research
 
 # 可重复的全量解码和 token 重计数。
 /home/shenziqian666/miniconda3/envs/RTM/bin/python \
