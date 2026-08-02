@@ -59,20 +59,28 @@ if triton is not None:
         offsets = tl.program_id(0) * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
         mask = offsets < element_count
         matrix_index = offsets // matrix_size
+        safe_matrix_index = tl.where(mask, matrix_index, 0)
         matrix_offset = offsets - matrix_index * matrix_size
         row_index = matrix_offset // DIN
         column_index = matrix_offset - row_index * DIN
         phi_offsets = (
-            matrix_index * PHI_STRIDE_BATCH
+            safe_matrix_index * PHI_STRIDE_BATCH
             + row_index * PHI_STRIDE_ROW
             + column_index * PHI_STRIDE_COL
         )
-        radius = tl.load(radii + matrix_index).to(tl.float32)
-        sigma_value = tl.maximum(tl.load(sigma + matrix_index).to(tl.float32), EPS)
+        radius = tl.load(radii + safe_matrix_index, mask=mask, other=0.0).to(tl.float32)
+        sigma_value = tl.maximum(
+            tl.load(sigma + safe_matrix_index, mask=mask, other=1.0).to(tl.float32),
+            EPS,
+        )
         if LR_SCALAR:
             lr_value = tl.load(learning_rate).to(tl.float32)
         else:
-            lr_value = tl.load(learning_rate + matrix_index).to(tl.float32)
+            lr_value = tl.load(
+                learning_rate + safe_matrix_index,
+                mask=mask,
+                other=0.0,
+            ).to(tl.float32)
         weight_value = tl.load(weight + offsets, mask=mask).to(tl.float32)
         phi_value = tl.load(phi + phi_offsets, mask=mask).to(tl.float32)
         next_weight = weight_value * (radius / sigma_value)

@@ -73,13 +73,13 @@ cd /home/shenziqian666/RTM
 
 # MuonSphere 配方先执行一次分模块 update-RMS 标定。
 /home/shenziqian666/miniconda3/envs/RTM/bin/python \
-  -m research.rtm1_lite.measure_adamw_update_rms \
-  --config research/rtm1_lite/configs/rtm1_lite_tinystories_muonsphere.json
+  -m research.rtm1.measure_adamw_update_rms \
+  --config research/rtm1/configs/rtm1_lite_tinystories_muonsphere.json
 
 # 然后训练；配置会读取上一步生成的标定 JSON。
 /home/shenziqian666/miniconda3/envs/RTM/bin/python \
-  -m research.rtm1_lite.train \
-  --config research/rtm1_lite/configs/rtm1_lite_tinystories_muonsphere.json
+  -m research.rtm1.train \
+  --config research/rtm1/configs/rtm1_lite_tinystories_muonsphere.json
 ```
 
 配置中的 `data_path` 指向 UTF-8 文本文件；仓库附有仅用于 smoke 的
@@ -103,6 +103,35 @@ route/payload latent 投影、因果前向和增量 decode；RTM 继续保留原
 残差、可选 output gate 和 FFN。当前 XL smoke 配置为
 `configs/rtm1_xl_sl_frpa_smoke.json`，不会复用旧注意力 checkpoint。
 
+## 词表裁剪验证
+
+`slow_tokenizer.py` 提供不依赖 `pyrwkv_tokenizer` 的纯 Python RWKV 字节 tokenizer。
+`verify_rtm1_vocab_prune.py` 默认保留 EOD 和全部单字节 fallback token，将当前
+RTM-1.1-XL checkpoint 在内存中裁剪到 8,192 词并完成一次 CUDA 前向；它不会写出
+新的 checkpoint：
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 \
+  /home/shenziqian666/miniconda3/envs/RTM/bin/python \
+  scripts/verify_rtm1_vocab_prune.py
+```
+
+当前 optional token 仍按原始 ID 顺序选择，尚未使用语料频率排序；这一步只验证
+tokenizer、Embedding、untied LM head 和 loss 的结构可行性。
+
+裁剪输出中的 `pyrwkv_vocab.txt` 遵循 Rust tokenizer 的原生格式，可直接通过
+`RWKVTokenizer(vocab_filepath=...)` 加载；`vocab.txt` 是包含显式 ID 0 的慢速
+Python 实验格式。
+
+用纯 Python tokenizer 统计本地语料的确定性分层样本频率：
+
+```bash
+/home/shenziqian666/miniconda3/envs/RTM/bin/python \
+  scripts/analyze_rtm1_vocab_frequency.py --rows-per-shard 128
+```
+
+该统计会报告保留 EOD、256 个单字节 fallback 后，各候选词表大小的 token 覆盖率。
+
 先在 RTM 环境安装本地包：
 
 ```bash
@@ -117,7 +146,7 @@ RoPE cache；同时启用 active shared initialization 和 route-score calibrati
 
 ```bash
 /home/shenziqian666/miniconda3/envs/RTM/bin/python -m pip install \
-  -r research/rtm1_lite/requirements-optional.txt
+  -r research/rtm1/requirements-optional.txt
 ```
 
 本轮优化的完整 CUDA 数据、数值误差和适用边界见
@@ -125,21 +154,21 @@ RoPE cache；同时启用 active shared initialization 和 route-score calibrati
 
 ## RTM1XL 本地 2B 语料训练
 
-仓库当前的本地 Parquet 语料使用专用配置：
+仓库当前默认使用 RTM-1.1-XL 的 SL-FRPA 配置：
 
 ```bash
 cd /home/shenziqian666/RTM
 
 # 可重复的全量解码和 token 重计数。
 /home/shenziqian666/miniconda3/envs/RTM/bin/python \
-  -m research.rtm1_lite.inspect_local_corpus \
+  -m research.rtm1.inspect_local_corpus \
   data/smollm_corpus_2b data/stack_edu_python_100m \
   --validation-rows 2048 --context-length 2048 --batch-size 8
 
 # 训练或从 latest.pt 自动恢复。
 /home/shenziqian666/miniconda3/envs/RTM/bin/python \
-  -m research.rtm1_lite.train \
-  --config research/rtm1_lite/configs/rtm1_xl_corpus_1epoch_muonsphere.json
+  -m research.rtm1.train \
+  --config research/rtm1/configs/rtm1_xl_sl_frpa_corpus_05epoch_muonsphere.json
 ```
 
 `local_parquet_corpus` 数据源会按实际 token 占比交织多个语料，每个文档追加 EOD，

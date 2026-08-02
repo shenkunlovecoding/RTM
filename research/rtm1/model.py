@@ -184,6 +184,10 @@ class SLFRPAAttentionLayer(nn.Module):
         y = self.attention(self.norm_attn(x))
         return self._finish(x, y)
 
+    def prefill(self, x: torch.Tensor, cache):
+        y, cache = self.attention.prefill(self.norm_attn(x), cache)
+        return self._finish(x, y), cache
+
     def init_step_state(self, batch_size: int, device: torch.device, dtype: torch.dtype):
         return self.attention.allocate_cache(
             batch_size,
@@ -238,9 +242,33 @@ class RWKVStack(nn.Module):
             x, v_first = block(x, v_first)
         return x, v_first
 
+    def forward_sequence_state(
+        self,
+        x: torch.Tensor,
+        v_first: torch.Tensor,
+        state: dict[str, torch.Tensor],
+    ) -> tuple[torch.Tensor, torch.Tensor, dict[str, torch.Tensor]]:
+        next_kv, next_att_x, next_ffn_x = [], [], []
+        for layer_id, block in enumerate(self.blocks):
+            x, v_first, kv, att_x, ffn_x = block.forward_sequence_state(
+                x,
+                v_first,
+                state["kv"][:, layer_id],
+                state["att_x"][:, layer_id],
+                state["ffn_x"][:, layer_id],
+                detach_state=True,
+            )
+            next_kv.append(kv)
+            next_att_x.append(att_x)
+            next_ffn_x.append(ffn_x)
+        result = {
+            "kv": torch.stack(next_kv, dim=1),
+            "att_x": torch.stack(next_att_x, dim=1),
+            "ffn_x": torch.stack(next_ffn_x, dim=1),
+        }
+        return x, v_first, result
+
     def init_step_state(self, batch_size: int, device: torch.device, dtype: torch.dtype) -> dict[str, torch.Tensor]:
-        if self.blocks[0].att.config.backend != "torch":
-            raise RuntimeError("incremental RTM inference currently requires backend='torch'")
         block = self.blocks[0]
         h, n = block.att.n_head, block.att.head_size
         layers = len(self.blocks)
@@ -311,7 +339,13 @@ class ParcaeDepthPlan:
 class ParcaeDiagonalInjection(nn.Module):
     """Official Parcae diagonal state transition and Euler input injection."""
 
-    def __init__(self, dim: int, decay_target: float) -> None:
+    def __init__(
+        self,
+        dim: int,
+        decay_target: float,
+        decay_floor: float | None = None,
+        decay_ceiling: float | None = None,
+    ) -> None:
         super().__init__()
         if not 0.0 < decay_target < 1.0:
             raise ValueError("parcae_decay_target must be in (0, 1)")
@@ -320,6 +354,9 @@ class ParcaeDiagonalInjection(nn.Module):
         inverse_softplus = target_dt + math.log(-math.expm1(-target_dt))
         self.dt_bias = nn.Parameter(torch.full((dim,), inverse_softplus))
         self.B = nn.Parameter(torch.eye(dim))
+        self.injection_mode = "legacy_euler"
+        self.decay_floor = decay_floor
+        self.decay_ceiling = decay_ceiling
 
     def forward(self, state: torch.Tensor, injection: torch.Tensor) -> torch.Tensor:
         decay, injected = self.prepare(injection)
@@ -329,8 +366,16 @@ class ParcaeDiagonalInjection(nn.Module):
         """Compute loop-invariant transition terms exactly once per forward."""
         dt = F.softplus(self.dt_bias)
         decay = torch.exp(-dt * torch.exp(self.A_log)).to(dtype=injection.dtype)
+        if self.decay_floor is not None:
+            decay = decay.clamp(min=self.decay_floor, max=self.decay_ceiling)
         injected = F.linear(injection, self.B.to(dtype=injection.dtype))
-        injected = injected * dt.to(dtype=injection.dtype).view(1, 1, -1)
+        if self.injection_mode == "legacy_euler":
+            input_scale = dt
+        elif self.injection_mode == "normalized_leaky":
+            input_scale = -torch.expm1(-dt * torch.exp(self.A_log))
+        else:
+            raise ValueError(f"unsupported Parcae injection mode: {self.injection_mode!r}")
+        injected = injected * input_scale.to(dtype=injection.dtype).view(1, 1, -1)
         return decay, injected
 
     @staticmethod
@@ -340,6 +385,99 @@ class ParcaeDiagonalInjection(nn.Module):
         injected: torch.Tensor,
     ) -> torch.Tensor:
         return state * decay.view(1, 1, -1) + injected
+
+
+class _ParcaeDynamicsAccumulator:
+    """GPU-side scalar reductions for one explicitly requested loop snapshot."""
+
+    _SUM_KEYS = (
+        "state_square",
+        "next_square",
+        "delta_square",
+        "state_next_dot",
+        "retained_square",
+        "injection_square",
+    )
+
+    def __init__(self, rounds: int, tokens: int, dim: int, device: torch.device) -> None:
+        self.tokens = tokens
+        self.dim = dim
+        self.active_sequences = torch.zeros(rounds, device=device, dtype=torch.float32)
+        self.sums = {
+            key: torch.zeros(rounds, device=device, dtype=torch.float32)
+            for key in self._SUM_KEYS
+        }
+
+    @torch.no_grad()
+    def record(
+        self,
+        previous: torch.Tensor,
+        current: torch.Tensor,
+        injected: torch.Tensor,
+        decay: torch.Tensor,
+        active_indices: torch.Tensor,
+        round_indices: torch.Tensor,
+    ) -> None:
+        previous = previous.detach().index_select(0, active_indices).float()
+        current = current.detach().index_select(0, active_indices).float()
+        injected = injected.detach().index_select(0, active_indices).float()
+        decay = decay.detach().float().view(1, 1, -1)
+        delta = current - previous
+        retained = previous * decay
+        values = {
+            "state_square": previous.square().sum(dim=(1, 2)),
+            "next_square": current.square().sum(dim=(1, 2)),
+            "delta_square": delta.square().sum(dim=(1, 2)),
+            "state_next_dot": (previous * current).sum(dim=(1, 2)),
+            "retained_square": retained.square().sum(dim=(1, 2)),
+            "injection_square": injected.square().sum(dim=(1, 2)),
+        }
+        ones = torch.ones_like(round_indices, dtype=torch.float32)
+        self.active_sequences.scatter_add_(0, round_indices, ones)
+        for key, per_sequence in values.items():
+            self.sums[key].scatter_add_(0, round_indices, per_sequence)
+
+    @torch.no_grad()
+    def finish(self, decay: torch.Tensor) -> dict[str, object]:
+        populated = self.active_sequences > 0
+        active = self.active_sequences[populated]
+        element_count = active * float(self.tokens * self.dim)
+        state_square = self.sums["state_square"][populated]
+        next_square = self.sums["next_square"][populated]
+        delta_square = self.sums["delta_square"][populated]
+        retained_square = self.sums["retained_square"][populated]
+        injection_square = self.sums["injection_square"][populated]
+        dot = self.sums["state_next_dot"][populated]
+        eps = torch.finfo(torch.float32).tiny
+        state_rms = (state_square / element_count).sqrt()
+        retained_rms = (retained_square / element_count).sqrt()
+        injection_rms = (injection_square / element_count).sqrt()
+        update_ratio = (delta_square / state_square.clamp_min(eps)).sqrt()
+        adjacent_cosine = dot / (state_square * next_square).sqrt().clamp_min(eps)
+        injection_retained_ratio = injection_rms / retained_rms.clamp_min(eps)
+        decay_quantiles = torch.quantile(
+            decay.detach().float(),
+            torch.tensor([0.05, 0.5, 0.95], device=decay.device),
+        )
+
+        def numbers(value: torch.Tensor) -> list[float]:
+            return [float(item) for item in value.cpu()]
+
+        return {
+            "round": list(range(int(active.numel()))),
+            "active_sequences": [int(item) for item in active.cpu()],
+            "state_rms": numbers(state_rms),
+            "update_ratio": numbers(update_ratio),
+            "adjacent_cosine": numbers(adjacent_cosine),
+            "injection_rms": numbers(injection_rms),
+            "retained_rms": numbers(retained_rms),
+            "injection_retained_ratio": numbers(injection_retained_ratio),
+            "decay_quantiles": {
+                "p05": float(decay_quantiles[0]),
+                "p50": float(decay_quantiles[1]),
+                "p95": float(decay_quantiles[2]),
+            },
+        }
 
 
 class ParcaeLoop(nn.Module):
@@ -353,11 +491,15 @@ class ParcaeLoop(nn.Module):
         state_init: str,
         state_init_std: float | None,
         active_subbatch: bool = True,
+        decay_floor: float | None = None,
+        decay_ceiling: float | None = None,
     ) -> None:
         super().__init__()
         self.body = body
         self.pre_norm = RMSNorm(dim)
-        self.injection = ParcaeDiagonalInjection(dim, decay_target)
+        self.injection = ParcaeDiagonalInjection(
+            dim, decay_target, decay_floor, decay_ceiling
+        )
         self.output_projection = nn.Linear(dim, dim, bias=False)
         nn.init.eye_(self.output_projection.weight)
         self.state_init = state_init
@@ -444,6 +586,7 @@ class ParcaeLoop(nn.Module):
         x: torch.Tensor,
         steps: int | ParcaeDepthPlan,
         v_first: torch.Tensor | list[torch.Tensor],
+        collect_diagnostics: bool = False,
     ) -> tuple[torch.Tensor, torch.Tensor | list[torch.Tensor]]:
         injection = self.pre_norm(x)
         if not self.training:
@@ -452,12 +595,37 @@ class ParcaeLoop(nn.Module):
             state = self._initialize_state(injection)
         decay, injected = self.injection.prepare(injection)
         if isinstance(steps, int):
+            accumulator = (
+                _ParcaeDynamicsAccumulator(steps, x.shape[1], x.shape[2], x.device)
+                if collect_diagnostics
+                else None
+            )
+            active_indices = torch.arange(x.shape[0], device=x.device)
             for _ in range(steps):
+                previous = state
                 state, v_first = self._step_prepared(
                     state, decay, injected, v_first
                 )
+                if accumulator is not None:
+                    round_indices = torch.full(
+                        (x.shape[0],),
+                        _,
+                        device=x.device,
+                        dtype=torch.long,
+                    )
+                    accumulator.record(
+                        previous,
+                        state,
+                        injected,
+                        decay,
+                        active_indices,
+                        round_indices,
+                    )
             self.last_active_sequence_steps = steps * x.shape[0]
             self.last_full_batch_equivalent_steps = float(steps)
+            if accumulator is not None:
+                self.last_dynamics = accumulator.finish(decay)
+                self.last_dynamics["sampled_microbatch_sequences"] = x.shape[0]
             return self.output_projection(state), v_first
 
         no_grad_steps = steps.no_grad_steps.detach().cpu()
@@ -475,6 +643,43 @@ class ParcaeLoop(nn.Module):
             v_first = self._index_rows(v_first, sort_device)
             no_grad_steps = no_grad_steps.index_select(0, sort_order)
             with_grad_steps = with_grad_steps.index_select(0, sort_order)
+        accumulator = (
+            _ParcaeDynamicsAccumulator(
+                int(total_steps.max()),
+                x.shape[1],
+                x.shape[2],
+                x.device,
+            )
+            if collect_diagnostics
+            else None
+        )
+        completed_rounds = torch.zeros(
+            x.shape[0], device=x.device, dtype=torch.long
+        )
+
+        def record_dynamics(
+            previous: torch.Tensor,
+            current: torch.Tensor,
+            active: torch.Tensor,
+        ) -> None:
+            if accumulator is None:
+                return
+            active_indices = active.nonzero(as_tuple=False).flatten().to(x.device)
+            round_indices = completed_rounds.index_select(0, active_indices)
+            accumulator.record(
+                previous,
+                current,
+                injected,
+                decay,
+                active_indices,
+                round_indices,
+            )
+            completed_rounds.index_add_(
+                0,
+                active_indices,
+                torch.ones_like(active_indices),
+            )
+
         self.last_active_sequence_steps = int((no_grad_steps + with_grad_steps).sum())
         self.last_full_batch_equivalent_steps = (
             self.last_active_sequence_steps / max(1, x.shape[0])
@@ -483,6 +688,7 @@ class ParcaeLoop(nn.Module):
             for step in range(int(no_grad_steps.max())):
                 active = step < no_grad_steps
                 if bool(active.any()):
+                    previous = state
                     if self.active_subbatch and isinstance(v_first, torch.Tensor):
                         state, v_first = self._run_active_step(
                             state, decay, injected, active, v_first
@@ -493,9 +699,11 @@ class ParcaeLoop(nn.Module):
                         )
                         mask = active.to(device=x.device).view(-1, 1, 1)
                         state = torch.where(mask, next_state, state)
+                    record_dynamics(previous, state, active)
         for step in range(int(with_grad_steps.max())):
             active = step < with_grad_steps
             if bool(active.any()):
+                previous = state
                 if self.active_subbatch and isinstance(v_first, torch.Tensor):
                     state, v_first = self._run_active_step(
                         state, decay, injected, active, v_first
@@ -506,6 +714,10 @@ class ParcaeLoop(nn.Module):
                     )
                     mask = active.to(device=x.device).view(-1, 1, 1)
                     state = torch.where(mask, next_state, state)
+                record_dynamics(previous, state, active)
+        if accumulator is not None:
+            self.last_dynamics = accumulator.finish(decay)
+            self.last_dynamics["sampled_microbatch_sequences"] = x.shape[0]
         inverse_device = inverse_order.to(device=state.device)
         return (
             self.output_projection(state).index_select(0, inverse_device),
@@ -550,6 +762,11 @@ class RTM1Lite(nn.Module):
             config.parcae_state_init,
             config.parcae_state_init_std,
             config.parcae_active_subbatch,
+            config.parcae_decay_floor,
+            config.parcae_decay_ceiling,
+        )
+        self.loop_body.injection.injection_mode = getattr(
+            config, "parcae_injection_mode", "legacy_euler"
         )
         self.coda = RWKVStack(config, 2, layer_offset=5)
         self.attnres = AttnResInterface(config.n_embd, num_targets=3)
@@ -623,6 +840,13 @@ class RTM1Lite(nn.Module):
         if backprop_depth > mean_recurrence:
             raise ValueError("parcae_mean_backprop_depth cannot exceed parcae_mean_recurrence")
 
+        mixed_depths = self.config.parcae_backprop_depths
+        mixed_probs = self.config.parcae_backprop_depth_probs
+        if mixed_depths is not None:
+            depth_values = torch.tensor(mixed_depths, dtype=torch.long)
+            depth_probs = torch.tensor(mixed_probs, dtype=torch.float32)
+            depth_probs = depth_probs / depth_probs.sum()
+            backprop_depth = float((depth_values.float() * depth_probs).sum())
         forward_only_mean = mean_recurrence - backprop_depth
         curriculum_steps = self.config.parcae_curriculum_steps
         if curriculum_steps > 0 and global_step < curriculum_steps:
@@ -636,8 +860,25 @@ class RTM1Lite(nn.Module):
         if self.config.parcae_sampling_scheme != "poisson-truncated-full":
             raise ValueError("only poisson-truncated-full Parcae sampling is supported")
         shape = (batch_size,) if self.config.parcae_per_sequence else (1,)
+        if mixed_depths is None:
+            selected_depth = None
+        else:
+            selected = torch.multinomial(
+                depth_probs,
+                batch_size if self.config.parcae_per_sequence else 1,
+                replacement=True,
+            )
+            selected_depth = depth_values.index_select(0, selected)
         total = torch.poisson(torch.full(shape, float(forward_only_mean + backprop_depth))).long().clamp_min_(1)
-        differentiable = total.clamp_max(backprop_depth)
+        if selected_depth is not None:
+            # A selected differentiable depth is a contract, not merely an
+            # upper bound.  Avoid Poisson totals < 4 silently truncating the
+            # 15% depth-4 branch to depth 1--3.
+            total = torch.maximum(total, selected_depth)
+        if mixed_depths is None:
+            differentiable = total.clamp_max(int(backprop_depth))
+        else:
+            differentiable = torch.minimum(total, selected_depth)
         no_grad = total - differentiable
         if not self.config.parcae_per_sequence:
             no_grad = no_grad.expand(batch_size)
@@ -694,7 +935,12 @@ class RTM1Lite(nn.Module):
             )
         if self.config.attnres_enabled:
             history.append(x)
-            candidate, v_first = self.loop_body(x, loop_steps, v_first)
+            candidate, v_first = self.loop_body(
+                x,
+                loop_steps,
+                v_first,
+                collect_diagnostics=collect_diagnostics,
+            )
             if collect_diagnostics:
                 self.last_residual_rms["loop_candidate"] = rms(candidate)
             x = self.attnres(
@@ -716,7 +962,12 @@ class RTM1Lite(nn.Module):
                 collect_diagnostics=collect_diagnostics,
             )
         else:
-            x, v_first = self.loop_body(x, loop_steps, v_first)
+            x, v_first = self.loop_body(
+                x,
+                loop_steps,
+                v_first,
+                collect_diagnostics=collect_diagnostics,
+            )
             x, v_first = self.coda(x, v_first)
         if collect_diagnostics:
             self.last_residual_rms["loop_or_coda"] = rms(x)
@@ -769,13 +1020,7 @@ class RTM1Lite(nn.Module):
         return self.lm_head(x)
 
     def init_incremental_state(self, batch_size: int, *, device: torch.device | None = None) -> dict:
-        """Create a stateful single-token decoder state.
-
-        This path is intentionally Torch-backend only until the fused CUDA
-        kernels expose external recurrent state tensors.
-        """
-        if self.config.backend != "torch":
-            raise RuntimeError("stateful incremental inference requires config.backend='torch'")
+        """Create state shared by batched prefill and single-token decode."""
         device = device or self.emb.weight.device
         dtype = self.emb.weight.dtype
         loop_states = []
@@ -788,7 +1033,126 @@ class RTM1Lite(nn.Module):
             "prelude": self.prelude.init_step_state(batch_size, device, dtype),
             "loop": loop_states,
             "coda": self.coda.init_step_state(batch_size, device, dtype),
+            "position": 0,
+            "loop_steps": None,
         }
+
+    def _resolve_incremental_steps(
+        self,
+        state: dict,
+        loop_steps: int | None,
+    ) -> int:
+        steps = self.config.loop_max if loop_steps is None else loop_steps
+        if not 1 <= steps <= len(state["loop"]):
+            raise ValueError(
+                f"loop_steps must be in [1, {len(state['loop'])}], got {steps}"
+            )
+        previous_steps = state.get("loop_steps")
+        if previous_steps is not None and previous_steps != steps:
+            raise ValueError(
+                "loop_steps cannot change after incremental state has advanced: "
+                f"state uses {previous_steps}, requested {steps}"
+            )
+        state["loop_steps"] = steps
+        return steps
+
+    @torch.no_grad()
+    def prefill_incremental(
+        self,
+        token_ids: torch.Tensor,
+        state: dict,
+        *,
+        loop_steps: int | None = None,
+        return_all_logits: bool = False,
+        chunk_size: int | None = None,
+    ) -> tuple[torch.Tensor, dict]:
+        """Append a batched prompt, optionally in bounded prefill chunks."""
+        if self.config.attention_impl != "sl_frpa":
+            raise RuntimeError(
+                "batched incremental prefill requires attention_impl='sl_frpa'"
+            )
+        if self.config.value_residual_mode != "native":
+            raise RuntimeError(
+                "batched incremental prefill currently requires "
+                "value_residual_mode='native'"
+            )
+        if token_ids.ndim != 2:
+            raise ValueError(
+                f"prefill token_ids must be [batch, time], got {tuple(token_ids.shape)}"
+            )
+        if token_ids.shape[1] < 1:
+            raise ValueError("prefill requires at least one token")
+        steps = self._resolve_incremental_steps(state, loop_steps)
+        if chunk_size is not None and chunk_size < 1:
+            raise ValueError(f"chunk_size must be positive, got {chunk_size}")
+        chunk_size = token_ids.shape[1] if chunk_size is None else chunk_size
+        outputs = []
+        for begin in range(0, token_ids.shape[1], chunk_size):
+            outputs.append(self._prefill_incremental_chunk(
+                token_ids[:, begin:begin + chunk_size],
+                state,
+                steps=steps,
+                return_all_logits=return_all_logits,
+            ))
+        if return_all_logits:
+            return torch.cat(outputs, dim=1), state
+        return outputs[-1], state
+
+    def _prefill_incremental_chunk(
+        self,
+        token_ids: torch.Tensor,
+        state: dict,
+        *,
+        steps: int,
+        return_all_logits: bool,
+    ) -> torch.Tensor:
+        start = state.get("position", 0)
+        end = start + token_ids.shape[1]
+        for index in range(steps):
+            cache = state["loop"][index]["attention"]
+            if cache.position != start:
+                raise ValueError(
+                    f"loop {index} attention cache position mismatch: "
+                    f"position={cache.position}, expected={start}"
+                )
+            if end > cache.capacity:
+                raise ValueError(
+                    f"prefill end position {end} exceeds cache capacity "
+                    f"{cache.capacity}"
+                )
+
+        x = self.emb(token_ids)
+        v_first = torch.empty_like(x)
+        x, v_first, state["prelude"] = self.prelude.forward_sequence_state(
+            x, v_first, state["prelude"]
+        )
+
+        injection = self.loop_body.pre_norm(x)
+        latent = self.loop_body.inference_state.to(
+            dtype=x.dtype, device=x.device
+        ).expand_as(injection)
+        for index in range(steps):
+            loop_state = state["loop"][index]
+            latent = self.loop_body.injection(latent, injection)
+            latent, v_first, loop_state["rwkv"] = (
+                self.loop_body.body[0].forward_sequence_state(
+                    latent,
+                    v_first,
+                    loop_state["rwkv"],
+                )
+            )
+            latent, loop_state["attention"] = self.loop_body.body[1].prefill(
+                latent, loop_state["attention"]
+            )
+
+        x = self.loop_body.output_projection(latent)
+        x, v_first, state["coda"] = self.coda.forward_sequence_state(
+            x, v_first, state["coda"]
+        )
+        x = self.norm(x)
+        state["position"] = end
+        logits_input = x if return_all_logits else x[:, -1]
+        return self.lm_head(logits_input)
 
     @torch.no_grad()
     def forward_incremental(
@@ -799,13 +1163,9 @@ class RTM1Lite(nn.Module):
         loop_steps: int | None = None,
     ) -> tuple[torch.Tensor, dict]:
         """Decode one token using RWKV recurrent state and Attention K/V caches."""
-        if self.config.backend != "torch":
-            raise RuntimeError("stateful incremental inference requires config.backend='torch'")
         if token_ids.ndim != 1:
             raise ValueError(f"token_ids must be [batch], got {tuple(token_ids.shape)}")
-        steps = self.config.loop_max if loop_steps is None else loop_steps
-        if not 1 <= steps <= len(state["loop"]):
-            raise ValueError(f"loop_steps must be in [1, {len(state['loop'])}], got {steps}")
+        steps = self._resolve_incremental_steps(state, loop_steps)
         x = self.emb(token_ids).unsqueeze(1)
         v_first: torch.Tensor | list[torch.Tensor] = (
             [] if self.config.value_residual_mode == "attnres"
@@ -827,6 +1187,7 @@ class RTM1Lite(nn.Module):
             self.loop_body.output_projection(latent), v_first, state["coda"]
         )
         x = self.norm(x)
+        state["position"] = state.get("position", 0) + 1
         return self.lm_head(x[:, 0]), state
 
     def parameter_report(self) -> dict[str, int]:

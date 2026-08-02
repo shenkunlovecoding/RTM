@@ -1,7 +1,7 @@
 # 小、宽、长上下文模型：论文技术地图与证据报告
 
 > 版本：2026-07-25  
-> 范围：31 篇转换稿、2 篇新增 PDF 直读论文，以及愿景文档
+> 范围：34 篇转换稿，以及愿景文档
 > `pure-reasoning-engine.md`。
 > 原则：本报告整理候选技术、证据和边界，不预设最终采用 Transformer、
 > RWKV、Mamba、循环块、外部记忆或任何特定组合。
@@ -325,7 +325,26 @@ persistent KV，从而增加 temporal depth；IO-aware tiling 降低训练和 pr
 它把事实和局部模式从计算 backbone 卸载，但不是对运行时历史的任意可寻址
 episodic memory，也存在哈希碰撞和多义性问题。
 
-### 5.5 输入表示与 token 数量
+### 5.5 KV cache 的结构化压缩
+长上下文推理的另一条路线不是把历史压进固定状态，而是减少或重用 KV cache：
+
+- **AsymKV** 观察到相邻 key 的局部相似性与 value 的异质性并不对称，因此将 key
+  合并和 value 压缩分开处理；这是 KV cache 压缩的结构假设，不等同于 RWKV 的
+  常量状态。
+- **OmniKV** 利用同一次生成迭代中跨层重要 token 的相似性，避免直接按当前层的
+  attention 分数丢弃 token，并面向 offloading 优化显存占用。
+
+两篇论文都报告了作者实验中的长上下文收益，但其 kernel、offload 和硬件路径尚未
+在本仓库的 RTM 推理实现中复现。它们适合作为“显式历史缓存”的对照轴，而不是直接
+替代 recurrent state。
+
+### 5.6 不确定性建模的旁支
+Credal Transformer 用分布集合而非单个 attention 分布表示不确定性，试图把集合大小
+作为可微的 epistemic uncertainty 信号。它与长上下文容量不是同一问题：前者关注
+“模型是否知道自己不确定”，后者关注“历史能否被保存和召回”。目前仅将其作为架构
+候选，不把论文报告的 hallucination 改善视为已验证结论。
+
+### 5.7 输入表示与 token 数量
 
 **Over-Tokenized Transformer** 使用更大的层级 n-gram 输入词表，减少有效序列
 步数，并将局部短语编码到稀疏 embedding。

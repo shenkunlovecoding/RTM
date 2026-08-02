@@ -21,6 +21,7 @@ from .muonsphere_kernels import (
     muonsphere_group_step_with_sigma,
     ordinary_muon_group_step,
 )
+from .muonsphere_cuda import cuda_ext_muonsphere_group_step_with_sigma
 from .muonsphere_triton import (
     is_triton_available,
     triton_muonsphere_group_step_with_sigma,
@@ -97,15 +98,23 @@ class SpectralOptimizerBase(Optimizer):
     ) -> None:
         if spectral_update_interval < 1:
             raise ValueError("spectral_update_interval must be >= 1")
-        if kernel_backend not in {"torch", "triton"}:
-            raise ValueError("kernel_backend must be 'torch' or 'triton'")
-        if kernel_backend == "triton" and not is_triton_available():
-            raise RuntimeError("kernel_backend='triton' requires the triton package")
+        if kernel_backend not in {"torch", "triton", "cuda_ext"}:
+            raise ValueError("kernel_backend must be 'torch', 'triton', or 'cuda_ext'")
+        if kernel_backend in {"triton", "cuda_ext"} and not is_triton_available():
+            raise RuntimeError(f"kernel_backend='{kernel_backend}' requires the triton package")
         if matmul_precision not in {"highest", "high", "medium"}:
             raise ValueError(
                 "matmul_precision must be 'highest', 'high', or 'medium'"
             )
         named_params = self._coerce_named_parameters(params)
+        if (
+            kernel_backend == "cuda_ext"
+            and not use_fp32_master
+            and any(param.dtype != torch.float32 for _, param in named_params)
+        ):
+            raise ValueError(
+                "kernel_backend='cuda_ext' requires FP32 parameters or use_fp32_master=True"
+            )
         defaults = {
             "lr": lr,
             "momentum": momentum,
@@ -459,11 +468,12 @@ class SpectralOptimizerBase(Optimizer):
                 self._stats_counts["num_retractions"] += active_count
                 self._stats_counts["num_power_iters"] += active_count * group["correction_power_steps"]
                 self._stats_counts["num_msign_calls"] += active_count
-                step_fn = (
-                    triton_muonsphere_group_step_with_sigma
-                    if group["kernel_backend"] == "triton"
-                    else muonsphere_group_step_with_sigma
-                )
+                if group["kernel_backend"] == "cuda_ext":
+                    step_fn = cuda_ext_muonsphere_group_step_with_sigma
+                elif group["kernel_backend"] == "triton":
+                    step_fn = triton_muonsphere_group_step_with_sigma
+                else:
+                    step_fn = muonsphere_group_step_with_sigma
                 kwargs = {
                     "power_steps": group["correction_power_steps"],
                     "msign_method": group["msign_method"],
@@ -806,38 +816,68 @@ class StagedMuonSphere(MuonSphere):
                 )
                 ordinary_step_fn = (
                     triton_ordinary_muon_group_step
-                    if group["kernel_backend"] == "triton"
+                    if group["kernel_backend"] in {"triton", "cuda_ext"}
                     else ordinary_muon_group_step
                 )
-                next_w, next_m, next_u, next_v, next_sigma = ordinary_step_fn(
-                    weights,
-                    buffers["grads"][:count],
-                    buffers["momenta"][:count],
-                    buffers["u"][:count],
-                    buffers["v"][:count],
-                    lrs,
-                    beta.to(weights.device),
-                    # The MuonSphere paper recipe is decay-free for matrix
-                    # parameters; AdamW fallback parameters keep their own WD.
-                    weight_decay=0.0,
-                    msign_method=group["msign_method"],
-                    msign_steps=group["msign_steps"],
-                    power_steps=group["correction_power_steps"],
-                    eps=group["eps"],
-                    nesterov=group["nesterov"],
-                )
+                if getattr(self, "profile_ranges", False):
+                    with torch.profiler.record_function("muon/cold_update"):
+                        next_w, next_m, next_u, next_v, next_sigma = ordinary_step_fn(
+                            weights,
+                            buffers["grads"][:count],
+                            buffers["momenta"][:count],
+                            buffers["u"][:count],
+                            buffers["v"][:count],
+                            lrs,
+                            beta.to(weights.device),
+                            # The MuonSphere paper recipe is decay-free for matrix
+                            # parameters; AdamW fallback parameters keep their own WD.
+                            weight_decay=0.0,
+                            msign_method=group["msign_method"],
+                            msign_steps=group["msign_steps"],
+                            power_steps=group["correction_power_steps"],
+                            eps=group["eps"],
+                            nesterov=group["nesterov"],
+                        )
+                else:
+                    next_w, next_m, next_u, next_v, next_sigma = ordinary_step_fn(
+                        weights,
+                        buffers["grads"][:count],
+                        buffers["momenta"][:count],
+                        buffers["u"][:count],
+                        buffers["v"][:count],
+                        lrs,
+                        beta.to(weights.device),
+                        weight_decay=0.0,
+                        msign_method=group["msign_method"],
+                        msign_steps=group["msign_steps"],
+                        power_steps=group["correction_power_steps"],
+                        eps=group["eps"],
+                        nesterov=group["nesterov"],
+                    )
                 self._stats_counts["num_cold_muon_updates"] += count
                 self._stats_counts["num_msign_calls"] += count
                 self._stats_counts["num_power_iters"] += count * group["correction_power_steps"]
-                for index, spec in enumerate(cold_specs):
-                    self._store_weight(spec, next_w[index])
-                    self._store_spectral_state(
-                        spec,
-                        next_m[index],
-                        next_u[index],
-                        next_v[index],
-                        next_sigma[index],
-                    )
+                if getattr(self, "profile_ranges", False):
+                    with torch.profiler.record_function("muon/cold_store_master"):
+                        for index, spec in enumerate(cold_specs):
+                            self._store_weight(spec, next_w[index])
+                            self._store_spectral_state(
+                                spec,
+                                next_m[index],
+                                next_u[index],
+                                next_v[index],
+                                next_sigma[index],
+                            )
+                else:
+                    for index, spec in enumerate(cold_specs):
+                        self._store_weight(spec, next_w[index])
+                        self._store_spectral_state(
+                            spec,
+                            next_m[index],
+                            next_u[index],
+                            next_v[index],
+                            next_sigma[index],
+                        )
                 pending_cold_specs.extend(cold_specs)
                 pending_cold_sigmas.append(next_sigma.detach())
 
@@ -857,45 +897,81 @@ class StagedMuonSphere(MuonSphere):
                     device=weights.device,
                     dtype=torch.float32,
                 )
-                sphere_step_fn = (
-                    triton_muonsphere_group_step_with_sigma
-                    if group["kernel_backend"] == "triton"
-                    else muonsphere_group_step_with_sigma
-                )
-                next_w, next_m, next_u, next_v, next_sigma = sphere_step_fn(
-                    weights,
-                    buffers["grads"][:count],
-                    buffers["momenta"][:count],
-                    buffers["u"][:count],
-                    buffers["v"][:count],
-                    radii,
-                    lrs,
-                    beta.to(weights.device),
-                    power_steps=group["correction_power_steps"],
-                    msign_method=group["msign_method"],
-                    msign_steps=group["msign_steps"],
-                    eps=group["eps"],
-                    nesterov=group["nesterov"],
-                )
+                if group["kernel_backend"] == "cuda_ext":
+                    sphere_step_fn = cuda_ext_muonsphere_group_step_with_sigma
+                elif group["kernel_backend"] == "triton":
+                    sphere_step_fn = triton_muonsphere_group_step_with_sigma
+                else:
+                    sphere_step_fn = muonsphere_group_step_with_sigma
+                if getattr(self, "profile_ranges", False):
+                    with torch.profiler.record_function("muon/sphere_update_retract"):
+                        next_w, next_m, next_u, next_v, next_sigma = sphere_step_fn(
+                            weights,
+                            buffers["grads"][:count],
+                            buffers["momenta"][:count],
+                            buffers["u"][:count],
+                            buffers["v"][:count],
+                            radii,
+                            lrs,
+                            beta.to(weights.device),
+                            power_steps=group["correction_power_steps"],
+                            msign_method=group["msign_method"],
+                            msign_steps=group["msign_steps"],
+                            eps=group["eps"],
+                            nesterov=group["nesterov"],
+                        )
+                else:
+                    next_w, next_m, next_u, next_v, next_sigma = sphere_step_fn(
+                        weights,
+                        buffers["grads"][:count],
+                        buffers["momenta"][:count],
+                        buffers["u"][:count],
+                        buffers["v"][:count],
+                        radii,
+                        lrs,
+                        beta.to(weights.device),
+                        power_steps=group["correction_power_steps"],
+                        msign_method=group["msign_method"],
+                        msign_steps=group["msign_steps"],
+                        eps=group["eps"],
+                        nesterov=group["nesterov"],
+                    )
                 self._stats_counts["num_retractions"] += count
                 self._stats_counts["num_power_iters"] += count * group["correction_power_steps"]
                 self._stats_counts["num_msign_calls"] += count
                 self._record_sigma_stats(next_sigma, radii)
-                for index, spec in enumerate(sphere_specs):
-                    self._store_weight(spec, next_w[index])
-                    self._store_spectral_state(
-                        spec,
-                        next_m[index],
-                        next_u[index],
-                        next_v[index],
-                        next_sigma[index],
-                    )
-                    self._advance_transition(spec)
+                if getattr(self, "profile_ranges", False):
+                    with torch.profiler.record_function("muon/sphere_store_master"):
+                        for index, spec in enumerate(sphere_specs):
+                            self._store_weight(spec, next_w[index])
+                            self._store_spectral_state(
+                                spec,
+                                next_m[index],
+                                next_u[index],
+                                next_v[index],
+                                next_sigma[index],
+                            )
+                            self._advance_transition(spec)
+                else:
+                    for index, spec in enumerate(sphere_specs):
+                        self._store_weight(spec, next_w[index])
+                        self._store_spectral_state(
+                            spec,
+                            next_m[index],
+                            next_u[index],
+                            next_v[index],
+                            next_sigma[index],
+                        )
+                        self._advance_transition(spec)
         if pending_cold_specs:
             # Cold matrices belong to disjoint shape groups, so their phase
             # decisions have no same-step dependencies.  Transfer all sigma
             # scalars together to avoid one host synchronization per shape.
-            sigma_values = torch.cat(pending_cold_sigmas).cpu().tolist()
+            if getattr(self, "profile_ranges", False):
+                with torch.profiler.record_function("muon/cold_phase_host_sync"):
+                    sigma_values = torch.cat(pending_cold_sigmas).cpu().tolist()
+            else:
+                sigma_values = torch.cat(pending_cold_sigmas).cpu().tolist()
             for spec, sigma_value in zip(
                 pending_cold_specs,
                 sigma_values,

@@ -3,6 +3,7 @@
 > 实测日期：2026-07-28  
 > GPU：NVIDIA GeForce RTX 5080 16 GB  
 > 软件：PyTorch 2.11.0、CUDA 12.8  
+> 状态：历史 causal RTM-1-XL 训练记录，不是当前默认 checkpoint；当前默认为 RTM-1.1-XL（SL-FRPA），见 `research/rtm1/configs/rtm1_xl_sl_frpa_corpus_05epoch_muonsphere.json`。
 > 模型：RTM1XL，150,049,536 个可训练参数（untied LM head）
 > 优化器：MuonSphere；embedding、LM head、非二维参数、`att.r_k` 和 Parcae
 > 控制矩阵仍由 AdamW 更新。
@@ -106,8 +107,8 @@ cd /home/shenziqian666/RTM
 source /home/shenziqian666/miniconda3/etc/profile.d/conda.sh
 conda activate /home/shenziqian666/miniconda3/envs/RTM
 
-python -m research.rtm1_lite.train \
-  --config research/rtm1_lite/configs/rtm1_xl_corpus_1epoch_muonsphere.json
+python -m research.rtm1.train \
+  --config research/rtm1/configs/rtm1_xl_corpus_1epoch_muonsphere.json
 ```
 
 进程中断后重新执行同一命令即可从 `latest.pt` 恢复。正式输出目录是

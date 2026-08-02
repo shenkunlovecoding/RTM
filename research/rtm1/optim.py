@@ -25,7 +25,9 @@ class FP32MasterAdamW:
         *,
         betas: tuple[float, float],
         eps: float,
+        profile_ranges: bool = False,
     ) -> None:
+        self.profile_ranges = profile_ranges
         self.model_parameters: list[torch.nn.Parameter] = []
         self.master_parameters: list[torch.nn.Parameter] = []
         master_groups: list[dict] = []
@@ -55,6 +57,28 @@ class FP32MasterAdamW:
 
     @torch.no_grad()
     def step(self) -> None:
+        if self.profile_ranges:
+            with torch.profiler.record_function("optim/adamw_grad_to_master"):
+                for model_parameter, master_parameter in zip(
+                    self.model_parameters,
+                    self.master_parameters,
+                    strict=True,
+                ):
+                    master_parameter.grad = (
+                        None
+                        if model_parameter.grad is None
+                        else model_parameter.grad.detach().float()
+                    )
+            with torch.profiler.record_function("optim/adamw_kernel"):
+                self.optimizer.step()
+            with torch.profiler.record_function("optim/adamw_master_to_model"):
+                for model_parameter, master_parameter in zip(
+                    self.model_parameters,
+                    self.master_parameters,
+                    strict=True,
+                ):
+                    model_parameter.copy_(master_parameter.to(dtype=model_parameter.dtype))
+            return
         for model_parameter, master_parameter in zip(
             self.model_parameters,
             self.master_parameters,
@@ -114,6 +138,14 @@ class DualOptimizer:
 
     matrix_optimizer: torch.optim.Optimizer | None
     adamw_optimizer: torch.optim.AdamW | FP32MasterAdamW
+    profile_ranges: bool = False
+
+    def set_profile_ranges(self, enabled: bool) -> None:
+        self.profile_ranges = enabled
+        if self.matrix_optimizer is not None:
+            setattr(self.matrix_optimizer, "profile_ranges", enabled)
+        if isinstance(self.adamw_optimizer, FP32MasterAdamW):
+            self.adamw_optimizer.profile_ranges = enabled
 
     def zero_grad(self) -> None:
         if self.matrix_optimizer is not None:
@@ -121,6 +153,13 @@ class DualOptimizer:
         self.adamw_optimizer.zero_grad(set_to_none=True)
 
     def step(self) -> None:
+        if self.profile_ranges:
+            if self.matrix_optimizer is not None:
+                with torch.profiler.record_function("optim/matrix_step"):
+                    self.matrix_optimizer.step()
+            with torch.profiler.record_function("optim/adamw_step"):
+                self.adamw_optimizer.step()
+            return
         if self.matrix_optimizer is not None:
             self.matrix_optimizer.step()
         self.adamw_optimizer.step()
@@ -137,6 +176,16 @@ class DualOptimizer:
         self.adamw_optimizer.load_state_dict(state["adamw"])
 
 
+def _lr_role(names: list[str]) -> str:
+    """Classify an AdamW group for post-vocabulary-surgery LR recovery."""
+    vocab_names = {"emb.weight", "lm_head.weight"}
+    has_vocab = any(name in vocab_names for name in names)
+    has_backbone = any(name not in vocab_names for name in names)
+    if has_vocab and has_backbone:
+        return "mixed"
+    return "vocab" if has_vocab else "backbone"
+
+
 def _adam_groups(
     named_params: list[tuple[str, torch.nn.Parameter]],
     lr: float,
@@ -144,39 +193,55 @@ def _adam_groups(
     attnres_lr: float | None = None,
     attnres_weight_decay: float | None = None,
 ) -> list[dict]:
-    no_decay: list[torch.nn.Parameter] = []
-    decay: list[torch.nn.Parameter] = []
-    double_lr: list[torch.nn.Parameter] = []
-    attnres: list[torch.nn.Parameter] = []
+    no_decay: list[tuple[str, torch.nn.Parameter]] = []
+    decay: list[tuple[str, torch.nn.Parameter]] = []
+    double_lr: list[tuple[str, torch.nn.Parameter]] = []
+    attnres: list[tuple[str, torch.nn.Parameter]] = []
     for name, param in named_params:
         if not param.requires_grad:
             continue
         if name.startswith("attnres."):
-            attnres.append(param)
+            attnres.append((name, param))
         elif "att.w0" in name:
-            double_lr.append(param)
+            double_lr.append((name, param))
         elif (
             param.ndim >= 2
             and name.endswith(".weight")
             and not name.startswith("loop_body.output_projection.")
             and weight_decay > 0
         ):
-            decay.append(param)
+            decay.append((name, param))
         else:
-            no_decay.append(param)
-    groups = [{"params": no_decay, "lr": lr, "weight_decay": 0.0, "lr_scale": 1.0}]
+            no_decay.append((name, param))
+
+    def make_group(
+        items: list[tuple[str, torch.nn.Parameter]],
+        *,
+        group_lr: float,
+        group_weight_decay: float,
+        lr_scale: float,
+    ) -> dict:
+        return {
+            "params": [param for _name, param in items],
+            "lr": group_lr,
+            "weight_decay": group_weight_decay,
+            "lr_scale": lr_scale,
+            "lr_role": _lr_role([name for name, _param in items]),
+        }
+
+    groups = [make_group(no_decay, group_lr=lr, group_weight_decay=0.0, lr_scale=1.0)]
     if decay:
-        groups.append({"params": decay, "lr": lr, "weight_decay": weight_decay, "lr_scale": 1.0})
+        groups.append(make_group(decay, group_lr=lr, group_weight_decay=weight_decay, lr_scale=1.0))
     if double_lr:
-        groups.append({"params": double_lr, "lr": 2.0 * lr, "weight_decay": 0.0, "lr_scale": 2.0})
+        groups.append(make_group(double_lr, group_lr=2.0 * lr, group_weight_decay=0.0, lr_scale=2.0))
     if attnres:
         effective_lr = lr if attnres_lr is None else attnres_lr
-        groups.append({
-            "params": attnres,
-            "lr": effective_lr,
-            "weight_decay": 0.0 if attnres_weight_decay is None else attnres_weight_decay,
-            "lr_scale": effective_lr / lr,
-        })
+        groups.append(make_group(
+            attnres,
+            group_lr=effective_lr,
+            group_weight_decay=0.0 if attnres_weight_decay is None else attnres_weight_decay,
+            lr_scale=effective_lr / lr,
+        ))
     return groups
 
 

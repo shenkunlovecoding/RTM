@@ -107,6 +107,7 @@ def rwkv7_recurrence(
     head_size: int,
     return_state: bool = False,
     return_all_states: bool = False,
+    initial_state: torch.Tensor | None = None,
 ) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]:
     """Pure PyTorch reference for the RWKV-7 recurrent attention kernel.
 
@@ -131,7 +132,16 @@ def rwkv7_recurrence(
     b = b.view(bsz, timesteps, n_head, head_size).float()
 
     out = torch.empty((bsz, timesteps, n_head, head_size), device=r.device, dtype=torch.float32)
-    state = torch.zeros((bsz, n_head, head_size, head_size), device=r.device, dtype=torch.float32)
+    expected_state = (bsz, n_head, head_size, head_size)
+    if initial_state is None:
+        state = torch.zeros(expected_state, device=r.device, dtype=torch.float32)
+    else:
+        if initial_state.shape != expected_state:
+            raise ValueError(
+                f"initial_state must have shape {expected_state}, "
+                f"got {tuple(initial_state.shape)}"
+            )
+        state = initial_state.to(device=r.device, dtype=torch.float32)
     all_states: list[torch.Tensor] | None = [] if return_all_states else None
 
     for t in range(timesteps):
@@ -317,6 +327,101 @@ class RWKV7TimeMix(nn.Module):
         x = x + ((r.view(bsz, timesteps, h, -1) * k.view(bsz, timesteps, h, -1) * self.r_k).sum(dim=-1, keepdim=True) * v.view(bsz, timesteps, h, -1)).view(bsz, timesteps, channels)
         return self.output(x * g), v_first
 
+    def forward_sequence_state(
+        self,
+        x: torch.Tensor,
+        v_first: torch.Tensor,
+        kv_state: torch.Tensor,
+        prev_x: torch.Tensor,
+        detach_state: bool = True,
+    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+        """Advance a complete sequence from explicit recurrent state."""
+
+        if self.config.value_residual_mode != "native":
+            raise RuntimeError(
+                "stateful sequence inference currently requires native value residual"
+            )
+        bsz, timesteps, channels = x.shape
+        if timesteps < 1:
+            raise ValueError("stateful sequence inference requires at least one token")
+        h = self.n_head
+        shifted = torch.cat((prev_x.unsqueeze(1), x[:, :-1]), dim=1)
+        xx = shifted - x
+        xr = x + xx * self.x_r
+        xw = x + xx * self.x_w
+        xk = x + xx * self.x_k
+        xv = x + xx * self.x_v
+        xa = x + xx * self.x_a
+        xg = x + xx * self.x_g
+
+        r = self.receptance(xr)
+        w = self.w0 + torch.tanh(xw @ self.w1) @ self.w2
+        k = self.key(xk)
+        v = self.value(xv)
+        if self.layer_id == 0:
+            v_first = v
+        else:
+            v12 = (xv @ self.v1) @ self.v2
+            v = v + (v_first - v) * torch.sigmoid(self.v0 + v12)
+        a = torch.sigmoid(self.a0 + (xa @ self.a1) @ self.a2)
+        g = torch.sigmoid(xg @ self.g1) @ self.g2
+
+        kk = F.normalize(
+            (k * self.k_k).view(bsz, timesteps, h, self.head_size),
+            dim=-1,
+            p=2.0,
+        ).view(bsz, timesteps, channels)
+        k = k * (1 + (a - 1) * self.k_a)
+        if self.config.backend == "cuda":
+            _check_cuda_inputs(x, self.config)
+            cuda = _cuda_backend()
+            cuda.load_rwkv7_cuda(
+                head_size=self.head_size,
+                chunk_len=self.config.cuda_chunk_len,
+                clampw_variant=self.config.cuda_clampw_variant,
+                clampw_replay_backward=self.config.cuda_clampw_replay_backward,
+            )
+            out, next_kv = cuda.clampw_state(
+                r,
+                w,
+                k,
+                v,
+                -kk,
+                kk * a,
+                kv_state.contiguous(),
+                self.head_size,
+            )
+        else:
+            decay_logits = -F.softplus(-w) - 0.5
+            out, next_kv = rwkv7_recurrence(
+                r,
+                decay_logits,
+                k,
+                v,
+                -kk,
+                kk * a,
+                self.head_size,
+                return_state=True,
+                initial_state=kv_state,
+            )
+
+        out = self.ln_x(out.view(bsz * timesteps, channels)).view(
+            bsz, timesteps, channels
+        )
+        out = out + (
+            (
+                r.view(bsz, timesteps, h, -1)
+                * k.view(bsz, timesteps, h, -1)
+                * self.r_k
+            ).sum(dim=-1, keepdim=True)
+            * v.view(bsz, timesteps, h, -1)
+        ).view(bsz, timesteps, channels)
+        next_prev_x = x[:, -1]
+        if detach_state:
+            next_kv = next_kv.detach()
+            next_prev_x = next_prev_x.detach()
+        return self.output(out * g), v_first, next_kv, next_prev_x
+
     def forward_step(
         self,
         x: torch.Tensor,
@@ -326,8 +431,6 @@ class RWKV7TimeMix(nn.Module):
         kv_override: torch.Tensor | None = None,
         detach_state: bool = True,
     ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
-        if self.config.backend != "torch":
-            raise RuntimeError("forward_step is only implemented for torch backend")
         bsz, channels = x.size()
         h = self.n_head
         xx = prev_x - x
@@ -368,6 +471,8 @@ class RWKV7TimeMix(nn.Module):
         out = self.ln_x(out)
         out = out + ((r.view(bsz, h, -1) * k.view(bsz, h, -1) * self.r_k).sum(dim=-1, keepdim=True) * v.view(bsz, h, -1)).view(bsz, channels)
         stored_kv = next_kv if kv_override is None else kv_override.float()
+        if detach_state:
+            stored_kv = stored_kv.detach()
         next_prev_x = x.detach() if detach_state else x
         return self.output(out * g), v_first, stored_kv, next_prev_x
 
@@ -452,14 +557,27 @@ class RWKV7ChannelMix(nn.Module):
         k = x + xx * self.x_k
         return self.value(torch.relu(self.key(k)) ** 2)
 
+    def forward_sequence_state(
+        self,
+        x: torch.Tensor,
+        prev_x: torch.Tensor,
+        detach_state: bool = True,
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        if x.shape[1] < 1:
+            raise ValueError("stateful sequence inference requires at least one token")
+        shifted = torch.cat((prev_x.unsqueeze(1), x[:, :-1]), dim=1)
+        k = x + (shifted - x) * self.x_k
+        next_prev_x = x[:, -1]
+        if detach_state:
+            next_prev_x = next_prev_x.detach()
+        return self.value(torch.relu(self.key(k)) ** 2), next_prev_x
+
     def forward_step(
         self,
         x: torch.Tensor,
         prev_x: torch.Tensor,
         detach_state: bool = True,
     ) -> tuple[torch.Tensor, torch.Tensor]:
-        if self.config.backend != "torch":
-            raise RuntimeError("forward_step is only implemented for torch backend")
         xx = prev_x - x
         k = x + xx * self.x_k.view(1, x.size(-1))
         next_prev_x = x.detach() if detach_state else x
@@ -493,6 +611,43 @@ class RWKV7Block(nn.Module):
         x = x + x_att
         x = x + self.ffn(self.ln2(x))
         return x, v_first
+
+    def forward_sequence_state(
+        self,
+        x: torch.Tensor,
+        v_first: torch.Tensor,
+        kv_state: torch.Tensor,
+        att_prev_x: torch.Tensor,
+        ffn_prev_x: torch.Tensor,
+        detach_state: bool = True,
+    ) -> tuple[
+        torch.Tensor,
+        torch.Tensor,
+        torch.Tensor,
+        torch.Tensor,
+        torch.Tensor,
+    ]:
+        if self.layer_id == 0:
+            x = self.ln0(x)
+        x_att_in = self.ln1(x)
+        x_att, v_first, next_kv, next_att_prev = (
+            self.att.forward_sequence_state(
+                x_att_in,
+                v_first,
+                kv_state,
+                att_prev_x,
+                detach_state,
+            )
+        )
+        x = x + x_att
+        x_ffn_in = self.ln2(x)
+        x_ffn, next_ffn_prev = self.ffn.forward_sequence_state(
+            x_ffn_in,
+            ffn_prev_x,
+            detach_state,
+        )
+        x = x + x_ffn
+        return x, v_first, next_kv, next_att_prev, next_ffn_prev
 
     def forward_step(
         self,

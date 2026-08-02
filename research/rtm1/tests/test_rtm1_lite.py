@@ -1,11 +1,14 @@
 from __future__ import annotations
 
+from dataclasses import replace
+
+import pytest
 import torch
 
-from research.rtm1_lite.config import RTM1Config
-from research.rtm1_lite.losses import CausalLMLoss
-from research.rtm1_lite.model import ParcaeDepthPlan, ParcaeLoop, RTM1Lite
-from research.rtm1_lite.optim import FP32MasterAdamW, build_optimizer
+from research.rtm1.config import RTM1Config
+from research.rtm1.losses import CausalLMLoss
+from research.rtm1.model import ParcaeDepthPlan, ParcaeLoop, RTM1Lite
+from research.rtm1.optim import FP32MasterAdamW, build_optimizer
 from research.rwkv7_reference.rwkv7_core import RWKV7TimeMix
 
 
@@ -128,6 +131,318 @@ def test_rtm1_1_sl_frpa_kv_cache_grows_and_resets() -> None:
     assert reset_cache.position == 0
     assert reset_cache.capacity == config.ctx_len
     assert original_cache.position == 3
+
+
+def test_rtm1_1_batched_prefill_matches_incremental_and_continues_decode() -> None:
+    torch.manual_seed(7)
+    config = RTM1Config(
+        vocab_size=97,
+        n_embd=64,
+        head_size=64,
+        base_ffn=128,
+        ctx_len=8,
+        backend="torch",
+        loop_max=4,
+        attention_impl="sl_frpa",
+        sl_frpa_num_route_heads=1,
+        sl_frpa_num_payload_heads=1,
+        sl_frpa_route_dim=16,
+        sl_frpa_payload_dim=16,
+    )
+    model = RTM1Lite(config).eval()
+    prompt = torch.randint(0, config.vocab_size, (2, 4))
+    next_token = torch.randint(0, config.vocab_size, (2,))
+
+    incremental_state = model.init_incremental_state(prompt.shape[0])
+    incremental_logits = []
+    for position in range(prompt.shape[1]):
+        logits, incremental_state = model.forward_incremental(
+            prompt[:, position],
+            incremental_state,
+            loop_steps=config.loop_max,
+        )
+        incremental_logits.append(logits)
+    incremental_logits = torch.stack(incremental_logits, dim=1)
+
+    prefill_state = model.init_incremental_state(prompt.shape[0])
+    prefill_last_logits, prefill_state = model.prefill_incremental(
+        prompt,
+        prefill_state,
+        loop_steps=config.loop_max,
+    )
+    assert prefill_last_logits.shape == (prompt.shape[0], config.vocab_size)
+    torch.testing.assert_close(
+        prefill_last_logits,
+        incremental_logits[:, -1],
+        atol=1e-4,
+        rtol=1e-4,
+    )
+
+    full_logits_state = model.init_incremental_state(prompt.shape[0])
+    prefill_logits, _ = model.prefill_incremental(
+        prompt,
+        full_logits_state,
+        loop_steps=config.loop_max,
+        return_all_logits=True,
+    )
+    assert prefill_logits.shape == (
+        prompt.shape[0],
+        prompt.shape[1],
+        config.vocab_size,
+    )
+    torch.testing.assert_close(
+        prefill_logits,
+        incremental_logits,
+        atol=1e-4,
+        rtol=1e-4,
+    )
+    assert prefill_state["position"] == prompt.shape[1]
+    assert prefill_state["loop_steps"] == config.loop_max
+    caches = [item["attention"] for item in prefill_state["loop"]]
+    assert all(cache.position == prompt.shape[1] for cache in caches)
+    assert len({cache.route.data_ptr() for cache in caches}) == config.loop_max
+
+    incremental_next, _ = model.forward_incremental(
+        next_token,
+        incremental_state,
+        loop_steps=config.loop_max,
+    )
+    prefill_next, prefill_state = model.forward_incremental(
+        next_token,
+        prefill_state,
+        loop_steps=config.loop_max,
+    )
+    torch.testing.assert_close(
+        prefill_next,
+        incremental_next,
+        atol=1e-4,
+        rtol=1e-4,
+    )
+    assert prefill_state["position"] == prompt.shape[1] + 1
+
+
+def test_rtm1_1_batched_prefill_rejects_invalid_state_transitions() -> None:
+    config = RTM1Config(
+        vocab_size=97,
+        n_embd=64,
+        head_size=64,
+        base_ffn=128,
+        ctx_len=4,
+        backend="torch",
+        loop_max=2,
+        attention_impl="sl_frpa",
+        sl_frpa_num_route_heads=1,
+        sl_frpa_num_payload_heads=1,
+        sl_frpa_route_dim=16,
+        sl_frpa_payload_dim=16,
+    )
+    model = RTM1Lite(config).eval()
+
+    state = model.init_incremental_state(1)
+    with pytest.raises(ValueError, match="exceeds cache capacity"):
+        model.prefill_incremental(
+            torch.randint(0, config.vocab_size, (1, config.ctx_len + 1)),
+            state,
+            loop_steps=2,
+        )
+
+    state = model.init_incremental_state(1)
+    model.prefill_incremental(
+        torch.randint(0, config.vocab_size, (1, 2)),
+        state,
+        loop_steps=1,
+    )
+    with pytest.raises(ValueError, match="loop_steps cannot change"):
+        model.forward_incremental(
+            torch.randint(0, config.vocab_size, (1,)),
+            state,
+            loop_steps=2,
+        )
+
+
+def test_rtm1_1_chunked_prefill_matches_one_shot_and_external_append() -> None:
+    torch.manual_seed(19)
+    config = RTM1Config(
+        vocab_size=97,
+        n_embd=64,
+        head_size=64,
+        base_ffn=128,
+        ctx_len=12,
+        backend="torch",
+        loop_max=4,
+        attention_impl="sl_frpa",
+        sl_frpa_num_route_heads=1,
+        sl_frpa_num_payload_heads=1,
+        sl_frpa_route_dim=16,
+        sl_frpa_payload_dim=16,
+    )
+    model = RTM1Lite(config).eval()
+    prompt = torch.randint(0, config.vocab_size, (2, 7))
+
+    reference, reference_state = model.prefill_incremental(
+        prompt, model.init_incremental_state(2),
+        loop_steps=4, return_all_logits=True,
+    )
+    for chunk_size in (1, 2, 3, prompt.shape[1]):
+        actual, state = model.prefill_incremental(
+            prompt, model.init_incremental_state(2),
+            loop_steps=4, return_all_logits=True,
+            chunk_size=chunk_size,
+        )
+        torch.testing.assert_close(actual, reference, atol=1e-4, rtol=1e-4)
+        assert state["position"] == prompt.shape[1]
+        assert all(
+            item["attention"].position == prompt.shape[1]
+            for item in state["loop"]
+        )
+
+    state = model.init_incremental_state(2)
+    first, state = model.prefill_incremental(
+        prompt[:, :3], state, loop_steps=4, return_all_logits=True,
+    )
+    second, state = model.prefill_incremental(
+        prompt[:, 3:], state, loop_steps=4, return_all_logits=True,
+    )
+    torch.testing.assert_close(
+        torch.cat((first, second), dim=1),
+        reference,
+        atol=1e-4,
+        rtol=1e-4,
+    )
+    for loop_index in range(4):
+        torch.testing.assert_close(
+            state["loop"][loop_index]["attention"].route[:, :, :7],
+            reference_state["loop"][loop_index]["attention"].route[:, :, :7],
+        )
+
+    with pytest.raises(ValueError, match="chunk_size must be positive"):
+        model.prefill_incremental(
+            prompt, model.init_incremental_state(2), chunk_size=0,
+        )
+
+    bad_state = model.init_incremental_state(2)
+    bad_state["loop"][0]["attention"].position = 1
+    with pytest.raises(ValueError, match="position mismatch"):
+        model.prefill_incremental(prompt[:, :1], bad_state)
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA is required")
+def test_rtm1_1_cuda_sequence_prefill_matches_torch_state_path() -> None:
+    torch.manual_seed(31)
+    cuda_config = RTM1Config(
+        vocab_size=97,
+        n_embd=64,
+        head_size=64,
+        base_ffn=128,
+        ctx_len=65,
+        backend="cuda",
+        cuda_chunk_len=64,
+        cuda_clampw_replay_backward=True,
+        loop_max=2,
+        attention_impl="sl_frpa",
+        sl_frpa_num_route_heads=1,
+        sl_frpa_num_payload_heads=1,
+        sl_frpa_route_dim=16,
+        sl_frpa_payload_dim=16,
+    )
+    reference = RTM1Lite(replace(cuda_config, backend="torch")).eval().to(
+        device="cuda",
+        dtype=torch.bfloat16,
+    )
+    model = RTM1Lite(cuda_config).eval().to(
+        device="cuda",
+        dtype=torch.bfloat16,
+    )
+    model.load_state_dict(reference.state_dict())
+    prompt = torch.randint(0, cuda_config.vocab_size, (1, 5), device="cuda")
+    next_token = torch.randint(0, cuda_config.vocab_size, (1,), device="cuda")
+
+    reference_state = reference.init_incremental_state(
+        1,
+        device=torch.device("cuda"),
+    )
+    cuda_state = model.init_incremental_state(
+        1,
+        device=torch.device("cuda"),
+    )
+    reference_logits, reference_state = reference.prefill_incremental(
+        prompt,
+        reference_state,
+        loop_steps=2,
+        return_all_logits=True,
+    )
+    cuda_logits, cuda_state = model.prefill_incremental(
+        prompt,
+        cuda_state,
+        loop_steps=2,
+        return_all_logits=True,
+    )
+    torch.testing.assert_close(
+        cuda_logits,
+        reference_logits,
+        rtol=2e-2,
+        atol=5e-2,
+    )
+    torch.testing.assert_close(
+        cuda_state["prelude"]["kv"],
+        reference_state["prelude"]["kv"],
+        rtol=5e-2,
+        atol=4e-2,
+    )
+    for cuda_loop, reference_loop in zip(
+        cuda_state["loop"],
+        reference_state["loop"],
+        strict=True,
+    ):
+        torch.testing.assert_close(
+            cuda_loop["rwkv"]["kv"],
+            reference_loop["rwkv"]["kv"],
+            rtol=5e-2,
+            atol=4e-2,
+        )
+        assert cuda_loop["attention"].position == prompt.shape[1]
+    torch.testing.assert_close(
+        cuda_state["coda"]["kv"],
+        reference_state["coda"]["kv"],
+        rtol=5e-2,
+        atol=4e-2,
+    )
+
+    reference_next, _ = reference.forward_incremental(
+        next_token,
+        reference_state,
+        loop_steps=2,
+    )
+    cuda_next, _ = model.forward_incremental(
+        next_token,
+        cuda_state,
+        loop_steps=2,
+    )
+    torch.testing.assert_close(
+        cuda_next,
+        reference_next,
+        rtol=2e-2,
+        atol=5e-2,
+    )
+
+    boundary_prompt = torch.randint(
+        0, cuda_config.vocab_size, (1, 65), device="cuda",
+    )
+    one_shot, _ = model.prefill_incremental(
+        boundary_prompt,
+        model.init_incremental_state(1, device=torch.device("cuda")),
+        loop_steps=2,
+        return_all_logits=True,
+    )
+    chunked, chunked_state = model.prefill_incremental(
+        boundary_prompt,
+        model.init_incremental_state(1, device=torch.device("cuda")),
+        loop_steps=2,
+        return_all_logits=True,
+        chunk_size=64,
+    )
+    torch.testing.assert_close(chunked, one_shot, rtol=2e-2, atol=5e-2)
+    assert chunked_state["position"] == 65
 
 
 def test_v_first_is_shared_across_all_stacks_and_loop_iterations() -> None:
@@ -408,7 +723,12 @@ def test_parcae_sorts_depths_to_contiguous_active_prefix_and_restores_rows() -> 
         return self.injection.apply_prepared(state, decay, injected), current_v_first
 
     loop._step_prepared = fake_step.__get__(loop, ParcaeLoop)
-    output, returned_v_first = loop(tokens, plan, v_first)
+    output, returned_v_first = loop(
+        tokens,
+        plan,
+        v_first,
+        collect_diagnostics=True,
+    )
 
     # total depths [1, 3, 5, 3] become original-row order [2, 1, 3, 0].
     assert [batch for batch, _ in seen] == [3, 2, 1, 4, 2]
@@ -426,6 +746,8 @@ def test_parcae_sorts_depths_to_contiguous_active_prefix_and_restores_rows() -> 
                 expected[row] = expected[row] * decay.view(1, 1, -1) + prepared[row]
     torch.testing.assert_close(output, expected, rtol=1e-5, atol=1e-6)
     torch.testing.assert_close(returned_v_first, v_first)
+    assert loop.last_dynamics["round"] == [0, 1, 2, 3, 4]
+    assert loop.last_dynamics["active_sequences"] == [4, 3, 3, 1, 1]
 
 
 def test_parcae_sort_preserves_attention_residual_v_first_list() -> None:
@@ -474,12 +796,31 @@ def test_diagnostics_are_only_collected_on_request() -> None:
     tokens = torch.randint(0, 128, (2, 8))
     model(tokens, loop_steps=1)
     assert not hasattr(model, "last_residual_rms")
+    assert not hasattr(model.loop_body, "last_dynamics")
     model(tokens, loop_steps=1, collect_diagnostics=True)
     assert set(model.last_residual_rms) == {
         "embedding",
         "prelude",
         "loop_or_coda",
     }
+    dynamics = model.loop_body.last_dynamics
+    assert dynamics["round"] == [0]
+    assert dynamics["active_sequences"] == [2]
+    assert dynamics["sampled_microbatch_sequences"] == 2
+    assert set(dynamics["decay_quantiles"]) == {"p05", "p50", "p95"}
+    for key in (
+        "state_rms",
+        "update_ratio",
+        "adjacent_cosine",
+        "injection_rms",
+        "retained_rms",
+        "injection_retained_ratio",
+    ):
+        assert len(dynamics[key]) == 1
+        assert isinstance(dynamics[key][0], float)
+
+    model(tokens, loop_steps=2, collect_diagnostics=True)
+    assert model.loop_body.last_dynamics["round"] == [0, 1]
 
 
 def test_torch_loss_backend_matches_explicit_logits() -> None:

@@ -168,6 +168,57 @@ void cuda_forward_nograd(int B,int T,int H,bf*r,bf*w,bf*k,bf*v,bf*a,bf*b,bf*y)
     forward_nograd_kernel<_N_><<<dim3(H,B),dim3(_N_)>>>(T,H,r,w,k,v,a,b,y);
 }
 
+template<int N> __launch_bounds__(N,2)
+__global__ void forward_nograd_state_kernel(
+    int T,int H,F_ r_,F_ w_,F_ k_,F_ v_,F_ a_,F_ b_,
+    const float* __restrict__ initial_state_,
+    bf* __restrict__ y_,
+    float* __restrict__ final_state_)
+{
+    const int bb=blockIdx.y, hh=blockIdx.x, i=threadIdx.x;
+    const i64 state_base = i64(bb*H+hh) * i64(N*N);
+    float state[N];
+#pragma unroll
+    for (int j=0; j<N; ++j) {
+        state[j] = initial_state_[state_base + i*N + j];
+    }
+    __shared__ float r[N], w[N], k[N], a[N], b[N];
+    for (int t=0; t<T; ++t) {
+        const int idx = ((bb*T+t)*H+hh)*N+i;
+        __syncthreads();
+        r[i] = to_float(r_[idx]);
+        w[i] = __expf(W_SCALE / (1.0f + __expf(-to_float(w_[idx]))));
+        k[i] = to_float(k_[idx]);
+        a[i] = to_float(a_[idx]);
+        b[i] = to_float(b_[idx]);
+        __syncthreads();
+        float sa = 0.0f;
+#pragma unroll
+        for (int j=0; j<N; ++j) sa += state[j] * a[j];
+        const float vi = to_float(v_[idx]);
+        float y = 0.0f;
+#pragma unroll
+        for (int j=0; j<N; ++j) {
+            const float next = state[j] * w[j] + (sa * b[j] + k[j] * vi);
+            state[j] = next;
+            y += next * r[j];
+        }
+        y_[idx] = to_bf(y);
+    }
+#pragma unroll
+    for (int j=0; j<N; ++j) {
+        final_state_[state_base + i*N + j] = state[j];
+    }
+}
+
+void cuda_forward_nograd_state(
+    int B,int T,int H,bf*r,bf*w,bf*k,bf*v,bf*a,bf*b,
+    float*initial_state,bf*y,float*final_state)
+{
+    forward_nograd_state_kernel<_N_><<<dim3(H,B),dim3(_N_)>>>(
+        T,H,r,w,k,v,a,b,initial_state,y,final_state);
+}
+
 // N=64 high-thread variant: two threads cooperate on one output row, each
 // carrying every other state element. This cuts the per-thread state register
 // footprint while preserving the original recurrence and checkpoint layout.
@@ -274,6 +325,67 @@ void cuda_forward_high(int B,int T,int H,bf*r,bf*w,bf*k,bf*v,bf*a,bf*b,bf*y,floa
 void cuda_forward_nograd_high(int B,int T,int H,bf*r,bf*w,bf*k,bf*v,bf*a,bf*b,bf*y)
 {
     forward_nograd_high_kernel<_N_><<<dim3(H,B),dim3(2*_N_)>>>(T,H,r,w,k,v,a,b,y);
+}
+
+template<int N> __launch_bounds__(2*N,2)
+__global__ void forward_nograd_state_high_kernel(
+    int T,int H,F_ r_,F_ w_,F_ k_,F_ v_,F_ a_,F_ b_,
+    const float* __restrict__ initial_state_,
+    bf* __restrict__ y_,
+    float* __restrict__ final_state_)
+{
+    const int row=threadIdx.x>>1, part=threadIdx.x&1, P=N/2;
+    const i64 state_base = i64(blockIdx.y*H+blockIdx.x) * i64(N*N);
+    float state[P];
+#pragma unroll
+    for (int q=0; q<P; ++q) {
+        const int j = part + (q<<1);
+        state[q] = initial_state_[state_base + row*N + j];
+    }
+    __shared__ float r[N], w[N], k[N], a[N], b[N];
+    for (int t=0; t<T; ++t) {
+        const int idx = ((blockIdx.y*T+t)*H+blockIdx.x)*N+row;
+        __syncthreads();
+        if (part == 0) {
+            r[row] = to_float(r_[idx]);
+            w[row] = __expf(W_SCALE / (1.0f + __expf(-to_float(w_[idx]))));
+            k[row] = to_float(k_[idx]);
+            a[row] = to_float(a_[idx]);
+            b[row] = to_float(b_[idx]);
+        }
+        __syncthreads();
+        float sa_part = 0.0f;
+#pragma unroll
+        for (int q=0; q<P; ++q) {
+            const int j = part + (q<<1);
+            sa_part += state[q] * a[j];
+        }
+        const float sa = sa_part + __shfl_xor_sync(0xffffffffu, sa_part, 1);
+        const float vi = to_float(v_[idx]);
+        float y_part = 0.0f;
+#pragma unroll
+        for (int q=0; q<P; ++q) {
+            const int j = part + (q<<1);
+            const float next = state[q] * w[j] + (sa * b[j] + k[j] * vi);
+            state[q] = next;
+            y_part += next * r[j];
+        }
+        const float y = y_part + __shfl_xor_sync(0xffffffffu, y_part, 1);
+        if (part == 0) y_[idx] = to_bf(y);
+    }
+#pragma unroll
+    for (int q=0; q<P; ++q) {
+        const int j = part + (q<<1);
+        final_state_[state_base + row*N + j] = state[q];
+    }
+}
+
+void cuda_forward_nograd_state_high(
+    int B,int T,int H,bf*r,bf*w,bf*k,bf*v,bf*a,bf*b,
+    float*initial_state,bf*y,float*final_state)
+{
+    forward_nograd_state_high_kernel<_N_><<<dim3(H,B),dim3(2*_N_)>>>(
+        T,H,r,w,k,v,a,b,initial_state,y,final_state);
 }
 
 //###################################################################################################### 

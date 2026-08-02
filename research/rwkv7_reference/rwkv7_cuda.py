@@ -47,6 +47,13 @@ def _clear_stale_extension_lock(name: str, stale_seconds: float = 60.0) -> None:
         return
 
 
+def _load_cuda_extension(name: str, **kwargs) -> None:
+    """Load one extension after a just-in-time stale-lock check."""
+
+    _clear_stale_extension_lock(name)
+    load(name=name, **kwargs)
+
+
 def load_rwkv7_cuda(
     head_size: int = 64,
     chunk_len: int = 16,
@@ -82,17 +89,6 @@ def load_rwkv7_cuda(
             )
         return
 
-    for extension in (
-        "rwkv7_clampw",
-        "rwkv7_cmix_bf16_v5",
-        "rwkv7_tmix_mix6_bf16_v5",
-        "rwkv7_tmix_kk_pre_bf16_v5",
-        "rwkv7_tmix_lnx_rkvres_xg_bf16_v1",
-        "rwkv7_tmix_a_gate_bf16",
-        "rwkv7_tmix_vres_gate_bf16_v1",
-    ):
-        _clear_stale_extension_lock(extension)
-
     flags = [
         "-res-usage",
         f"-D_N_={head_size}",
@@ -104,14 +100,14 @@ def load_rwkv7_cuda(
     ]
     common_cuda = ["-res-usage", "--use_fast_math", "-O3", "-Xptxas -O3", "--extra-device-vectorization"]
 
-    load(
+    _load_cuda_extension(
         name="rwkv7_clampw",
         sources=_src("rwkv7_clampw.cu", "rwkv7_clampw.cpp"),
         is_python_module=False,
         verbose=verbose,
         extra_cuda_cflags=flags,
     )
-    load(
+    _load_cuda_extension(
         name="rwkv7_cmix_bf16_v5",
         sources=_src("rwkv7_cmix_bf16_v5.cpp", "rwkv7_cmix_bf16_v5.cu"),
         extra_cflags=["-O3"],
@@ -119,7 +115,7 @@ def load_rwkv7_cuda(
         is_python_module=False,
         verbose=verbose,
     )
-    load(
+    _load_cuda_extension(
         name="rwkv7_tmix_mix6_bf16_v5",
         sources=_src("rwkv7_tmix_mix6_bf16_v5.cpp", "rwkv7_tmix_mix6_bf16_v5.cu"),
         extra_cflags=["-O3"],
@@ -127,7 +123,7 @@ def load_rwkv7_cuda(
         is_python_module=False,
         verbose=verbose,
     )
-    load(
+    _load_cuda_extension(
         name="rwkv7_tmix_kk_pre_bf16_v5",
         sources=_src("rwkv7_tmix_kk_pre_bf16_v5.cpp", "rwkv7_tmix_kk_pre_bf16_v5.cu"),
         extra_cflags=["-O3"],
@@ -135,7 +131,7 @@ def load_rwkv7_cuda(
         is_python_module=False,
         verbose=verbose,
     )
-    load(
+    _load_cuda_extension(
         name="rwkv7_tmix_lnx_rkvres_xg_bf16_v1",
         sources=_src("rwkv7_tmix_lnx_rkvres_xg_bf16_v1.cpp", "rwkv7_tmix_lnx_rkvres_xg_bf16_v1.cu"),
         extra_cflags=["-O3"],
@@ -143,7 +139,7 @@ def load_rwkv7_cuda(
         is_python_module=False,
         verbose=verbose,
     )
-    load(
+    _load_cuda_extension(
         name="rwkv7_tmix_a_gate_bf16",
         sources=_src("rwkv7_tmix_a_gate_bf16.cpp", "rwkv7_tmix_a_gate_bf16.cu"),
         extra_cflags=["-O3"],
@@ -151,7 +147,7 @@ def load_rwkv7_cuda(
         is_python_module=False,
         verbose=verbose,
     )
-    load(
+    _load_cuda_extension(
         name="rwkv7_tmix_vres_gate_bf16_v1",
         sources=_src("rwkv7_tmix_vres_gate_bf16_v1.cpp", "rwkv7_tmix_vres_gate_bf16_v1.cu"),
         extra_cflags=["-O3"],
@@ -268,6 +264,41 @@ def clampw(r, w, k, v, a, b, head_size: int = 64):
         op(*tensors, y)
         return y.view(batch, timesteps, channels)
     return RWKV7ClampW.apply(*tensors).view(batch, timesteps, channels)
+
+
+def clampw_state(r, w, k, v, a, b, initial_state, head_size: int = 64):
+    """Inference-only sequence recurrence with an explicit FP32 state."""
+
+    if torch.is_grad_enabled():
+        raise RuntimeError("clampw_state is inference-only; use torch.no_grad()")
+    batch, timesteps, channels = r.shape
+    heads = channels // head_size
+    expected_state = (batch, heads, head_size, head_size)
+    if initial_state.shape != expected_state:
+        raise ValueError(
+            f"initial_state must have shape {expected_state}, "
+            f"got {tuple(initial_state.shape)}"
+        )
+    if initial_state.dtype != torch.float32:
+        raise TypeError(
+            f"initial_state must be float32, got {initial_state.dtype}"
+        )
+    if not initial_state.is_cuda:
+        raise ValueError("initial_state must be a CUDA tensor")
+
+    tensors = [
+        value.contiguous().view(batch, timesteps, heads, head_size)
+        for value in (r, w, k, v, a, b)
+    ]
+    y = torch.empty_like(tensors[3])
+    final_state = torch.empty_like(initial_state)
+    op = (
+        torch.ops.rwkv7_clampw.forward_nograd_state_high
+        if _CLAMPW_VARIANT == "high"
+        else torch.ops.rwkv7_clampw.forward_nograd_state
+    )
+    op(*tensors, initial_state.contiguous(), y, final_state)
+    return y.view(batch, timesteps, channels), final_state
 
 
 class CmixFn(torch.autograd.Function):

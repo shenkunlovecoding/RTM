@@ -6,10 +6,15 @@ from pathlib import Path
 
 import torch
 
-from pyrwkv_tokenizer import RWKVTokenizer
-
 from .config import load_config
 from .model import RTM1Lite
+from .tokenization import (
+    checkpoint_model_state,
+    make_tokenizer,
+    safe_decode_tokens,
+    validate_checkpoint_vocab_size,
+    validate_tokenizer_vocab_size,
+)
 
 
 PROMPTS = [
@@ -22,8 +27,10 @@ PROMPTS = [
 
 def _load_model(config, checkpoint: Path, device: torch.device, dtype: torch.dtype) -> RTM1Lite:
     model = RTM1Lite(config).to(device=device, dtype=dtype)
-    state = torch.load(checkpoint, map_location="cpu", weights_only=False)
-    model.load_state_dict(state["model"])
+    payload = torch.load(checkpoint, map_location="cpu", weights_only=False)
+    state = checkpoint_model_state(payload)
+    validate_checkpoint_vocab_size(state, config.vocab_size)
+    model.load_state_dict(state)
     model.eval()
     return model
 
@@ -54,32 +61,24 @@ def _generate(model, tokenizer, prompt: str, *, device, loop_steps: int, max_new
                     probabilities = torch.softmax(logits, dim=-1)
                     next_token = torch.multinomial(probabilities, 1, generator=generator)
             ids = torch.cat((ids, next_token), dim=1)
-    token_ids = ids[0].tolist()
-    try:
-        return tokenizer.decode(token_ids)
-    except BaseException:
-        # Sampling can occasionally create a byte sequence that the Rust
-        # tokenizer refuses to decode as UTF-8.  Reconstructing from the
-        # vocabulary keeps the diagnostic run alive and makes the bad span
-        # visible as replacement characters instead of aborting the process.
-        inverse_vocab = {value: key for key, value in tokenizer.get_vocab().items()}
-        pieces = [inverse_vocab.get(token_id, "�") for token_id in token_ids]
-    return "".join(pieces).encode("utf-8", errors="replace").decode("utf-8", errors="replace")
+    return safe_decode_tokens(tokenizer, ids[0].tolist())
 
 
-def _generate_incremental(model, tokenizer, prompt: str, *, device, loop_steps: int, max_new_tokens: int, temperature: float, top_k: int, seed: int) -> str:
-    """Stateful generation for the verified torch-backend incremental path."""
-    if model.config.backend != "torch":
-        raise RuntimeError("--incremental requires a config with backend='torch'")
+def _generate_incremental(model, tokenizer, prompt: str, *, device, loop_steps: int, max_new_tokens: int, temperature: float, top_k: int, seed: int, prefill_chunk_size: int | None = None) -> str:
+    """Stateful generation with batched prefill and recurrent decode."""
     token_ids = tokenizer.encode(prompt)
+    if max_new_tokens >= model.config.ctx_len:
+        raise ValueError("max_new_tokens must be smaller than ctx_len")
+    token_ids = token_ids[-max(1, model.config.ctx_len - max_new_tokens) :]
     ids = torch.tensor(token_ids, dtype=torch.long, device=device).view(1, -1)
     state = model.init_incremental_state(1, device=device)
     generator = torch.Generator(device=device)
     generator.manual_seed(seed)
     with torch.inference_mode():
-        logits = None
-        for token in token_ids:
-            logits, state = model.forward_incremental(torch.tensor([token], device=device), state, loop_steps=loop_steps)
+        logits, state = model.prefill_incremental(
+            ids, state, loop_steps=loop_steps,
+            chunk_size=prefill_chunk_size,
+        )
         for _ in range(max_new_tokens):
             logits = logits.float()
             if temperature <= 0:
@@ -92,12 +91,7 @@ def _generate_incremental(model, tokenizer, prompt: str, *, device, loop_steps: 
                 next_token = selected if indices is None else indices.gather(-1, selected)
             ids = torch.cat((ids, next_token), dim=1)
             logits, state = model.forward_incremental(next_token[:, 0], state, loop_steps=loop_steps)
-    try:
-        return tokenizer.decode(ids[0].tolist())
-    except BaseException:
-        inverse_vocab = {value: key for key, value in tokenizer.get_vocab().items()}
-        pieces = [inverse_vocab.get(token_id, "�") for token_id in ids[0].tolist()]
-        return "".join(pieces).encode("utf-8", errors="replace").decode("utf-8", errors="replace")
+    return safe_decode_tokens(tokenizer, ids[0].tolist())
 
 
 def main() -> None:
@@ -118,6 +112,10 @@ def main() -> None:
     parser.add_argument("--temperature", type=float, default=0.0)
     parser.add_argument("--top-k", type=int, default=0)
     parser.add_argument("--incremental", action="store_true", help="use verified torch-backend RWKV/KV state cache")
+    parser.add_argument(
+        "--prefill-chunk-size", type=int, default=None,
+        help="maximum prompt tokens per stateful prefill chunk",
+    )
     args = parser.parse_args()
 
     config = load_config(args.config)
@@ -125,10 +123,15 @@ def main() -> None:
         raise RuntimeError("generation evaluation requires CUDA for the configured RWKV kernels")
     device = torch.device("cuda")
     dtype = torch.bfloat16
-    tokenizer = RWKVTokenizer(name=config.tokenizer)
+    tokenizer = make_tokenizer(config.tokenizer, config.tokenizer_vocab_path)
+    validate_tokenizer_vocab_size(
+        tokenizer,
+        config.vocab_size,
+        config.tokenizer_vocab_path,
+    )
     loop_steps = [int(value) for value in args.loop_steps.split(",")] if args.loop_steps else [config.loop_max]
     prompts = args.custom_prompts or PROMPTS
-    checkpoints = [("wsm", args.wsm)]
+    checkpoints = [("latest", args.latest), ("wsm", args.wsm)]
     for item in args.checkpoint or []:
         if "=" not in item:
             raise ValueError("--checkpoint must use NAME=PATH")
@@ -143,7 +146,7 @@ def main() -> None:
             for index, prompt in enumerate(prompts):
                 outputs.append({
                     "prompt": prompt,
-                    "text": (_generate_incremental if args.incremental else _generate)(model, tokenizer, prompt, device=device, loop_steps=steps, max_new_tokens=args.max_new_tokens, temperature=args.temperature, top_k=args.top_k, seed=1000 + index),
+                    "text": (_generate_incremental if args.incremental else _generate)(model, tokenizer, prompt, device=device, loop_steps=steps, max_new_tokens=args.max_new_tokens, temperature=args.temperature, top_k=args.top_k, seed=1000 + index, **({"prefill_chunk_size": args.prefill_chunk_size} if args.incremental else {})),
                 })
             checkpoint_results[f"loop_{steps}"] = {"checkpoint": str(checkpoint), "loop_steps": steps, "outputs": outputs}
         results[name] = checkpoint_results

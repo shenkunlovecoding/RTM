@@ -28,7 +28,7 @@
   "grad_accum": 1,
   "max_steps": 10,
   "log_every": 1,
-  "data_path": "research/rtm1_lite/data/tiny.txt",
+  "data_path": "research/rtm1/data/tiny.txt",
   "tokenizer": "WorldTokenizer",
   "seed": 42,
   "dataset_name": "noanabeshima/TinyStoriesV2",
