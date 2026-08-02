@@ -1,0 +1,3 @@
+# Exact fused linear cross-entropy backends used by loss_backend=auto/cce/liger.
+cut-cross-entropy @ git+https://github.com/apple/ml-cross-entropy.git@b7a02791b234e187b524fb1dba6a812d521b203a
+liger-kernel>=0.8.1

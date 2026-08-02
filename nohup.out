@@ -1,0 +1,3 @@
+nohup: 忽略输入
+{"parameters": {"total": 149222072, "trainable": 149222072}, "ffn_width": 2304, "loss_backend": "cce_compile", "eval_batches_cached": 50}
+{"resume": "out/rtm1_xl_sl_frpa_corpus_05epoch_muonsphere_b7/latest.pt", "step": 67159, "epoch": 0, "batches_in_epoch": 67159, "saved_batch_size": 7, "batch_size": 7}
